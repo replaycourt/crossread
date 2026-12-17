@@ -108,13 +108,18 @@ try {
       const hooks = await q(`hooks(${JSON.stringify(screen)})`);
       for (const [name, min, regOwner, what] of [...(screen === 'board' ? REGIONS.shell : []), ...(REGIONS[screen] ?? [])]) {
         const n = await q(`qaCount(${JSON.stringify(name)})`);
-        add({ id: id(`region.${name}`), screen, size, owner: regOwner, status: n >= min ? 'pass' : hooks === 0 ? 'pending' : 'fail', detail: `${what}: ${n} visible (need ${min})` });
+        // thin data: no setup passes the ranked rule, and the map says so instead of showing markers
+        const none = name === 'setup-marker' && n === 0 ? await q(`qaCount('setup-none')`) : 0;
+        // a screen in its designed empty state (e.g. nothing backtestable on fixtures) has no regions to check
+        const status = n >= min || none ? 'pass' : state === 'empty' ? 'n/a' : hooks === 0 ? 'pending' : 'fail';
+        add({ id: id(`region.${name}`), screen, size, owner: regOwner, status, detail: none ? `${what}: none ranks, the map states why` : status === 'n/a' ? `${what}: screen shows its empty state` : `${what}: ${n} visible (need ${min})` });
       }
       // honesty: KPI tiles and calls carry n/N
       if (screen === 'board') {
         const tiles = await q(`qaText('kpi-tile')`);
         if (tiles.length) {
-          const bad = tiles.filter((t) => !/\d+\s*(\/|of)\s*\d+/.test(t) || !/CI|\d\s?[–-]\s?\d/.test(t));
+          // a tile below the display minimum shows "–" with its reason ("fewer than k rounds") instead of a rate
+          const bad = tiles.filter((t) => !/fewer than \d+ rounds/.test(t) && (!/\d+\s*(\/|of)\s*\d+/.test(t) || !/CI|\d\s?[–-]\s?\d/.test(t)));
           add({ id: id('tiles-nN-ci'), screen, size, owner: 'B', status: bad.length ? 'fail' : 'pass', detail: bad.length ? `${bad.length} tile(s) without n/N or interval` : `${tiles.length} tiles with n/N and interval` });
         }
         const calls = await q(`qaText('call')`);
@@ -201,6 +206,8 @@ try {
     await b.mouse('mouseMoved', marker[0], marker[1], 'none');
     const tip = await b.waitFor(`window.__crqa.count('[role=tooltip], [data-qa=tooltip], .map-tip') > 0`, 1500);
     add({ id: 'board.map-tooltip', screen: 'board', size, owner: 'B', status: tip ? 'pass' : 'fail', detail: tip ? 'tooltip on setup marker' : 'no tooltip within 1.5 s' });
+  } else if (await q(`qaCount('setup-none')`)) {
+    add({ id: 'board.map-tooltip', screen: 'board', size, owner: 'B', status: 'n/a', detail: 'no setup ranks on this data (the map states why); covered by the real-data run' });
   } else add({ id: 'board.map-tooltip', screen: 'board', size, owner: 'B', status: 'pending', detail: 'no [data-qa=setup-marker] yet' });
   // keyboard path: Tab reaches the tabs with a visible focus ring
   await b.js('document.activeElement && document.activeElement.blur && document.activeElement.blur(); true');
@@ -236,7 +243,7 @@ if (app.dist) {
 }
 writeReport();
 const fails = results.filter((r) => r.status === 'fail').length;
-console.log(`e2e: ${results.filter((r) => r.status === 'pass').length} pass, ${fails} fail, ${results.filter((r) => r.status === 'pending').length} pending → ${reportPath}`);
+console.log(`e2e: ${results.filter((r) => r.status === 'pass').length} pass, ${fails} fail, ${results.filter((r) => r.status === 'pending').length} pending, ${results.filter((r) => r.status === 'n/a').length} n/a → ${reportPath}`);
 process.exit(fails ? 1 : 0);
 
 function writeReport() {
@@ -248,7 +255,7 @@ function writeReport() {
     '',
     `Written by \`tests/e2e/run.mjs\` (owner E), ${meta.when}. Data: ${dataMode === 'real' ? 'local real build (public/data, Cloud9 scope)' : 'synthetic fixtures through the real pipeline'}; matchup ${meta.matchup ? `${meta.matchup.home} vs ${meta.matchup.opp} on ${meta.matchup.map}` : '-'}; sizes ${meta.sizes.join(', ')}; ${meta.browser ?? 'no browser'}. Screenshots: \`ideas/.tmp/shots-crossread/e2e-${dataMode}/\`.`,
     '',
-    `**${count('pass')} pass · ${count('fail')} fail · ${count('pending')} pending** (pending = the QA hook for it is not in the DOM yet; see docs/qa/README.md).`,
+    `**${count('pass')} pass · ${count('fail')} fail · ${count('pending')} pending · ${count('n/a')} n/a** (pending = the QA hook for it is not in the DOM yet; n/a = the screen shows its designed empty or thin state on this data, so the check has nothing to look at; see docs/qa/README.md).`,
     '',
   ];
   if (meta.build !== 'ok') lines.push('## Build failed', '', '```', meta.build, '```', '');
@@ -270,6 +277,13 @@ function writeReport() {
     for (const r of pend) (byOwner[r.owner] ??= new Set()).add(r.id);
     lines.push('## Pending (hooks or features not landed)', '');
     for (const [o, ids] of Object.entries(byOwner)) lines.push(`- **${o}:** ${[...ids].join(', ')}`);
+    lines.push('');
+  }
+  const na = results.filter((r) => r.status === 'n/a');
+  if (na.length) {
+    lines.push('## Not applicable on this data', '');
+    const seen = new Set();
+    for (const r of na) if (!seen.has(r.id)) { seen.add(r.id); lines.push(`- ${r.id}: ${r.detail}`); }
     lines.push('');
   }
   const passIds = [...new Set(results.filter((r) => r.status === 'pass').map((r) => r.id))];

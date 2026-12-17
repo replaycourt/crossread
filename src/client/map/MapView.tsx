@@ -286,6 +286,12 @@ export function MapView({ geo, scene, pinned, onPick, tip, label, width, height,
           {geo.outlineSeries < 10 && (
             <text x={size.w - PAD.right - (print ? 0 : 92)} y={size.h - 13} text-anchor="end" class="map-thin">outline from {geo.outlineSeries} series · thin</text>
           )}
+          {scene.layers.utility && scene.setups.length === 0 && (
+            // No marker is a finding too: say why the map has none (SPEC §5.1 ranked rule), instead of an empty-looking map.
+            <text x={size.w - PAD.right - (print ? 0 : 92)} y={size.h - (geo.outlineSeries < 10 ? 31 : 13)} text-anchor="end" class="map-thin" data-qa="setup-none">
+              no setup passes the ranked rule · Method §3
+            </text>
+          )}
         </svg>
       )}
       {!print && (
