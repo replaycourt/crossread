@@ -42,6 +42,11 @@ export interface AbilityInfo {
   calibration?: 'self' | { borrow: string };
   /** One short line when the kind is a judgement call. */
   note?: string;
+  /**
+   * The patch that removed the ability from the agent's official kit. The name stays the official name it had while it
+   * existed (the corpus has casts of it); a list of current official names must skip these entries.
+   */
+  retired?: string;
 }
 
 const e = (id: string, info: Omit<AbilityInfo, 'id'>): [string, AbilityInfo] => [id, Object.freeze({ id, ...info })];
@@ -115,8 +120,8 @@ export const ABILITIES: Readonly<Record<string, AbilityInfo>> = Object.freeze(Ob
     calibration: { borrow: 'hot-hands' }, note: 'flies forward, then rises and fires; borrowed arc is a weak fit' }),
   e('thrash', { name: 'Thrash', agent: 'Gekko', slot: 'X', kind: 'travelling' }),
   // Harbor
-  e('cascade', { name: 'Cascade', agent: 'Harbor', slot: 'C', kind: 'wall',
-    lengthCm: 3000, note: 'retired pre-rework ability (not in the current agent list); forward wave' }),
+  e('cascade', { name: 'Cascade', agent: 'Harbor', slot: 'C', kind: 'wall', lengthCm: 3000, retired: '11.10',
+    note: 'forward wave; removed in patch 11.10 (11 Nov 2025), Storm Surge took slot C; no current equivalent' }),
   e('storm-surge', { name: 'Storm Surge', agent: 'Harbor', slot: 'C', kind: 'thrown',
     calibration: { borrow: 'hot-hands' } }),
   e('cove', { name: 'Cove', agent: 'Harbor', slot: 'E', kind: 'map-targeted',

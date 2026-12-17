@@ -104,6 +104,23 @@ test('spot checks', () => {
   assert.equal(abilityInfo('updraft')?.kind, 'self');
 });
 
+test('retired abilities keep their official name and say which patch removed them (J2)', () => {
+  const retired = Object.values(ABILITIES).filter((a) => a.retired !== undefined);
+  assert.deepEqual(retired.map((a) => a.id), ['cascade']);
+  const cascade = abilityInfo('cascade')!;
+  // Harbor's official C ability until the 11.10 rework (11 Nov 2025); the corpus still has casts of it.
+  assert.equal(cascade.name, 'Cascade');
+  assert.equal(cascade.agent, 'Harbor');
+  assert.equal(cascade.retired, '11.10');
+  assert.match(cascade.note ?? '', /removed in patch 11.10.*Storm Surge took slot C; no current equivalent/);
+  // its slot went to Storm Surge, which is current
+  const surge = abilityInfo('storm-surge')!;
+  assert.equal(surge.retired, undefined);
+  assert.equal(surge.slot, 'C');
+  const currentHarbor = Object.values(ABILITIES).filter((a) => a.agent === 'Harbor' && !a.retired).map((a) => a.name).sort();
+  assert.deepEqual(currentHarbor, ['Cove', 'High Tide', 'Reckoning', 'Storm Surge']);
+});
+
 test('unknown ids and prototype keys are not abilities', () => {
   assert.equal(abilityInfo('blade-storm'), undefined);
   assert.equal(abilityInfo('toString'), undefined);

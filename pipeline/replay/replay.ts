@@ -1,15 +1,20 @@
 // Rollback-aware replay of one series (SPEC §4.1, DATA §2). Events are buffered per game and per round attempt:
-// - `series-started-game` opens a game; `series-!started-game` drops that game id (restarted map);
+// - `series-started-game` opens a game; `series-!started-game` drops that game id (restarted map); a later start
+//   that reuses a dropped id opens a fresh game;
 // - `game-started-round` opens a round attempt; `game-!started-round` drops the attempt (technical restart);
-// - any other `!` event removes the event it reverts. GRID names it in `revertedEventId` (checked on the sample: every
-//   `!` event carries it); without the id, the latest earlier kept event with the same base type, actor id and target
-//   id in the same game is removed (the rule of DATA §2).
+// - any other `!` event removes the event it reverts. GRID names it in `revertedEventId` (every `!` event of the
+//   corpus carries it); an id the replay does not know removes nothing. Only without the id, the latest earlier kept
+//   event with the same base type, actor id and target id in the same game is removed (the rule of DATA §2).
 // GRID unwinds a restarted map event by event in reverse order and then reverts the game start; both paths end in the
 // same state.
+// Events go to the latest attempt of their game; late events of a rolled-back attempt thus stay in it and stay out.
+// `team-won-round` and `round-ended-freezetime` carry their own round number: when it differs from the latest attempt
+// (a late event after the next round start), they go to the latest attempt with that number.
 // Restarts without rollback events (found by the corpus meta check, docs/qa/pipeline-m0.md): some feeds start a new
 // round attempt with the next round number while the previous attempt never got a `team-won-round`. Such abandoned
 // attempts are dropped, a repeated round number keeps its last attempt, and the surviving rounds are renumbered
-// 1..N in feed order, so round numbers are the in-game ones (pistol rounds, halves).
+// 1..N in feed order, so round numbers are the in-game ones (pistol rounds, halves). A renumbering that abandoned
+// attempts do not explain (a feed gap) is kept but flagged (`renumberUnexplained`).
 import type { FeedEvent } from './events.ts';
 
 export interface Attempt {
@@ -25,6 +30,8 @@ export interface Attempt {
 
 export interface GameBuffer {
   gameId: string;
+  /** Id of the game's first `series-started-game` (undefined for games opened by a round start). */
+  startId?: string;
   startAt: number;
   dropped: boolean;
   attempts: Attempt[];
@@ -37,9 +44,18 @@ export interface ReplayStats {
   reverts: number;
   revertedById: number;
   revertedByMatch: number;
+  /** Reverts whose `revertedEventId` the replay does not know, or without the id and without a look-alike. */
   revertsUnmatched: number;
+  /** Reverts by id whose target was already removed or dropped (no effect). */
+  revertsRedundant: number;
   attemptsDropped: number;
   gamesDropped: number;
+  /** `series-started-game` for a dropped game id: a fresh game was opened. */
+  gamesReopened: number;
+  /** Round-won and barrier-drop events that went to an earlier attempt by their own round number. */
+  roundEventsReattached: number;
+  /** Round-won and barrier-drop events whose round number matches no attempt (kept on the latest attempt). */
+  roundEventsUnmatched: number;
   /** Events with no open game. */
   orphanEvents: number;
   /** Events whose own game id differs from the open game (attributed to their own game when it exists). */
@@ -52,6 +68,8 @@ export interface ReplayStats {
   attemptsRepeated: number;
   /** Games whose round numbers changed when renumbered 1..N. */
   gamesRenumbered: number;
+  /** Renumbered games whose shift abandoned attempts do not explain (feed gap, rolled-back middle round, odd order). */
+  gamesRenumberedUnexplained: number;
 }
 
 export interface ReplayedGame {
@@ -63,6 +81,11 @@ export interface ReplayedGame {
   duplicateRounds: number[];
   /** Feed round numbers of dropped attempts without a winner. */
   abandonedRounds: number[];
+  /**
+   * Renumbered although not every skipped feed round number belongs to an abandoned attempt (or the kept feed numbers
+   * are out of order): later round numbers may be off (sides, pistol rounds). Diagnostics only.
+   */
+  renumberUnexplained: boolean;
 }
 
 interface Located {
@@ -73,9 +96,10 @@ interface Located {
 
 export class Replay {
   readonly stats: ReplayStats = {
-    events: 0, reverts: 0, revertedById: 0, revertedByMatch: 0, revertsUnmatched: 0,
-    attemptsDropped: 0, gamesDropped: 0, orphanEvents: 0, gameIdMismatches: 0, implicitGames: 0,
-    attemptsAbandoned: 0, attemptsRepeated: 0, gamesRenumbered: 0,
+    events: 0, reverts: 0, revertedById: 0, revertedByMatch: 0, revertsUnmatched: 0, revertsRedundant: 0,
+    attemptsDropped: 0, gamesDropped: 0, gamesReopened: 0, roundEventsReattached: 0, roundEventsUnmatched: 0,
+    orphanEvents: 0, gameIdMismatches: 0, implicitGames: 0,
+    attemptsAbandoned: 0, attemptsRepeated: 0, gamesRenumbered: 0, gamesRenumberedUnexplained: 0,
   };
   private readonly games = new Map<string, GameBuffer>();
   private readonly order: GameBuffer[] = [];
@@ -100,11 +124,17 @@ export class Replay {
   private startGame(ev: FeedEvent & { kind: 'game-start' }): void {
     const gameId = ev.gameId!;
     let game = this.games.get(gameId);
+    if (game?.dropped) {
+      // A restarted map that reuses the dropped game's id: the dropped buffer stays in `order` (skipped) and `byId`.
+      this.stats.gamesReopened++;
+      game = undefined;
+    }
     if (!game) {
       game = { gameId, startAt: ev.at, dropped: false, attempts: [], pre: 0 };
       this.games.set(gameId, game);
       this.order.push(game);
     }
+    game.startId ??= ev.id;
     this.current = game;
     this.byId.set(ev.id, { game, event: ev });
   }
@@ -143,7 +173,7 @@ export class Replay {
       this.stats.orphanEvents++;
       return;
     }
-    const attempt = game.attempts.at(-1);
+    const attempt = this.attemptFor(game, ev);
     if (!attempt) {
       game.pre++;
       return;
@@ -152,32 +182,69 @@ export class Replay {
     this.byId.set(ev.id, { game, attempt, event: ev });
   }
 
-  private dropGame(game: GameBuffer): void {
-    if (game.dropped) return;
+  /**
+   * The latest attempt (also when it was rolled back: its late events stay out with it). A round-won or barrier-drop
+   * event whose own round number differs from the latest attempt arrived late, after the next round start: it goes to
+   * the latest surviving attempt with that number, else to the latest rolled-back one (stays out).
+   */
+  private attemptFor(game: GameBuffer, ev: FeedEvent): Attempt | undefined {
+    const last = game.attempts.at(-1);
+    if (!last || (ev.kind !== 'round-won' && ev.kind !== 'freeze-end') || ev.round === undefined || ev.round === last.feedRound) {
+      return last;
+    }
+    let rolledBack: Attempt | undefined;
+    for (let i = game.attempts.length - 2; i >= 0; i--) {
+      const a = game.attempts[i]!;
+      if (a.feedRound !== ev.round) continue;
+      if (!a.dropped) {
+        this.stats.roundEventsReattached++;
+        return a;
+      }
+      rolledBack ??= a;
+    }
+    if (rolledBack) {
+      this.stats.roundEventsReattached++;
+      return rolledBack;
+    }
+    this.stats.roundEventsUnmatched++;
+    return last;
+  }
+
+  /** False when the game was already dropped. */
+  private dropGame(game: GameBuffer): boolean {
+    if (game.dropped) return false;
     game.dropped = true;
     this.stats.gamesDropped++;
     if (this.current === game) this.current = undefined;
+    return true;
   }
 
-  private dropAttempt(attempt: Attempt): void {
-    if (attempt.dropped) return;
+  /** False when the attempt was already dropped. */
+  private dropAttempt(attempt: Attempt): boolean {
+    if (attempt.dropped) return false;
     attempt.dropped = true;
     this.stats.attemptsDropped++;
+    return true;
   }
 
-  private apply(target: Located): void {
+  /** False when the target was already removed or dropped. */
+  private apply(target: Located): boolean {
     const { event } = target;
-    if (event.kind === 'game-start') this.dropGame(target.game);
-    else if (event.kind === 'round-start' && target.attempt) this.dropAttempt(target.attempt);
-    else this.removed.add(event.id);
+    if (event.kind === 'game-start') return this.dropGame(target.game);
+    if (event.kind === 'round-start' && target.attempt) return this.dropAttempt(target.attempt);
+    if (this.removed.has(event.id)) return false;
+    this.removed.add(event.id);
+    return true;
   }
 
   private revert(ev: FeedEvent & { kind: 'revert' }): void {
     this.stats.reverts++;
-    const byId = ev.revertedId !== undefined ? this.byId.get(ev.revertedId) : undefined;
-    if (byId) {
-      this.apply(byId);
-      this.stats.revertedById++;
+    if (ev.revertedId !== undefined) {
+      // Named by id: an id the replay does not know (pre-round event, feed gap) removes nothing.
+      const byId = this.byId.get(ev.revertedId);
+      if (!byId) this.stats.revertsUnmatched++;
+      else if (this.apply(byId)) this.stats.revertedById++;
+      else this.stats.revertsRedundant++;
       return;
     }
     const match = this.findMatch(ev);
@@ -191,7 +258,7 @@ export class Replay {
   private findMatch(ev: FeedEvent & { kind: 'revert' }): Located | undefined {
     if (ev.type === 'series-started-game') {
       const game = ev.gameId !== undefined ? this.games.get(ev.gameId) : this.current;
-      return game && !game.dropped ? this.byId.get(this.startIdOf(game) ?? '') : undefined;
+      return game && !game.dropped && game.startId !== undefined ? this.byId.get(game.startId) : undefined;
     }
     const game = this.gameFor(ev);
     if (!game) return undefined;
@@ -211,11 +278,6 @@ export class Replay {
         if (e.type === ev.type && e.actorId === ev.actorId && e.targetId === ev.targetId) return { game, attempt: a, event: e };
       }
     }
-    return undefined;
-  }
-
-  private startIdOf(game: GameBuffer): string | undefined {
-    for (const [id, loc] of this.byId) if (loc.game === game && loc.event.kind === 'game-start') return id;
     return undefined;
   }
 
@@ -250,9 +312,26 @@ export class Replay {
         if (a.feedRound !== i + 1) renumbered = true;
         return { ...a, round: i + 1 };
       });
+      const renumberUnexplained = renumbered && !shiftExplained(kept, abandonedRounds);
       if (renumbered) this.stats.gamesRenumbered++;
-      out.push({ gameId: game.gameId, startAt: game.startAt, rounds, duplicateRounds, abandonedRounds });
+      if (renumberUnexplained) this.stats.gamesRenumberedUnexplained++;
+      out.push({ gameId: game.gameId, startAt: game.startAt, rounds, duplicateRounds, abandonedRounds, renumberUnexplained });
     }
     return out;
   }
+}
+
+/**
+ * True when the kept attempts' feed round numbers rise and every number they skip (from 1 on) belongs to an abandoned
+ * attempt, i.e. the renumbering only closes the gaps of restarts without rollback events.
+ */
+function shiftExplained(kept: readonly Attempt[], abandonedRounds: readonly number[]): boolean {
+  const abandoned = new Set(abandonedRounds);
+  let prev = 0;
+  for (const a of kept) {
+    if (a.feedRound <= prev) return false;
+    for (let n = prev + 1; n < a.feedRound; n++) if (!abandoned.has(n)) return false;
+    prev = a.feedRound;
+  }
+  return true;
 }

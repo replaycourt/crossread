@@ -28,7 +28,7 @@ import { flattenPolygons, outlineFromGrid } from './geometry/outline.ts';
 import { buildContractIndex, buildCorpus, circuitOf, seriesWithFeeds, type Scope } from './index/build-index.ts';
 import { loadMeta } from './index/meta.ts';
 import { gameKey } from './index/usable.ts';
-import { intArg, parseArgs, stringArg } from './lib/args.ts';
+import { intArg, parseArgs, stringArg, type Args } from './lib/args.ts';
 import { drawLine, encodePng } from './lib/png.ts';
 import { mapFacts } from './maps/vapi.ts';
 import { defaultThreads, runSeriesPool } from './pool.ts';
@@ -38,6 +38,51 @@ import type { SeriesDigest, SeriesTask } from './worker.ts';
 
 /** Maps seen in fewer series get the wide outline dilation. */
 export const THIN_MAP_SERIES = 10;
+
+/** Where prep looks for the starter clone when neither `--data` nor STL_DATA_DIR is given (relative to the cwd). */
+export const DEFAULT_DATA_DIR = '../stl-hackathon-2026-grid-starter';
+
+/** The starter tables prep reads before anything else (`loadMeta`). */
+const STARTER_TABLES = ['val/series.csv', 'meta/games.csv', 'meta/rosters.csv', 'meta/teams.csv', 'meta/players.csv'];
+
+export const PREP_USAGE = [
+  'usage: npm run prep -- --data <starter clone> [--scope cloud9|all] [--threads N] [--out public/data]',
+  '                       [--report <file.json>] [--debug-png <dir>]',
+  '',
+  '  --data    the folder of the stl-hackathon-2026-grid-starter clone (sparse: val, val-ability-supplements, meta);',
+  `            or set STL_DATA_DIR; default ${DEFAULT_DATA_DIR} next to this repository`,
+  '  --scope   cloud9 (default, the hosted scope) or all (every series)',
+  '  --threads worker threads (default: a quarter of the cores, 1–4)',
+  '  --out     output folder (default public/data, git-ignored)',
+  '',
+  'The clone command is in README.md, "Run it locally on all 857 series".',
+].join('\n');
+
+export interface PrepOptions {
+  dataDir: string;
+  scope: Scope;
+}
+
+/**
+ * Resolves `--data` / STL_DATA_DIR / the sibling default and `--scope`, and checks that the starter tables are
+ * there. Returns a message for the user instead of throwing, so a newcomer gets the usage text, not a stack trace (J4).
+ */
+export function prepOptions(args: Args, env: Readonly<Record<string, string | undefined>>, cwd: string): PrepOptions | { error: string } {
+  const given = stringArg(args, 'data') ?? env['STL_DATA_DIR'];
+  const dataDir = resolve(cwd, given ?? DEFAULT_DATA_DIR);
+  const scope = stringArg(args, 'scope') ?? 'cloud9';
+  if (scope !== 'cloud9' && scope !== 'all') return { error: `prep: --scope must be cloud9 or all, got "${scope}"` };
+  const missing = STARTER_TABLES.filter((rel) => !existsSync(join(dataDir, rel)));
+  if (missing.length === STARTER_TABLES.length) {
+    return {
+      error: given === undefined
+        ? `prep: no starter data: pass --data <starter clone> or set STL_DATA_DIR (looked in ${dataDir})`
+        : `prep: ${dataDir} is not a starter clone (no ${STARTER_TABLES[0]}, no meta/ tables)`,
+    };
+  }
+  if (missing.length > 0) return { error: `prep: ${dataDir} misses ${missing.join(', ')} (sparse checkout: val val-ability-supplements meta)` };
+  return { dataDir, scope };
+}
 
 /** Commit SHA of the starter clone, read from its .git without running git. */
 export function starterSha(dataDir: string): string {
@@ -145,9 +190,17 @@ function renderOutline(path: string, counter: OccupancyCounter, outline: number[
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
-  const dataDir = resolve(stringArg(args, 'data') ?? process.env['STL_DATA_DIR'] ?? '../stl-hackathon-2026-grid-starter');
-  const scope = (stringArg(args, 'scope') ?? 'cloud9') as Scope;
-  if (scope !== 'cloud9' && scope !== 'all') throw new Error(`--scope must be cloud9 or all, got ${scope}`);
+  if (args['help'] === true || args['h'] === true) {
+    console.log(PREP_USAGE);
+    return;
+  }
+  const opts = prepOptions(args, process.env, process.cwd());
+  if ('error' in opts) {
+    console.error(`${opts.error}\n\n${PREP_USAGE}`);
+    process.exitCode = 2;
+    return;
+  }
+  const { dataDir, scope } = opts;
   const threads = intArg(args, 'threads') ?? defaultThreads();
   const outDir = resolve(stringArg(args, 'out') ?? fileURLToPath(new URL('../public/data/', import.meta.url)));
   const reportPath = stringArg(args, 'report');
