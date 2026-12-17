@@ -5,7 +5,7 @@ clock, shows where the two collide, and proves every call on real rounds.
 
 Built for the Cloud9 × JetBrains hackathon "Sky's The Limit" 2026, Category 1 (VALORANT / Game Changers).
 
-**Hosted demo:** _link added at publication_ (GitHub Pages; opens on Cloud9 GC vs FlyQuest Red, Haven, no login).
+**Hosted demo:** <https://replaycourt.github.io/crossread/> (GitHub Pages; opens on Cloud9 GC vs FlyQuest Red, Haven, no login).
 
 | Board | Counters | Backtest |
 |---|---|---|
