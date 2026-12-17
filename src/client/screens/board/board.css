@@ -1,0 +1,145 @@
+/* Board layout (owner: B). Mockup concept-1-board.png at 1920×1080: rail 330 · map 1fr · right 602, gutters 16.
+   D's tokens (styles/tokens.css) carry the sizes per breakpoint; the screen fills <main> and panels scroll inside. */
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--side-w);
+  gap: var(--gutter);
+  height: 100%;
+  padding-bottom: 12px;
+  min-height: 560px;
+}
+
+.board-screen { height: 100%; }
+.b-rail { min-height: 0; }
+/* D's rail is a flex column: keep its cards from shrinking under their content when the rail is short (they overlap
+   otherwise); the rail scrolls instead. Proposed to D as a fix in ScopePanel (proposals/B.md, B-10). */
+.b-rail > * { flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- map panel */
+.b-map {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.b-maphead { display: flex; align-items: center; gap: var(--sp-7, 16px); padding: 18px 24px 0; min-width: 0; }
+.b-maptitle { font-family: var(--display); font-size: var(--fs-title); font-weight: 600; white-space: nowrap; margin: 0; }
+.b-legend {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 14px;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  align-items: center;
+  min-width: 0;
+}
+.b-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.b-legend .b-legend-us { margin-left: 4px; }
+.b-mapwrap { flex: 1; min-height: 0; position: relative; margin: 2px 6px 0; }
+.b-scrub { border-top: 1px solid var(--line); margin: 0 24px; padding: 12px 0 14px; }
+
+/* ---------------------------------------------------------------- right column */
+.b-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.b-right > .panel { flex: none; }
+.b-right > .b-calls, .b-right > .b-grow { flex: 1 0 auto; }
+
+.b-read { padding: 22px 24px 18px; }
+.b-headline { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.15; letter-spacing: -.005em; margin: 0 0 12px; text-wrap: pretty; }
+.b-headline em { font-style: normal; color: var(--opp-ink); }
+.b-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.b-tiles .b-tile, .b-tiles .tip-anchor { display: block; min-width: 0; }
+.b-tiles .tile { height: 100%; padding: 11px 13px; }
+.b-meeting { margin: 12px 0 0; font-size: var(--fs-ui); color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; line-height: 1.45; }
+.b-meeting svg { flex: none; transform: translateY(2px); }
+
+.b-clock { padding: 16px 22px 10px; }
+.b-clock .section-head, .b-calls .section-head { margin-bottom: 8px; }
+
+.b-calls { padding: 16px 22px 4px; }
+.b-call-list { list-style: none; margin: 0; padding: 0; }
+.b-call {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "n h e" "n d d"; column-gap: 12px; row-gap: 2px;
+  padding: 9px 0; border-top: 1px solid var(--line); align-items: start;
+}
+.b-call-n { grid-area: n; }
+.b-call-h { grid-area: h; }
+.b-call-e { grid-area: e; }
+.b-call-d { grid-area: d; }
+.b-call:first-child { border-top: 0; padding-top: 4px; }
+.b-call-n {
+  width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--c9); color: var(--c9);
+  font-family: var(--display); font-weight: 700; display: grid; place-items: center; font-size: 15px;
+}
+.b-call-h { font-family: var(--display); font-size: var(--fs-lead); font-weight: 600; margin: 0; }
+.b-call-d { font-size: 12.5px; color: var(--ink-3); margin: 0; line-height: 1.36; }
+.b-call-e { padding-top: 2px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- receipts */
+.rc-title { display: inline-flex; align-items: center; gap: 9px; }
+.rc-body { display: grid; gap: 14px; }
+.rc-sub { margin: 0; }
+.rc-what { color: var(--ink-3); }
+.rc-opp { color: var(--ink); }
+
+/* ---------------------------------------------------------------- sizes (D's tokens shrink type and columns) */
+@media (max-width: 1600px) {
+  .b-read { padding: 18px 20px 16px; }
+  .b-headline { font-size: 23px; margin-bottom: 12px; }
+  .b-clock { padding: 14px 16px 10px; }
+  .b-calls { padding: 14px 18px 8px; }
+  .b-call { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 10px; padding: 8px 0; }
+  .b-maphead { padding: 14px 18px 0; }
+  .b-scrub { margin: 0 18px; padding: 10px 0 12px; }
+  .b-legend { gap: 4px 10px; }
+  .b-clock .section-head .note { display: none; }
+}
+@media (max-width: 1440px) {
+  /* 1366 × 768: the map is height-bound, so the right column keeps its width; the calls move above the collision clock
+     (the map already shows the collision), and the Read and the clock go compact, so the Read and all three calls
+     sit above the fold. */
+  .b-headline { font-size: 19px; line-height: 1.12; margin-bottom: 8px; }
+  .b-legend > span:not(.b-legend-us) { display: none; }
+  .b-read { padding: 12px 14px 10px; order: 0; }
+  .b-read .panel-head { margin-bottom: 6px; }
+  .b-calls { order: 1; padding: 10px 14px 0; }
+  .b-calls .section-head { margin-bottom: 4px; }
+  .b-call { padding: 7px 0; }
+  .b-clock { order: 2; }
+  .b-tiles { gap: 8px; }
+  .b-tiles .tile { padding: 7px 9px; }
+  .b-tiles .tile-l, .b-tiles .tile-s { line-height: 1.25; }
+  .b-tiles .tile-v { font-size: 22px; }
+  .b-meeting { margin-top: 8px; font-size: 12px; line-height: 1.35; }
+  .b-call-h { font-size: 14.5px; }
+  .b-call-d { font-size: 12px; line-height: 1.33; }
+  .b-call-n { width: 24px; height: 24px; font-size: 13px; }
+  .b-call { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .b-maphead { padding: 12px 16px 0; }
+  .b-maptitle { font-size: 16px; }
+  .b-scrub { margin: 0 16px; padding: 8px 0 10px; }
+}
+@media (min-width: 2200px) {
+  .b-headline { font-size: 36px; }
+  .b-call-h { font-size: 20px; }
+  .b-maptitle { font-size: 23px; }
+}
+
+/* C's call sentences mark their figures as em runs */
+.b-call-d em { font-style: normal; color: var(--ink-2); font-weight: 600; }
+.b-call-e .nn-pair { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+
+.b-tile-sites { display: block; }

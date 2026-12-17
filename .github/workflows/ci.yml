@@ -1,0 +1,34 @@
+# Every push and pull request: types, unit and contract tests on synthetic fixtures (no GRID data), leak guard, and a
+# client build without data. Real-data checks are local only (they skip without STL_DATA_DIR).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Leak guard (committed tree)
+        run: node tools/check-no-data.mjs --no-dist
+      - name: Types
+        run: npm run check
+      - name: Fixtures up to date
+        run: node tools/make-fixtures.ts --check
+      - name: Tests (synthetic fixtures only)
+        run: npm test
+      - name: Client build without data
+        run: npm run build
+      - name: Leak guard (dist)
+        run: node tools/check-no-data.mjs --dist dist

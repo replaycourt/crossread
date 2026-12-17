@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./.tsbuild/shared",
+    "tsBuildInfoFile": "./.tsbuild/shared.tsbuildinfo",
+    "rootDir": "./src/shared",
+    "lib": ["ES2023"]
+  },
+  "include": ["src/shared/**/*.ts"],
+  "exclude": ["src/shared/**/*.test.ts"]
+}

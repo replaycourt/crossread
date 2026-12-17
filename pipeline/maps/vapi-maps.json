@@ -1,0 +1,1923 @@
+{
+ "source": "https://valorant-api.com/v1/maps",
+ "fetched": "2026-12-14",
+ "maps": {
+  "abyss": {
+   "uuid": "224b0a95-48b9-f703-1bd8-67aca101a61f",
+   "xMultiplier": 0.000081,
+   "yMultiplier": -0.000081,
+   "xScalarToAdd": 0.5,
+   "yScalarToAdd": 0.5,
+   "callouts": [
+    {
+     "regionName": "Bridge",
+     "superRegionName": "A",
+     "x": 5700,
+     "y": -375
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 2800,
+     "y": -2450
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 3250,
+     "y": 3400
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 3800,
+     "y": 1650
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 4300,
+     "y": -200
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 950,
+     "y": 4950
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "A",
+     "x": 3025,
+     "y": -125
+    },
+    {
+     "regionName": "Bend",
+     "superRegionName": "Mid",
+     "x": -1700,
+     "y": 1075
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": -2000,
+     "y": -2350
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": -3650,
+     "y": 4025
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": -4450,
+     "y": 1525
+    },
+    {
+     "regionName": "Nest",
+     "superRegionName": "B",
+     "x": -4975,
+     "y": 2150
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": -400,
+     "y": 575
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": -4425,
+     "y": -1175
+    },
+    {
+     "regionName": "Catwalk",
+     "superRegionName": "Mid",
+     "x": 600,
+     "y": 525
+    },
+    {
+     "regionName": "Danger",
+     "superRegionName": "B",
+     "x": -5850,
+     "y": 700
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 950,
+     "y": -5275
+    },
+    {
+     "regionName": "Library",
+     "superRegionName": "Mid",
+     "x": -325,
+     "y": -600
+    },
+    {
+     "regionName": "Secret",
+     "superRegionName": "A",
+     "x": 3775,
+     "y": -3850
+    },
+    {
+     "regionName": "Security",
+     "superRegionName": "A",
+     "x": 4900,
+     "y": -2975
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 775,
+     "y": -2375
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": -3925,
+     "y": -2500
+    },
+    {
+     "regionName": "Vent",
+     "superRegionName": "A",
+     "x": 1700,
+     "y": -325
+    }
+   ]
+  },
+  "ascent": {
+   "uuid": "7eaecc1b-4337-bbf6-6ab9-04b8f06b3319",
+   "xMultiplier": 0.00007,
+   "yMultiplier": -0.00007,
+   "xScalarToAdd": 0.813895,
+   "yScalarToAdd": 0.573242,
+   "callouts": [
+    {
+     "regionName": "Tree",
+     "superRegionName": "A",
+     "x": 3981,
+     "y": -5939
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 4489,
+     "y": -3014
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 5322,
+     "y": -4710
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "A",
+     "x": 4023,
+     "y": -8181
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 6154,
+     "y": -6626
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 60,
+     "y": 50
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": -1491,
+     "y": -1390
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": -1984,
+     "y": -5841
+    },
+    {
+     "regionName": "Boat House",
+     "superRegionName": "B",
+     "x": -4485,
+     "y": -7763
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": 1122,
+     "y": -5952
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": -2344,
+     "y": -7549
+    },
+    {
+     "regionName": "Catwalk",
+     "superRegionName": "Mid",
+     "x": 2316,
+     "y": -4127
+    },
+    {
+     "regionName": "Cubby",
+     "superRegionName": "Mid",
+     "x": 3387,
+     "y": -5130
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 1995,
+     "y": -9745
+    },
+    {
+     "regionName": "Garden",
+     "superRegionName": "A",
+     "x": 3774,
+     "y": -7551
+    },
+    {
+     "regionName": "Market",
+     "superRegionName": "Mid",
+     "x": 1089,
+     "y": -7363
+    },
+    {
+     "regionName": "Courtyard",
+     "superRegionName": "Mid",
+     "x": 1223,
+     "y": -4587
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "Mid",
+     "x": -632,
+     "y": -4280
+    },
+    {
+     "regionName": "Pizza",
+     "superRegionName": "Mid",
+     "x": 1802,
+     "y": -7262
+    },
+    {
+     "regionName": "Rafters",
+     "superRegionName": "A",
+     "x": 6130,
+     "y": -8210
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 2754,
+     "y": -2130
+    },
+    {
+     "regionName": "Wine",
+     "superRegionName": "A",
+     "x": 7359,
+     "y": -4689
+    }
+   ]
+  },
+  "bind": {
+   "uuid": "2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba",
+   "xMultiplier": 0.000059,
+   "yMultiplier": -0.000059,
+   "xScalarToAdd": 0.576941,
+   "yScalarToAdd": 0.967566,
+   "callouts": [
+    {
+     "regionName": "Exit",
+     "superRegionName": "A",
+     "x": 7550,
+     "y": 5874
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 6366,
+     "y": -1007
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 6113,
+     "y": 3159
+    },
+    {
+     "regionName": "Short",
+     "superRegionName": "A",
+     "x": 7983,
+     "y": 804
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 10748,
+     "y": 2664
+    },
+    {
+     "regionName": "Teleporter",
+     "superRegionName": "A",
+     "x": 9432,
+     "y": 490
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 162,
+     "y": 78
+    },
+    {
+     "regionName": "Exit",
+     "superRegionName": "B",
+     "x": 8921,
+     "y": -1763
+    },
+    {
+     "regionName": "Hall",
+     "superRegionName": "B",
+     "x": 12982,
+     "y": -4942
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": 6362,
+     "y": -2621
+    },
+    {
+     "regionName": "Fountain",
+     "superRegionName": "B",
+     "x": 5737,
+     "y": -5390
+    },
+    {
+     "regionName": "Long",
+     "superRegionName": "B",
+     "x": 7667,
+     "y": -6513
+    },
+    {
+     "regionName": "Short",
+     "superRegionName": "B",
+     "x": 7424,
+     "y": -3056
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 11108,
+     "y": -4831
+    },
+    {
+     "regionName": "Teleporter",
+     "superRegionName": "B",
+     "x": 9028,
+     "y": -7224
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "B",
+     "x": 8827,
+     "y": -4309
+    },
+    {
+     "regionName": "Bath",
+     "superRegionName": "A",
+     "x": 9107,
+     "y": 4450
+    },
+    {
+     "regionName": "Cave",
+     "superRegionName": "Attacker Side",
+     "x": 3920,
+     "y": 257
+    },
+    {
+     "regionName": "Cubby",
+     "superRegionName": "A",
+     "x": 8605,
+     "y": 175
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 14642,
+     "y": -1018
+    },
+    {
+     "regionName": "Elbow",
+     "superRegionName": "B",
+     "x": 11213,
+     "y": -7095
+    },
+    {
+     "regionName": "Garden",
+     "superRegionName": "B",
+     "x": 9144,
+     "y": -5598
+    },
+    {
+     "regionName": "Lamps",
+     "superRegionName": "A",
+     "x": 10649,
+     "y": 80
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "A",
+     "x": 12873,
+     "y": 2557
+    }
+   ]
+  },
+  "breeze": {
+   "uuid": "2fb9a4fd-47b8-4e7d-a969-74b4046ebd53",
+   "xMultiplier": 0.00007,
+   "yMultiplier": -0.00007,
+   "xScalarToAdd": 0.465123,
+   "yScalarToAdd": 0.833078,
+   "callouts": [
+    {
+     "regionName": "Hall",
+     "superRegionName": "Mid",
+     "x": 4257,
+     "y": 2491
+    },
+    {
+     "regionName": "Bridge",
+     "superRegionName": "A",
+     "x": 8400,
+     "y": 3525
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 8900,
+     "y": 3525
+    },
+    {
+     "regionName": "Arches",
+     "superRegionName": "Defender Side",
+     "x": 9400,
+     "y": -1300
+    },
+    {
+     "regionName": "Wood Doors",
+     "superRegionName": "Mid",
+     "x": 4825,
+     "y": 2550
+    },
+    {
+     "regionName": "Pillar",
+     "superRegionName": "Mid",
+     "x": 4175,
+     "y": 475
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 6175,
+     "y": 525
+    },
+    {
+     "regionName": "Nest",
+     "superRegionName": "Mid",
+     "x": 8650,
+     "y": 275
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "B",
+     "x": 2225,
+     "y": -4175
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": 3550,
+     "y": -4450
+    },
+    {
+     "regionName": "Elbow",
+     "superRegionName": "B",
+     "x": 4675,
+     "y": -2900
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 6450,
+     "y": -5650
+    },
+    {
+     "regionName": "Tunnel",
+     "superRegionName": "B",
+     "x": 6450,
+     "y": -1450
+    },
+    {
+     "regionName": "Ramp",
+     "superRegionName": "A",
+     "x": 7300,
+     "y": 2725
+    },
+    {
+     "regionName": "Back",
+     "superRegionName": "B",
+     "x": 7550,
+     "y": -5675
+    },
+    {
+     "regionName": "Wall",
+     "superRegionName": "B",
+     "x": 8550,
+     "y": -3000
+    },
+    {
+     "regionName": "Cannon",
+     "superRegionName": "Mid",
+     "x": 2900,
+     "y": -1850
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": 1575,
+     "y": 475
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": -1250,
+     "y": 3400
+    },
+    {
+     "regionName": "Shop",
+     "superRegionName": "A",
+     "x": 2150,
+     "y": 4250
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 4825,
+     "y": 6325
+    },
+    {
+     "regionName": "Pyramids",
+     "superRegionName": "A",
+     "x": 5200,
+     "y": 5450
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": -575,
+     "y": -450
+    }
+   ]
+  },
+  "corrode": {
+   "uuid": "1c18ab1f-420d-0d8b-71d0-77ad3c439115",
+   "xMultiplier": 0.00007,
+   "yMultiplier": -0.00007,
+   "xScalarToAdd": 0.526158,
+   "yScalarToAdd": 0.5,
+   "callouts": [
+    {
+     "regionName": "Crane",
+     "superRegionName": "A",
+     "x": 4236,
+     "y": -4045
+    },
+    {
+     "regionName": "Elbow",
+     "superRegionName": "A",
+     "x": 5583,
+     "y": -2074
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 1783,
+     "y": -1050
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 4333,
+     "y": 2600
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 5933,
+     "y": 1225
+    },
+    {
+     "regionName": "Pocket",
+     "superRegionName": "A",
+     "x": 5583,
+     "y": -799
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 3458,
+     "y": -1825
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": -25,
+     "y": 5675
+    },
+    {
+     "regionName": "Yard",
+     "superRegionName": "A",
+     "x": 4333,
+     "y": -800
+    },
+    {
+     "regionName": "Arch",
+     "superRegionName": "B",
+     "x": -3099,
+     "y": -4400
+    },
+    {
+     "regionName": "Elbow",
+     "superRegionName": "B",
+     "x": -5592,
+     "y": -2925
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": -1292,
+     "y": -1825
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": -1667,
+     "y": 2775
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": -2717,
+     "y": 750
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": 133,
+     "y": 175
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": -2717,
+     "y": -1175
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": -3517,
+     "y": -2925
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 8,
+     "y": -5750
+    },
+    {
+     "regionName": "Stairs",
+     "superRegionName": "Mid",
+     "x": 133,
+     "y": -1475
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "Mid",
+     "x": 133,
+     "y": -3100
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 133,
+     "y": -1825
+    }
+   ]
+  },
+  "fracture": {
+   "uuid": "b529448b-4d60-346e-e89e-00a4c527a405",
+   "xMultiplier": 0.000078,
+   "yMultiplier": -0.000078,
+   "xScalarToAdd": 0.556952,
+   "yScalarToAdd": 1.155886,
+   "callouts": [
+    {
+     "regionName": "Bridge",
+     "superRegionName": "Attacker Side",
+     "x": 13204,
+     "y": -756
+    },
+    {
+     "regionName": "Bench",
+     "superRegionName": "B",
+     "x": 11473,
+     "y": -2897
+    },
+    {
+     "regionName": "Arcade",
+     "superRegionName": "B",
+     "x": 10181,
+     "y": -4179
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": 9155,
+     "y": -5601
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 8178,
+     "y": -5942
+    },
+    {
+     "regionName": "Generator",
+     "superRegionName": "B",
+     "x": 8362,
+     "y": -3380
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": 9198,
+     "y": -2741
+    },
+    {
+     "regionName": "Canteen",
+     "superRegionName": "B",
+     "x": 7111,
+     "y": -3138
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 8578,
+     "y": 1302
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 9156,
+     "y": -677
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": 5967,
+     "y": -5343
+    },
+    {
+     "regionName": "Tree",
+     "superRegionName": "B",
+     "x": 4965,
+     "y": -4109
+    },
+    {
+     "regionName": "Tunnel",
+     "superRegionName": "B",
+     "x": 7402,
+     "y": -4058
+    },
+    {
+     "regionName": "Hall",
+     "superRegionName": "A",
+     "x": 5064,
+     "y": 2058
+    },
+    {
+     "regionName": "Door",
+     "superRegionName": "A",
+     "x": 5808,
+     "y": 1940
+    },
+    {
+     "regionName": "Rope",
+     "superRegionName": "A",
+     "x": 6639,
+     "y": 1053
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 5879,
+     "y": 3451
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 8126,
+     "y": 3374
+    },
+    {
+     "regionName": "Drop",
+     "superRegionName": "A",
+     "x": 9307,
+     "y": 2826
+    },
+    {
+     "regionName": "Dish",
+     "superRegionName": "A",
+     "x": 11297,
+     "y": 1392
+    },
+    {
+     "regionName": "Gate",
+     "superRegionName": "A",
+     "x": 12962,
+     "y": 1565
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 4346,
+     "y": -948
+    }
+   ]
+  },
+  "haven": {
+   "uuid": "2bee0dc9-4ffe-519b-1cbd-7fbe763a6047",
+   "xMultiplier": 0.000075,
+   "yMultiplier": -0.000075,
+   "xScalarToAdd": 1.09345,
+   "yScalarToAdd": 0.642728,
+   "callouts": [
+    {
+     "regionName": "Garden",
+     "superRegionName": "A",
+     "x": 3100,
+     "y": -4684
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 4244,
+     "y": -10716
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 3439,
+     "y": -6260
+    },
+    {
+     "regionName": "Long",
+     "superRegionName": "A",
+     "x": 6210,
+     "y": -6901
+    },
+    {
+     "regionName": "Sewer",
+     "superRegionName": "A",
+     "x": 3453,
+     "y": -7916
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 6309,
+     "y": -9226
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 1742,
+     "y": -2643
+    },
+    {
+     "regionName": "Back",
+     "superRegionName": "B",
+     "x": 1966,
+     "y": -10665
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 1885,
+     "y": -9231
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "C",
+     "x": -88,
+     "y": -10004
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "C",
+     "x": -1642,
+     "y": -5720
+    },
+    {
+     "regionName": "Long",
+     "superRegionName": "C",
+     "x": -3357,
+     "y": -5991
+    },
+    {
+     "regionName": "Garage",
+     "superRegionName": "C",
+     "x": 180,
+     "y": -8000
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "C",
+     "x": -10,
+     "y": -8993
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "C",
+     "x": -2378,
+     "y": -9011
+    },
+    {
+     "regionName": "Cubby",
+     "superRegionName": "C",
+     "x": -2120,
+     "y": -6562
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 2946,
+     "y": -12715
+    },
+    {
+     "regionName": "Doors",
+     "superRegionName": "Mid",
+     "x": 151,
+     "y": -6263
+    },
+    {
+     "regionName": "Courtyard",
+     "superRegionName": "Mid",
+     "x": 1822,
+     "y": -6713
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "Mid",
+     "x": 1950,
+     "y": -5568
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "A",
+     "x": 6721,
+     "y": -10473
+    }
+   ]
+  },
+  "icebox": {
+   "uuid": "e2ad5c54-4114-a870-9641-8ea21279579a",
+   "xMultiplier": 0.000072,
+   "yMultiplier": -0.000072,
+   "xScalarToAdd": 0.460214,
+   "yScalarToAdd": 0.304687,
+   "callouts": [
+    {
+     "regionName": "Garage",
+     "superRegionName": "B",
+     "x": -1250,
+     "y": -1425
+    },
+    {
+     "regionName": "Belt",
+     "superRegionName": "A",
+     "x": -7200,
+     "y": -850
+    },
+    {
+     "regionName": "Nest",
+     "superRegionName": "A",
+     "x": -6650,
+     "y": 900
+    },
+    {
+     "regionName": "Pipes",
+     "superRegionName": "A",
+     "x": -6150,
+     "y": 450
+    },
+    {
+     "regionName": "Rafters",
+     "superRegionName": "A",
+     "x": -6450,
+     "y": 4250
+    },
+    {
+     "regionName": "Screen",
+     "superRegionName": "A",
+     "x": -5100,
+     "y": 3325
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": -6400,
+     "y": 3200
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": -3925,
+     "y": -4450
+    },
+    {
+     "regionName": "Yellow",
+     "superRegionName": "B",
+     "x": 2050,
+     "y": -25
+    },
+    {
+     "regionName": "Back",
+     "superRegionName": "B",
+     "x": 251,
+     "y": 4269
+    },
+    {
+     "regionName": "Cubby",
+     "superRegionName": "B",
+     "x": 1050,
+     "y": -975
+    },
+    {
+     "regionName": "Green",
+     "superRegionName": "B",
+     "x": -450,
+     "y": -700
+    },
+    {
+     "regionName": "Hall",
+     "superRegionName": "B",
+     "x": 300,
+     "y": 3050
+    },
+    {
+     "regionName": "Hut",
+     "superRegionName": "B",
+     "x": -1425,
+     "y": 4400
+    },
+    {
+     "regionName": "Kitchen",
+     "superRegionName": "B",
+     "x": -2221,
+     "y": 3404
+    },
+    {
+     "regionName": "Orange",
+     "superRegionName": "B",
+     "x": -632,
+     "y": 1700
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 1725,
+     "y": 2575
+    },
+    {
+     "regionName": "Snowman",
+     "superRegionName": "B",
+     "x": 2250,
+     "y": 3960
+    },
+    {
+     "regionName": "Snow Pile",
+     "superRegionName": "B",
+     "x": -1775,
+     "y": 2500
+    },
+    {
+     "regionName": "Tube",
+     "superRegionName": "B",
+     "x": -2300,
+     "y": 1275
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": -3750,
+     "y": 7075
+    },
+    {
+     "regionName": "Blue",
+     "superRegionName": "Mid",
+     "x": -2825,
+     "y": 975
+    },
+    {
+     "regionName": "Boiler",
+     "superRegionName": "Mid",
+     "x": -3375,
+     "y": 2925
+    },
+    {
+     "regionName": "Pallet",
+     "superRegionName": "Mid",
+     "x": -4450,
+     "y": 1775
+    },
+    {
+     "regionName": "Fence",
+     "superRegionName": "B",
+     "x": 363,
+     "y": 3595
+    }
+   ]
+  },
+  "lotus": {
+   "uuid": "2fe4ed3a-450a-948b-6d6b-e89a78e680a9",
+   "xMultiplier": 0.000072,
+   "yMultiplier": -0.000072,
+   "xScalarToAdd": 0.454789,
+   "yScalarToAdd": 0.917752,
+   "callouts": [
+    {
+     "regionName": "Top",
+     "superRegionName": "A",
+     "x": 9260,
+     "y": 5046
+    },
+    {
+     "regionName": "Drop",
+     "superRegionName": "A",
+     "x": 9516,
+     "y": 6093
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 7736,
+     "y": 5557
+    },
+    {
+     "regionName": "Hut",
+     "superRegionName": "A",
+     "x": 7917,
+     "y": 5557
+    },
+    {
+     "regionName": "Tree",
+     "superRegionName": "A",
+     "x": 6150,
+     "y": 5557
+    },
+    {
+     "regionName": "Door",
+     "superRegionName": "A",
+     "x": 5609,
+     "y": 5204
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 5288,
+     "y": 4160
+    },
+    {
+     "regionName": "Rubble",
+     "superRegionName": "A",
+     "x": 4401,
+     "y": 4918
+    },
+    {
+     "regionName": "Root",
+     "superRegionName": "A",
+     "x": 4401,
+     "y": 3294
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 2686,
+     "y": 2927
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "C",
+     "x": 1404,
+     "y": -1577
+    },
+    {
+     "regionName": "Pillars",
+     "superRegionName": "B",
+     "x": 3565,
+     "y": 668
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": 4877,
+     "y": -48
+    },
+    {
+     "regionName": "Door",
+     "superRegionName": "C",
+     "x": 4819,
+     "y": -1753
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 6368,
+     "y": 668
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 6011,
+     "y": 2088
+    },
+    {
+     "regionName": "Upper",
+     "superRegionName": "B",
+     "x": 7683,
+     "y": 1517
+    },
+    {
+     "regionName": "Waterfall",
+     "superRegionName": "C",
+     "x": 6720,
+     "y": -1994
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "C",
+     "x": 7504,
+     "y": -1378
+    },
+    {
+     "regionName": "Stairs",
+     "superRegionName": "A",
+     "x": 8258,
+     "y": 3861
+    },
+    {
+     "regionName": "Mound",
+     "superRegionName": "C",
+     "x": 3864,
+     "y": -1577
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "C",
+     "x": 5311,
+     "y": -3148
+    },
+    {
+     "regionName": "Bend",
+     "superRegionName": "C",
+     "x": 5658,
+     "y": -5281
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "C",
+     "x": 6677,
+     "y": -4266
+    },
+    {
+     "regionName": "Hall",
+     "superRegionName": "C",
+     "x": 7902,
+     "y": -4266
+    },
+    {
+     "regionName": "Gravel",
+     "superRegionName": "C",
+     "x": 8937,
+     "y": -1752
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 9687,
+     "y": 1698
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 1401,
+     "y": 777
+    }
+   ]
+  },
+  "pearl": {
+   "uuid": "fd267378-4d1d-484f-ff52-77821ed10dc2",
+   "xMultiplier": 0.000078,
+   "yMultiplier": -0.000078,
+   "xScalarToAdd": 0.480469,
+   "yScalarToAdd": 0.916016,
+   "callouts": [
+    {
+     "regionName": "Hall",
+     "superRegionName": "B",
+     "x": 7496,
+     "y": -4954
+    },
+    {
+     "regionName": "Doors",
+     "superRegionName": "Mid",
+     "x": 4701,
+     "y": 597
+    },
+    {
+     "regionName": "Connector",
+     "superRegionName": "Mid",
+     "x": 6047,
+     "y": 1800
+    },
+    {
+     "regionName": "Water",
+     "superRegionName": "Defender Side",
+     "x": 7808,
+     "y": 1800
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 11092,
+     "y": 379
+    },
+    {
+     "regionName": "Flowers",
+     "superRegionName": "A",
+     "x": 9264,
+     "y": 2507
+    },
+    {
+     "regionName": "Secret",
+     "superRegionName": "A",
+     "x": 10458,
+     "y": 3832
+    },
+    {
+     "regionName": "Dugout",
+     "superRegionName": "A",
+     "x": 7661,
+     "y": 5854
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 6614,
+     "y": 5570
+    },
+    {
+     "regionName": "Records",
+     "superRegionName": "Defender Side",
+     "x": 8973,
+     "y": -1470
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 2075,
+     "y": 725
+    },
+    {
+     "regionName": "Tunnel",
+     "superRegionName": "B",
+     "x": 8973,
+     "y": -2155
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": 8533,
+     "y": -2851
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 6369,
+     "y": 3825
+    },
+    {
+     "regionName": "Restaurant",
+     "superRegionName": "A",
+     "x": 4430,
+     "y": 2813
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": 4503,
+     "y": -592
+    },
+    {
+     "regionName": "Art",
+     "superRegionName": "A",
+     "x": 4562,
+     "y": 3407
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 6055,
+     "y": 3783
+    },
+    {
+     "regionName": "Plaza",
+     "superRegionName": "Mid",
+     "x": 2750,
+     "y": -325
+    },
+    {
+     "regionName": "Shops",
+     "superRegionName": "Mid",
+     "x": 800,
+     "y": -1450
+    },
+    {
+     "regionName": "Club",
+     "superRegionName": "B",
+     "x": 800,
+     "y": -1450
+    },
+    {
+     "regionName": "Ramp",
+     "superRegionName": "B",
+     "x": 1750,
+     "y": -3800
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": 4050,
+     "y": -4375
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 5800,
+     "y": -2850
+    },
+    {
+     "regionName": "Screen",
+     "superRegionName": "B",
+     "x": 6260,
+     "y": -5001
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": -550,
+     "y": -600
+    }
+   ]
+  },
+  "split": {
+   "uuid": "d960549e-485c-e861-8d71-aa9d1aed12a2",
+   "xMultiplier": 0.000078,
+   "yMultiplier": -0.000078,
+   "xScalarToAdd": 0.842188,
+   "yScalarToAdd": 0.697578,
+   "callouts": [
+    {
+     "regionName": "Back",
+     "superRegionName": "A",
+     "x": 7345,
+     "y": -7858
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 6814,
+     "y": -2458
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 6280,
+     "y": -4493
+    },
+    {
+     "regionName": "Rafters",
+     "superRegionName": "A",
+     "x": 5435,
+     "y": -6258
+    },
+    {
+     "regionName": "Ramps",
+     "superRegionName": "A",
+     "x": 4330,
+     "y": -4750
+    },
+    {
+     "regionName": "Screens",
+     "superRegionName": "A",
+     "x": 5649,
+     "y": -8869
+    },
+    {
+     "regionName": "Sewer",
+     "superRegionName": "A",
+     "x": 4863,
+     "y": -2367
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 6589,
+     "y": -6761
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "A",
+     "x": 4637,
+     "y": -6748
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 1902,
+     "y": 60
+    },
+    {
+     "regionName": "Alley",
+     "superRegionName": "B",
+     "x": -1158,
+     "y": -8066
+    },
+    {
+     "regionName": "Back",
+     "superRegionName": "B",
+     "x": -3107,
+     "y": -7417
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": -28,
+     "y": -2370
+    },
+    {
+     "regionName": "Garage",
+     "superRegionName": "B",
+     "x": -2191,
+     "y": -3848
+    },
+    {
+     "regionName": "Rafters",
+     "superRegionName": "B",
+     "x": -637,
+     "y": -6071
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": -2167,
+     "y": -6265
+    },
+    {
+     "regionName": "Stairs",
+     "superRegionName": "B",
+     "x": 1061,
+     "y": -6761
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": 169,
+     "y": -5290
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": -1272,
+     "y": -1984
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 2142,
+     "y": -8965
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": 1923,
+     "y": -2899
+    },
+    {
+     "regionName": "Mail",
+     "superRegionName": "Mid",
+     "x": 1155,
+     "y": -4809
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 2022,
+     "y": -4597
+    },
+    {
+     "regionName": "Vent",
+     "superRegionName": "Mid",
+     "x": 3155,
+     "y": -5339
+    }
+   ]
+  },
+  "summit": {
+   "uuid": "756da597-416b-c0f2-f47b-afbdf28670bc",
+   "xMultiplier": 0.000075,
+   "yMultiplier": -0.000075,
+   "xScalarToAdd": 0.047401,
+   "yScalarToAdd": 0.978891,
+   "callouts": [
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": 7500,
+     "y": 5825
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 4025,
+     "y": 6525
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": 3175,
+     "y": 8625
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": 5500,
+     "y": 8625
+    },
+    {
+     "regionName": "Garden",
+     "superRegionName": "A",
+     "x": 7675,
+     "y": 9925
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 7675,
+     "y": 11600
+    },
+    {
+     "regionName": "Art",
+     "superRegionName": "A",
+     "x": 9525,
+     "y": 9925
+    },
+    {
+     "regionName": "Cave",
+     "superRegionName": "A",
+     "x": 9525,
+     "y": 12125
+    },
+    {
+     "regionName": "Hall",
+     "superRegionName": "A",
+     "x": 9525,
+     "y": 8600
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 8250,
+     "y": 8050
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": 5125,
+     "y": 3225
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 12075,
+     "y": 6175
+    },
+    {
+     "regionName": "Window",
+     "superRegionName": "Mid",
+     "x": 8700,
+     "y": 5825
+    },
+    {
+     "regionName": "Gym",
+     "superRegionName": "B",
+     "x": 10525,
+     "y": 3100
+    },
+    {
+     "regionName": "Trophy",
+     "superRegionName": "B",
+     "x": 9075,
+     "y": 3675
+    },
+    {
+     "regionName": "Tower",
+     "superRegionName": "B",
+     "x": 10175,
+     "y": 1450
+    },
+    {
+     "regionName": "Drop",
+     "superRegionName": "B",
+     "x": 9850,
+     "y": 75
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": 8550,
+     "y": 1375
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "B",
+     "x": 7500,
+     "y": 3775
+    },
+    {
+     "regionName": "Fountain",
+     "superRegionName": "Mid",
+     "x": 5675,
+     "y": 6175
+    },
+    {
+     "regionName": "Bend",
+     "superRegionName": "Mid",
+     "x": 6475,
+     "y": 7850
+    },
+    {
+     "regionName": "Tiles",
+     "superRegionName": "Mid",
+     "x": 4961,
+     "y": 4234
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": 6500,
+     "y": 1850
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": 1100,
+     "y": -100
+    }
+   ]
+  },
+  "sunset": {
+   "uuid": "92584fbe-486a-b1b2-9faa-39b0f486b498",
+   "xMultiplier": 0.000078,
+   "yMultiplier": -0.000078,
+   "xScalarToAdd": 0.5,
+   "yScalarToAdd": 0.515625,
+   "callouts": [
+    {
+     "regionName": "Boba",
+     "superRegionName": "B",
+     "x": 2200,
+     "y": -4800
+    },
+    {
+     "regionName": "Tiles",
+     "superRegionName": "Mid",
+     "x": -1800,
+     "y": 400
+    },
+    {
+     "regionName": "Market",
+     "superRegionName": "B",
+     "x": -200,
+     "y": -3400
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "B",
+     "x": -600,
+     "y": -5850
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "B",
+     "x": -2000,
+     "y": -5650
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "B",
+     "x": -3400,
+     "y": -2600
+    },
+    {
+     "regionName": "Bottom",
+     "superRegionName": "Mid",
+     "x": -1800,
+     "y": -2025
+    },
+    {
+     "regionName": "Courtyard",
+     "superRegionName": "Mid",
+     "x": -600,
+     "y": -1200
+    },
+    {
+     "regionName": "Lobby",
+     "superRegionName": "A",
+     "x": -1800,
+     "y": 2000
+    },
+    {
+     "regionName": "Main",
+     "superRegionName": "A",
+     "x": -400,
+     "y": 2200
+    },
+    {
+     "regionName": "Link",
+     "superRegionName": "A",
+     "x": 2200,
+     "y": 3000
+    },
+    {
+     "regionName": "Site",
+     "superRegionName": "A",
+     "x": 1000,
+     "y": 3200
+    },
+    {
+     "regionName": "Elbow",
+     "superRegionName": "A",
+     "x": 200,
+     "y": 4200
+    },
+    {
+     "regionName": "Alley",
+     "superRegionName": "A",
+     "x": 3400,
+     "y": 3600
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Defender Side",
+     "x": 3805,
+     "y": -1989
+    },
+    {
+     "regionName": "Top",
+     "superRegionName": "Mid",
+     "x": 2000,
+     "y": -2000
+    },
+    {
+     "regionName": "Spawn",
+     "superRegionName": "Attacker Side",
+     "x": -6025,
+     "y": -400
+    }
+   ]
+  }
+ }
+}

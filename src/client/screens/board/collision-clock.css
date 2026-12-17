@@ -1,0 +1,20 @@
+/* Collision clock (owner: B). Imported by CollisionClock.tsx, so every screen that renders the clock (Board, Brief)
+   gets its styles without importing the Board layout (proposals/D.md D-7). */
+.cclock svg { display: block; overflow: visible; }
+.cclock text { font-family: var(--display); }
+.cc-grid { stroke: #1c2836; }
+.cc-axis { font-size: 12px; fill: var(--ink-3); }
+.cc-axisline { stroke: var(--line-2); }
+.cc-site { font-size: 16px; font-weight: 600; fill: var(--ink); }
+.cc-us { font-size: 12px; fill: #8fbdf0; font-variant-numeric: tabular-nums; }
+.cc-them { font-size: 12px; fill: #e3a181; font-variant-numeric: tabular-nums; }
+.cc-dot { fill: var(--c9); stroke: var(--panel); stroke-width: 1.5; }
+.cc-x { stroke: #e8743f; stroke-width: 2; stroke-linecap: round; }
+.cc-med { stroke-width: 2; stroke-linecap: round; }
+.cc-med.us { stroke: rgba(143, 189, 240, .55); }
+.cc-med.them { stroke: rgba(232, 116, 63, .55); }
+.cc-hot { fill: rgba(57, 135, 229, .07); stroke: rgba(57, 135, 229, .38); stroke-dasharray: 4 4; }
+.cc-row.hot { cursor: pointer; }
+.cc-row.hot:hover .cc-hot { fill: rgba(57, 135, 229, .12); }
+.cclock.compact .cc-site { font-size: 14px; }
+.cclock.compact .cc-us, .cclock.compact .cc-them { font-size: 11px; }

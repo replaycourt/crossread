@@ -1,0 +1,73 @@
+/* Counters screen (mockup concept-1-counters.png). Tokens from styles/tokens.css; cards scroll inside at 1366×768. */
+.ct { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: var(--gutter); padding-bottom: 10px; }
+.ct-title { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-10); }
+.ct-h1 { margin-top: var(--sp-3); }
+.ct-h1 em { font-style: normal; color: var(--opp-ink); }
+.ct-sub { font-size: var(--fs-body); color: var(--ink-2); margin-top: var(--sp-2); }
+.ct-actions { display: flex; gap: var(--sp-3); align-items: center; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.ct-cards { flex: 1 1 auto; min-height: 0; display: grid; gap: 20px; }
+.ct-card { min-height: 0; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ct-card > * { flex: none; }
+.ct-card > .mini { flex: 0 1 auto; min-height: 150px; }
+.ct-absent { border-style: dashed; justify-content: center; align-items: flex-start; gap: 8px; background: var(--bg-2); }
+.ct-absent .t { font-family: var(--display); font-size: var(--fs-title); font-weight: 600; color: var(--ink-2); }
+.ct-card.thin { background-image: var(--hatch); background-blend-mode: overlay; }
+
+.ct-card .ch { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ct-card .ch .n {
+  width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--opp); color: var(--opp-ink); font-weight: 700;
+  display: grid; place-items: center; font-size: 16px;
+}
+.ct-card .ch .t { font-family: var(--display); font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-tight); }
+.ct-card .ch .p { font-size: var(--fs-ui); color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
+.ct-card .fig { color: var(--ink-2); font-weight: 600; }
+
+.ct-card .mini {
+  display: block; width: 100%; aspect-ratio: 1.87; max-height: 300px; background: var(--map-bg, #0d141c);
+  border: 1px solid var(--line); border-radius: var(--r-tile); overflow: hidden;
+}
+.mini-label { fill: #8fa0b3; paint-order: stroke; stroke: #0d141c; stroke-linejoin: round; font-family: var(--display); font-weight: 500; letter-spacing: .04em; }
+.mini-site { fill: rgba(220, 230, 240, .10); font-family: var(--display); font-weight: 700; }
+
+.ct-card .ev { display: flex; flex-direction: column; gap: 6px; }
+.ct-card .ev .bar-row { grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 60px; }
+.ct-card .table-wrap { min-height: 0; }
+.ct-card .table-scroll { overflow-x: auto; }
+.ct-card .opp-cell { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: middle; }
+.ct-card .opp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.ct-call {
+  margin-top: auto; border: 1px solid var(--c9-line); border-radius: var(--r-card); padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(57, 135, 229, .12), rgba(57, 135, 229, .04));
+}
+.ct-call.lead { border-style: dashed; }
+.ct-call-k { font-family: var(--display); font-size: var(--fs-cap); letter-spacing: var(--track-cap); text-transform: uppercase; color: #8fbdf0; font-weight: 600; }
+.ct-call .lead-note { color: var(--warn); }
+.ct-call-c { font-family: var(--display); font-size: 18px; font-weight: 600; margin: 5px 0 4px; }
+.ct-call-d { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.42; }
+.ct-call .fig { color: var(--ink); }
+
+@media (max-width: 1600px) {
+  .ct-cards { gap: var(--gutter); }
+  .ct-card { padding: 16px 16px; gap: 10px; }
+  .ct-card .ev .bar-row { grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 54px; }
+}
+@media (max-width: 1400px) {
+  .ct-title { position: relative; display: block; }
+  .ct-actions { position: absolute; top: -6px; right: 0; }
+  .ct-title > div:first-child > .cap { padding-right: 520px; }
+  .ct-card { padding: 12px 12px; gap: 9px; }
+  .ct-card .ch .t { font-size: 17px; }
+  .ct-card .ch .p { font-size: 12px; }
+  .ct-card > .mini { flex: none; height: 176px; max-height: none; }
+  .ct-card .ev .bar-row { grid-template-columns: minmax(0, 158px) minmax(0, 1fr) 46px; font-size: 11.5px; gap: 6px; }
+  .ct-card .rc { font-size: 11.5px; table-layout: auto; }
+  .ct-card .rc td, .ct-card .rc th { padding-left: 3px; padding-right: 3px; }
+  .ct-card .opp-cell { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .ct-card .opp-name { display: block; max-width: 92px; }
+  .ct-card .what { display: block; white-space: normal; min-width: 92px; line-height: 1.25; }
+  .ct-card .res { font-size: 10.5px; padding: 1px 4px; }
+  .ct-call { padding: 10px 12px; }
+  .ct-call-c { font-size: 15.5px; }
+  .ct-call-d { font-size: 12px; }
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./.tsbuild/node",
+    "tsBuildInfoFile": "./.tsbuild/node.tsbuildinfo",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["pipeline/**/*.ts", "tools/**/*.ts", "tests/fixtures/**/*.ts"],
+  "exclude": ["pipeline/**/*.test.ts", "tools/**/*.test.ts"],
+  "references": [{ "path": "./tsconfig.shared.json" }]
+}

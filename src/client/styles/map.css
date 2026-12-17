@@ -1,0 +1,131 @@
+/* Map renderer and round clock (owner: B). Tokens come from D's base.css; the fallbacks are the mockup values. */
+
+.map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+.map-stage.zoomed { cursor: grab; }
+.map-stage.zoomed:active { cursor: grabbing; }
+.map-stage.hot { cursor: pointer; }
+.map-canvas, .map-svg { position: absolute; left: 0; top: 0; }
+.map-svg { pointer-events: none; overflow: visible; }
+.map-svg text { font-family: var(--display, 'Barlow Semi Condensed', 'Bahnschrift', 'Segoe UI', sans-serif); }
+
+.map-site-ring { fill: none; stroke: rgba(200, 220, 240, .13); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.map-site-letter { font-weight: 700; fill: rgba(220, 230, 240, .11); }
+
+.map-labels { font-size: 14px; }
+.map-label {
+  font-weight: 500;
+  letter-spacing: .04em;
+  fill: #8fa0b3;
+  paint-order: stroke;
+  stroke: #0d141c;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.map-collision ellipse {
+  fill: rgba(57, 135, 229, .10);
+  stroke: rgba(57, 135, 229, .62);
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+  transition: fill .15s, stroke .15s;
+}
+.map-collision.on ellipse { fill: rgba(57, 135, 229, .14); stroke: rgba(120, 180, 245, .9); }
+
+.leader { stroke-opacity: .5; stroke-width: 1.2; }
+.leader.collision { stroke: rgba(57, 135, 229, .7); stroke-dasharray: 2 3; }
+
+.marker-disc { fill: #0d141c; stroke-width: 3; }
+.marker.thin .marker-disc { stroke-width: 2; stroke-dasharray: 3 3; }
+.marker-num { font-size: 16.5px; font-weight: 700; fill: var(--ink, #eef2f6); }
+.marker-glow { fill: none; stroke-width: 2; stroke-opacity: .5; }
+
+.chip-box { fill: rgba(13, 20, 28, .9); stroke-width: 1; }
+.chip-setup.on .chip-box { fill: rgba(22, 32, 44, .96); }
+.chip-collision .chip-box { fill: rgba(25, 50, 82, .62); stroke: rgba(57, 135, 229, .75); }
+.chip-collision.on .chip-box { fill: rgba(32, 64, 104, .8); stroke: rgba(130, 185, 245, 1); }
+.chip-title { font-size: 15px; font-weight: 600; fill: var(--ink, #eef2f6); }
+.chip-collision .chip-title { fill: #cfe3fb; }
+.chip-sub { font-size: 13px; fill: #9aa7b6; font-variant-numeric: tabular-nums; }
+.chip-collision .chip-sub { fill: #9fbfe6; }
+
+.map-scale line { stroke: #7d8a99; stroke-width: 2; }
+.map-scale-text { font-size: 13.5px; fill: #8fa0b3; letter-spacing: .03em; paint-order: stroke; stroke: #0d141c; stroke-width: 4px; }
+.map-thin { font-size: 12px; fill: var(--warn, #fab219); letter-spacing: .06em; text-transform: uppercase; }
+
+.map-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  gap: 4px;
+  opacity: .55;
+  transition: opacity .15s;
+}
+.map-stage:hover .map-zoom, .map-zoom:focus-within { opacity: 1; }
+.map-zoom button {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--line-2, #2b3d52);
+  background: rgba(13, 20, 28, .85);
+  color: var(--ink-2, #b7c2cf);
+  font: 600 15px/1 var(--display, 'Bahnschrift', sans-serif);
+  cursor: pointer;
+}
+.map-zoom button:hover { color: var(--ink, #eef2f6); border-color: var(--ink-3, #7d8a99); }
+.map-zoom button.idle { opacity: .45; }
+.map-zoom button:focus-visible { outline: 2px solid var(--c9, #3987e5); outline-offset: 1px; }
+
+.map-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 300px;
+  padding: 9px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2, #2b3d52);
+  background: rgba(13, 19, 27, .96);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+.map-tip-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 14.5px/1.3 var(--display, 'Bahnschrift', sans-serif);
+  color: var(--ink, #eef2f6);
+}
+.map-tip-title .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.map-tip-line { font-size: 12.5px; color: var(--ink-2, #b7c2cf); margin-top: 3px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.map-tip-line:last-child { color: var(--ink-3, #7d8a99); }
+
+/* ---------------------------------------------------------------- round clock */
+.clock { display: flex; flex-direction: column; gap: 8px; }
+.clock-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.clock-head .cap { color: var(--ink-2, #b7c2cf); white-space: nowrap; }
+.clock-caption { font-size: 12.5px; color: var(--ink-3, #7d8a99); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.clock-play { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; border-radius: 50%; }
+.clock-play circle { fill: #18222e; stroke: var(--line-2, #2b3d52); transition: stroke .15s; }
+.clock-play path { fill: var(--ink, #eef2f6); }
+.clock-play:hover circle { stroke: var(--ink-3, #7d8a99); }
+.clock-play:focus-visible { outline: 2px solid var(--c9, #3987e5); outline-offset: 2px; }
+.clock-body { width: 100%; min-width: 0; }
+.clock-svg { display: block; overflow: visible; cursor: ew-resize; touch-action: none; user-select: none; }
+.clock-svg:focus-visible { outline: 2px solid var(--c9, #3987e5); outline-offset: 4px; border-radius: 6px; }
+.clock-win { fill: rgba(57, 135, 229, .10); }
+.clock-svg .bar { fill: #34445a; transition: fill .12s; }
+.clock-svg .bar.on { opacity: 1; }
+.clock-barrier { stroke: #7d8a99; stroke-dasharray: 3 3; }
+.clock-svg .tick { opacity: .28; }
+.clock-svg .tick.on { opacity: .95; }
+.clock-label { font-family: var(--display, 'Bahnschrift', sans-serif); font-size: 12px; fill: #7d8a99; }
+.clock-handle { fill: var(--ink, #eef2f6); }
+.clock-handle.lo { fill: rgba(238, 242, 246, .55); }

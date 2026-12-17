@@ -1,0 +1,121 @@
+/* App frame: top bar, screen area, footer, matchup picker, scope rail (mockup header and .rail). */
+.frame { display: grid; grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto; height: 100vh; height: 100dvh; min-height: 560px; }
+
+/* ---------- Top bar */
+.topbar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-7);
+  padding: 0 var(--page-x); border-bottom: 1px solid var(--line); position: relative; z-index: var(--z-sticky);
+  background: linear-gradient(90deg, rgba(57, 135, 229, .07), rgba(10, 15, 21, 0) 30%, rgba(10, 15, 21, 0) 70%, rgba(217, 89, 38, .07)), var(--bg);
+}
+.brand { display: flex; align-items: center; gap: var(--sp-6); min-width: 0; color: var(--ink); text-decoration: none; justify-self: start; }
+.brand:hover { text-decoration: none; }
+.brand-logo { width: 40px; height: 40px; flex: none; }
+.brand-text { min-width: 0; }
+.brand .wm { font-family: var(--display); font-weight: 700; font-size: var(--fs-mark); letter-spacing: .24em; line-height: 1.1; }
+.brand .tagline { font-size: 13px; color: var(--ink-3); margin-top: 2px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.matchline { display: flex; align-items: center; gap: var(--sp-5); justify-self: center; min-width: 0; }
+.match {
+  display: inline-flex; align-items: center; gap: var(--sp-6); font-family: var(--display); font-size: var(--fs-lead);
+  padding: 6px 12px; border-radius: 10px; border: 1px solid transparent; color: var(--ink); white-space: nowrap;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.match:hover, .match[aria-expanded='true'] { background: rgba(24, 34, 46, .7); border-color: var(--line-2); }
+.match b { font-weight: 600; letter-spacing: .01em; }
+.match .side { font-size: 12px; letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--ink-3); }
+.match .x { color: var(--ink-5); font-size: 20px; line-height: 1; padding: 0 2px; }
+.match .dot.c9 { background: var(--c9); box-shadow: 0 0 0 3px rgba(57, 135, 229, .18); }
+.match .dot.opp { background: var(--opp); box-shadow: 0 0 0 3px rgba(217, 89, 38, .18); }
+.match .chev { color: var(--ink-4); margin-left: -4px; }
+.match .side .short, .chip.mode .short { display: none; }
+.matchline .chip { height: 30px; }
+.chip.mode { border-color: var(--line-2); color: var(--ink); font-weight: 500; }
+.chip.mode.backtest { border-color: rgba(250, 178, 25, .35); }
+
+.tabs { display: flex; gap: 4px; justify-self: end; }
+.tab {
+  font-family: var(--display); font-size: var(--fs-body); letter-spacing: var(--track-tab); padding: 9px 16px; border-radius: var(--r-tab);
+  color: var(--ink-3); text-decoration: none; white-space: nowrap; transition: color var(--t-fast), background var(--t-fast);
+}
+.tab:hover { color: var(--ink); text-decoration: none; background: rgba(24, 34, 46, .55); }
+.tab.on { background: var(--raised); color: var(--ink); box-shadow: inset 0 -2px 0 var(--c9); }
+
+/* ---------- Screen and footer */
+.screen { min-height: 0; overflow: auto; padding: var(--page-top) var(--page-x) 0; position: relative; }
+.screen.page { overflow: auto; padding-bottom: var(--page-top); }
+/* The disclosure is never cut (SPEC §8.4): it wraps to a second line where the width runs out. */
+.footer { padding: 5px var(--page-x) 6px; font-size: var(--fs-micro); line-height: 1.4; color: var(--ink-4); min-width: 0; }
+.footer .disc { max-width: 100%; }
+.footer a { color: var(--ink-3); white-space: nowrap; margin-left: 4px; }
+.footer a:hover { color: var(--ink); }
+
+/* Placeholder used by screens that are not built yet */
+.placeholder { padding: 32px; border: 1px dashed var(--line-2); border-radius: var(--r-panel); background: var(--panel); }
+.placeholder h1 { font-family: var(--display); font-size: 22px; margin-bottom: 8px; }
+
+/* ---------- Matchup picker */
+.picker { display: grid; gap: var(--sp-8); }
+.picker-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
+.picker-row > .cap { padding-top: 2px; }
+.picker-maps .chip { gap: 6px; }
+.picker-maps .chip .chip-count { color: var(--ink-3); font-weight: 500; }
+.picker-maps .chip.on .chip-count { color: var(--ink); }
+.picker-search { display: flex; align-items: center; gap: var(--sp-3); height: 38px; padding: 0 var(--sp-5); border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--ink-3); }
+.picker-search:focus-within { border-color: var(--c9-line); color: var(--ink-2); }
+.picker-search input { flex: 1; background: none; border: 0; outline: none; font-size: var(--fs-body); color: var(--ink); min-width: 0; }
+.picker-search input::placeholder { color: var(--ink-4); }
+.picker-list { display: grid; gap: var(--sp-6); }
+.picker-group > .cap { margin-bottom: var(--sp-2); display: flex; gap: var(--sp-3); align-items: baseline; }
+.picker-group > .cap .muted { text-transform: none; letter-spacing: 0; font-weight: 400; font-family: var(--text); font-size: var(--fs-note); }
+.team-row {
+  display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) auto; gap: var(--sp-6); align-items: center; width: 100%;
+  padding: 7px 10px; border-radius: 9px; border: 1px solid transparent; text-align: left;
+}
+.team-row:hover, .team-row:focus-visible { background: var(--panel-2); border-color: var(--line-2); }
+.team-row.on { background: var(--raised); border-color: var(--line-3); }
+.team-row .team-name { font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-row .team-name .tid { font-family: var(--text); font-weight: 400; font-size: 12px; color: var(--ink-4); margin-left: 6px; }
+.team-row .met { font-size: var(--fs-note); color: var(--c9-ink); white-space: nowrap; }
+.depth { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.depth-item { font-size: 12px; color: var(--ink-3); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.depth-item b { color: var(--ink-2); font-weight: 600; font-family: var(--display); font-size: 13px; }
+.depth-item.cur { border-color: var(--line-3); color: var(--ink-2); }
+.depth-item.cur b { color: var(--ink); }
+.depth-item.thin { background-image: var(--hatch); }
+.featured-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+/* ---------- Scope rail (Board left column) */
+.scope-rail { display: flex; flex-direction: column; gap: var(--sp-5); }
+.scope-rail.panel { padding: 18px; }
+.scope-rail .chip { font-size: 13px; }
+.scope-rail > * { flex-shrink: 0; }
+.scope-rail .rail-block > .cap { margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-3); }
+.scope-rail .kv { gap: 4px; }
+.scope-rail .chip-row { gap: 7px; }
+.scope-rail .panel-inset { padding: var(--sp-5) var(--sp-6); }
+.era-card { display: grid; gap: var(--sp-3); }
+.era-card .cap { margin-bottom: 0; }
+.era-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.era-player { display: flex; align-items: center; gap: 9px; font-size: 14px; padding: 1px 0; line-height: 1.45; }
+.era-player .ag { color: var(--ink-3); margin-left: auto; font-size: 13px; }
+.era-player .ag.none { color: var(--ink-4); font-style: italic; }
+.landing-card { margin-top: auto; }
+.landing-card .cap { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.landing-card .more { white-space: nowrap; }
+
+@media (max-width: 1600px) {
+  .brand .tagline { display: none; }
+  .brand-logo { width: 34px; height: 34px; }
+  .tab { padding: 8px 12px; }
+  .match { gap: var(--sp-4); }
+}
+@media (max-width: 1400px) {
+  .brand .wm { letter-spacing: .18em; }
+  .brand-logo { width: 30px; height: 30px; }
+  .tab { padding: 7px 10px; letter-spacing: .03em; }
+  .match .side .long, .chip.mode .long { display: none; }
+  .match .side .short, .chip.mode .short { display: inline; }
+  .match { gap: 8px; padding: 5px 8px; }
+  .matchline { gap: var(--sp-3); }
+  .matchline .chip { padding: 0 9px; }
+}

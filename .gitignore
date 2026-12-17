@@ -1,0 +1,51 @@
+# Dependencies, build output, scratch
+node_modules/
+dist/
+.tsbuild/
+*.tsbuildinfo
+.tmp/
+*.log
+
+# Derived data written by `npm run prep` (never committed, SPEC §8)
+public/data/
+
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+# Decompressed copies or extracts built from the data
+*.parquet
+*.sqlite
+*.duckdb
+# Starter-repo folders, in case the data is ever cloned or copied into this folder by mistake
+/val/
+/val-ability-supplements/
+/meta/
+/lol/
+
+# Secrets
+.env
+.env.*
+.secrets/
+
+# JetBrains: shared project settings are committed, personal ones are not
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/tasks.xml
+.idea/httpRequests/
+.idea/dataSources.local.xml
+http/http-client.private.env.json
+
+# Archives and other data-like files (the leak guard checks the rest)
+*.gz
+*.zip
+*.7z
+*.tar
+*.ndjson
+*.hprof
+*.pcap
+
+# Internal operating notes (machine setup steps for the team), not part of the public repository
+docs/jetbrains/USER-STEPS-de.md

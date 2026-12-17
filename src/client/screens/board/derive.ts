@@ -1,0 +1,189 @@
+// From D's matchup (both teams cut to the scope) to what the Board draws: the window-independent base (Read,
+// collision, calls, clock histogram), the window-dependent setups, and the map scene. Pure: no DOM, no signals, so
+// the Board, the Brief's print map (parts.tsx) and tests derive the same numbers.
+import type { MapGeometry, TeamMapShard } from '../../../shared/contract/index.ts';
+import type { ClockWindow } from '../../app/route.ts';
+import { COLOR, PLAYER_COLORS, PLAYER_OTHER } from '../../ui/tokens.ts';
+import type { Scene, SceneCast, SceneLine, ScenePoint, SceneSetup } from '../../map/scene.ts';
+import {
+  castTimes, clockRegions, collisionRows, contacts, findCollision, findSetups, histogram, lastMeeting, openingKills,
+  pickSetups, plants, readCounts, regionOfZone, sliceWindow, sortedCasts, weaponKills, windowCasts,
+  type CastPoint, type ClockRow, type Collision, type ContactPoint, type KillPoint, type LastMeeting, type PlantPoint,
+  type ReadCounts, type Scoped, type Setup,
+} from './model.ts';
+import { collisionSetup, readView, setupLine, type ReadView } from './read.ts';
+import { counterCards, topCalls, type Call } from '../../../shared/calls/counters.ts';
+import { fmtClock } from '../../ui/format.ts';
+
+export const DEFAULT_LAYERS = { utility: true, contacts: true, plants: true, operator: false };
+export type Layers = typeof DEFAULT_LAYERS;
+const LAYER_KEYS: [keyof Layers, string][] = [['utility', 'util'], ['contacts', 'contact'], ['plants', 'plants'], ['operator', 'op']];
+
+/** `layers` route param ("util,contact,plants") ↔ toggles. */
+export function parseLayers(s: string | undefined): Layers {
+  if (s === undefined || s === '') return { ...DEFAULT_LAYERS };
+  const on = new Set(s.split(','));
+  return { utility: on.has('util'), contacts: on.has('contact'), plants: on.has('plants'), operator: on.has('op') };
+}
+
+export function formatLayers(l: Layers): string {
+  const s = LAYER_KEYS.filter(([k]) => l[k]).map(([, v]) => v).join(',');
+  return s || 'none';
+}
+
+/** The window the collision label uses: buy phase to 0:15 (stable while the clock plays). */
+export const CALL_WINDOW: ClockWindow = { from: -30, to: 15 };
+
+export interface BoardInput {
+  geometry: MapGeometry;
+  /** Scoped teams with their colour lookup (D's TeamScope satisfies this). */
+  home: Scoped & { team: { id: string; name: string } };
+  opp: Scoped & { team: { id: string; name: string; lineup: { name: string }[] }; colorOf?: (p: string) => string };
+}
+
+export interface BoardBase {
+  input: BoardInput;
+  ourContacts: ContactPoint[];
+  theirFk: KillPoint[];
+  rows: ClockRow[];
+  collision: Collision | undefined;
+  collisionSetup: Setup | undefined;
+  /** Plants of the attacking side ("your plants" when we attack). */
+  plantPts: PlantPoint[];
+  plantsOurs: boolean;
+  plantShard: TeamMapShard;
+  ops: KillPoint[];
+  oppRead: ReadCounts;
+  homeRead: ReadCounts;
+  meeting: LastMeeting | undefined;
+  read: ReadView;
+  /** Three calls from C's calls engine (src/shared/calls/, SPEC §5.3): the same calls as the Counters cards. */
+  calls: Call[];
+  bins: number[];
+  callSetups: Setup[];
+  colourOf: (player: string) => string;
+  /** The opponent's casts in scope sorted by time (windows are binary-search slices). */
+  sorted: CastPoint[];
+  /** Window-independent scene parts (built once per scope). */
+  stat: { contacts: ScenePoint[]; plants: ScenePoint[]; opKills: SceneLine[]; plantColour: string; collision?: Scene['collision'] };
+}
+
+export function deriveBase(input: BoardInput): BoardBase {
+  const { geometry: geo, home, opp } = input;
+  const regions = clockRegions(geo);
+  const ourContacts = contacts(home, geo.callouts);
+  const theirFk = openingKills(opp, geo.callouts);
+  const rows = collisionRows(ourContacts, theirFk, regions);
+  const collision = findCollision(ourContacts, theirFk, regions);
+  const callSetups = pickSetups(findSetups(opp, windowCasts(opp, CALL_WINDOW), geo.callouts));
+  const cSetup = collisionSetup(collision, callSetups, (s) => regionOfZone(geo.callouts, s.zone));
+  const plantsOurs = home.side === 'atk';
+  const attack = plantsOurs ? home : opp;
+  const oppRead = readCounts(opp);
+  const homeRead = readCounts(home);
+  const meeting = lastMeeting(opp.shard, home.team.id, opp.side);
+  const order = opp.team.lineup.map((p) => p.name);
+  const colourOf = opp.colorOf ?? ((p: string) => PLAYER_COLORS[order.indexOf(p)] ?? PLAYER_OTHER);
+  return {
+    input, ourContacts, theirFk, rows, collision, collisionSetup: cSetup,
+    plantPts: plants(attack), plantsOurs, plantShard: attack.shard,
+    ops: weaponKills(opp), oppRead, homeRead, meeting,
+    read: readView(oppRead, meeting, home.team.name),
+    calls: topCalls(counterCards({
+      opp: { id: opp.team.id, name: opp.team.name, shard: opp.shard, rounds: opp.rounds },
+      home: { id: home.team.id, name: home.team.name, shard: home.shard, rounds: home.rounds },
+      side: opp.side,
+      callouts: geo.callouts,
+    })),
+    bins: histogram(castTimes(opp)),
+    callSetups,
+    colourOf,
+    sorted: sortedCasts(opp),
+    stat: staticScene(collision, collisionText(collision, cSetup), ourContacts, plants(attack), weaponKills(opp), plantsOurs),
+  };
+}
+
+function staticScene(c: Collision | undefined, ct: { title: string; sub: string } | undefined, ours: readonly ContactPoint[], plantPts: readonly PlantPoint[], ops: readonly KillPoint[], plantsOurs: boolean): BoardBase['stat'] {
+  return {
+    contacts: ours.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
+    plants: plantPts.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
+    opKills: ops.map((k, i) => ({ id: String(i), x0: k.kx!, y0: k.ky!, x1: k.vx!, y1: k.vy!, t: k.t })),
+    plantColour: plantsOurs ? COLOR.c9Ink : COLOR.oppInk,
+    ...(c && ct ? { collision: { x: c.cx, y: c.cy, rx: c.rx, ry: c.ry, ...ct } } : {}),
+  };
+}
+
+export interface WindowUtil {
+  casts: CastPoint[];
+  setups: Setup[];
+  /** The same, as map scene parts (built once per window step, reused by every frame inside it). */
+  sceneSetups: SceneSetup[];
+  sceneCasts: SceneCast[];
+}
+
+export function deriveWindow(base: BoardBase, w: ClockWindow): WindowUtil {
+  const casts = sliceWindow(base.sorted, w);
+  const setups = pickSetups(findSetups(base.input.opp, casts, base.input.geometry.callouts));
+  const members = new Set<number>();
+  for (const s of setups) for (const c of s.casts) members.add(c.i);
+  const sceneSetups: SceneSetup[] = setups.map((s, i) => ({
+    id: s.id, num: i + 1, colour: base.colourOf(s.player), x: s.x, y: s.y,
+    title: `${s.player} · ${s.name}`, sub: setupLine(s), subShort: `${s.n}/${s.N} · ${s.tMed < 0 ? 'buy phase' : fmtClock(s.tMed)}`, method: s.method,
+    ...((s.method === 'calibrated' || s.method === 'borrowed') && s.r80 ? { halo: { r: s.r80, dashed: s.dashed } } : {}),
+    ...(s.wall ? { wall: s.wall } : {}),
+    casts: s.casts.map((k) => ({ cx: k.cx, cy: k.cy, lx: k.lx ?? k.cx, ly: k.ly ?? k.cy })),
+  }));
+  const sceneCasts: SceneCast[] = [];
+  for (const k of casts) {
+    if (members.has(k.i) || k.method === 'none') continue;
+    sceneCasts.push({ cx: k.cx, cy: k.cy, ...(k.lx !== undefined && k.ly !== undefined ? { lx: k.lx, ly: k.ly } : {}), colour: base.colourOf(k.player), method: k.method });
+  }
+  return { casts, setups, sceneSetups, sceneCasts };
+}
+
+/** Window steps for the setups: 0.5 s. Playback moves the window every frame; setups are re-clustered 8 times a second. */
+export const WINDOW_STEP_S = 0.5;
+
+/** deriveWindow memoised on the window rounded to WINDOW_STEP_S (small LRU). */
+export function windowCache(base: BoardBase, size = 48): (w: ClockWindow) => WindowUtil {
+  const cache = new Map<string, WindowUtil>();
+  return (w) => {
+    const q = (t: number) => Math.round(t / WINDOW_STEP_S) * WINDOW_STEP_S;
+    const qw = { from: q(w.from), to: q(w.to) };
+    const key = `${qw.from}|${qw.to}`;
+    let u = cache.get(key);
+    if (u) {
+      cache.delete(key);
+      cache.set(key, u);
+      return u;
+    }
+    u = deriveWindow(base, qw);
+    cache.set(key, u);
+    if (cache.size > size) cache.delete(cache.keys().next().value!);
+    return u;
+  };
+}
+
+export function collisionText(c: Collision | undefined, s: Setup | undefined): { title: string; sub: string } | undefined {
+  if (!c) return undefined;
+  const theirs = s ? `their ${s.name} ${s.tMed < 0 ? 'in buy phase' : fmtClock(s.tMed)}` : `their first kill ${fmtClock(c.theirMed)}`;
+  return { title: `Collision · ${c.zones.join(' to ')}`, sub: `${theirs} · your contact ${fmtClock(c.ourMed)}` };
+}
+
+/** The map scene for a window: static parts by reference, the window's setups, the window itself. */
+export function buildScene(base: BoardBase, util: WindowUtil, w: ClockWindow, layers: Layers): Scene {
+  return { ...base.stat, layers, setups: util.sceneSetups, casts: util.sceneCasts, window: [w.from, w.to] };
+}
+
+/** The clock window in words: "buy-phase and 0:00–0:15", "0:15–0:30", "1:20–1:40+". */
+export function windowWords(w: ClockWindow): string {
+  const end = (t: number) => (t >= 100 ? '1:40+' : fmtClock(t));
+  if (w.from <= -30) return w.to <= 0 ? 'buy-phase' : `buy-phase and 0:00–${end(w.to)}`;
+  if (w.from < 0) return `late buy-phase to ${end(w.to)}`;
+  return `${fmtClock(w.from)}–${end(w.to)}`;
+}
+
+/** Caption of the round clock. */
+export function clockCaption(base: BoardBase, util: WindowUtil, w: ClockWindow): string {
+  return `Showing their ${windowWords(w)} utility · ${util.casts.length.toLocaleString('en-US')} casts in ${base.input.opp.rounds.length} rounds, binned by 5 s`;
+}

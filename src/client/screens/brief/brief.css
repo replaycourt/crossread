@@ -1,0 +1,138 @@
+/* Brief · PDF: two landscape sheets laid out in millimetres, so the screen preview and the printed page are the same
+   drawing (A4 297 × 210 mm, US Letter 279.4 × 215.9 mm; @page margin 0, the sheet carries its own 8 mm margin).
+   Dark like the app (print-color-adjust: exact); text stays vector. */
+
+.brief-screen { display: grid; gap: var(--gutter); justify-items: center; padding-bottom: 32px; }
+.brief-toolbar { width: 100%; max-width: 297mm; display: flex; align-items: flex-end; gap: var(--sp-10); justify-content: space-between; }
+.brief-title { margin-top: var(--sp-3); font-size: calc(var(--fs-h1) - 4px); max-width: 760px; }
+.brief-actions { display: flex; align-items: center; gap: var(--sp-4); flex: none; }
+
+.sheets { display: grid; gap: 18px; justify-items: center; }
+.sheet {
+  --sheet-w: 297mm; --sheet-h: 210mm;
+  width: var(--sheet-w); height: var(--sheet-h); padding: 8mm 9mm 6mm; overflow: hidden; position: relative;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 3.2mm;
+  background: radial-gradient(90% 60% at 100% 0%, rgba(217, 89, 38, .07), rgba(10, 15, 21, 0) 60%), radial-gradient(70% 60% at 0% 100%, rgba(57, 135, 229, .06), rgba(10, 15, 21, 0) 60%), var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  font-size: 12px; line-height: 1.4; color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  /* fixed type inside the sheet: the 1366 tier must not shrink the paper */
+  --fs-h1: 26px; --fs-cap: 10.5px; --fs-note: 11px; --fs-small: 11.5px; --fs-ui: 12px; --fs-micro: 9.5px; --fs-title: 15px; --fs-body: 12.5px;
+}
+.sheet-letter { --sheet-w: 279.4mm; --sheet-h: 215.9mm; }
+.sheet .cap { font-size: 10.5px; }
+
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; padding-bottom: 2.6mm; border-bottom: 1px solid var(--line); }
+.sheet-brand { display: flex; align-items: center; gap: 3mm; }
+.sheet-title { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.15; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: 2px; }
+.sheet-title .side { font-size: 10.5px; letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.sheet-title .x { color: var(--ink-5); font-size: 18px; }
+.sheet-title .map { margin-left: 8px; font-size: 13px; border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 10px; color: var(--ink); font-weight: 600; }
+.sheet-meta { text-align: right; font-size: 11px; color: var(--ink-2); line-height: 1.5; white-space: nowrap; }
+.sheet-foot { font-size: 8.6px; line-height: 1.35; color: var(--ink-4); border-top: 1px solid var(--line); padding-top: 1.8mm; }
+
+.brief-panel { background: rgba(17, 24, 33, .92); border: 1px solid var(--line); border-radius: 10px; padding: 3.2mm 3.6mm; min-width: 0; min-height: 0; }
+.brief-panel-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brief-h2 { font-family: var(--display); font-size: 15px; font-weight: 600; }
+.sheet .note { font-size: 10.5px; line-height: 1.4; }
+
+/* ---------- Page 1: the read across the top, then map | clock + calls */
+.p1 { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); grid-template-rows: auto minmax(0, 1fr); gap: 3.2mm; height: 100%; min-height: 0; }
+.brief-read { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 5mm; align-items: center;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(217, 89, 38, .12), rgba(17, 24, 33, 0) 55%), rgba(17, 24, 33, .92); }
+.brief-headline { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.15; margin: 1mm 0 1.3mm; }
+.brief-headline em, .bt-head em, .bc-ev em { font-style: normal; color: var(--opp-ink); }
+.brief-calls p em, .bc-call-d em { font-style: normal; color: var(--ink); font-weight: 600; }
+.sheet .tiles { gap: 2.4mm; }
+.sheet .tile { padding: 2mm 2.6mm; border-radius: 8px; }
+.sheet .tile-v { font-size: 23px; }
+.sheet .tile-l, .sheet .tile-s { font-size: 10.5px; }
+.brief-meeting { display: flex; gap: 6px; align-items: baseline; font-size: 11px; color: var(--ink-2); }
+.p1-map { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.4mm; min-height: 0; }
+.p1-map-slot { position: relative; min-height: 0; overflow: hidden; }
+.p1-map-slot .map-stage { background: transparent; }
+.brief-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 11px; color: var(--ink-2); }
+.brief-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.brief-legend small { color: var(--ink-4); font-size: 10px; }
+.p1-side { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 3.2mm; min-height: 0; }
+.brief-clock .brief-panel-head { margin-bottom: 1.4mm; }
+.brief-calls { overflow: hidden; }
+.brief-calls ol { list-style: none; margin-top: 1mm; display: grid; }
+.brief-calls li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; padding: 1.3mm 0; border-top: 1px solid var(--line); align-items: start; }
+.brief-calls li:first-child { border-top: 0; }
+.brief-calls .n { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--c9); color: var(--c9); font-family: var(--display); font-weight: 700; display: grid; place-items: center; font-size: 12px; }
+.brief-calls h3 { font-family: var(--display); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.brief-calls p { font-size: 10.4px; color: var(--ink-3); margin-top: 1px; line-height: 1.33; }
+.brief-calls .nn-pair { font-size: 11.5px; }
+
+/* ---------- Page 2 */
+.p2 { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 3.2mm; height: 100%; min-height: 0; }
+.p2-counters { display: grid; gap: 3.2mm; min-height: 0; }
+.brief-counter { display: grid; grid-template-rows: auto auto auto 1fr; gap: 1.6mm; align-content: start; overflow: hidden; }
+.brief-counter.thin { background-image: var(--hatch); }
+.bc-head { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.bc-head .n { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--opp); color: var(--opp-ink); display: grid; place-items: center; font-weight: 700; font-size: 12px; margin-top: 1px; }
+.bc-head h3 { font-family: var(--display); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.bc-ev { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.38; }
+.bc-bars .bar-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 38px; gap: 8px; font-size: 10.3px; padding: 1px 0; }
+.bc-bars .bar-row .bar-nn { font-size: 11px; }
+.sheet .rc { font-size: 9.8px; table-layout: fixed; }
+.sheet .rc th { font-size: 8.3px; padding: 2px 3px; background: transparent; position: static; letter-spacing: .06em; }
+.sheet .rc td { padding: 2px 3px; overflow: hidden; text-overflow: ellipsis; }
+.sheet .rc .opp-name .dimcell { font-family: var(--display); margin-right: 2px; }
+.sheet .rc .opp-name, .sheet .rc .what { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet .bt-table { table-layout: auto; }
+.sheet .res { font-size: 9px; padding: 1px 5px; }
+.sheet .vod { font-size: 9.5px; padding: 0 5px; }
+.sheet .table-cap { font-size: 9.5px; margin-bottom: 1px; }
+.bc-call { border: 1px solid var(--c9-line); background: rgba(57, 135, 229, .07); border-radius: 8px; padding: 1.6mm 2.4mm; align-self: end; }
+.bc-call .cap { color: var(--c9-ink); font-size: 9.5px; }
+.bc-call-t { font-family: var(--display); font-size: 14px; font-weight: 600; margin-top: 1px; }
+.bc-call-d { font-size: 10.2px; color: var(--ink-2); line-height: 1.34; margin-top: 1px; }
+
+.p2-bottom { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3.2mm; }
+.p2-bottom.no-bt { grid-template-columns: minmax(0, 1fr); }
+.bt-head { font-family: var(--display); font-weight: 600; font-size: 15.5px; line-height: 1.2; margin: 1.2mm 0 1.6mm; }
+.bt-table th { font-size: 8.5px; }
+.bt-table td { font-size: 10.3px; padding-top: 1.6px; padding-bottom: 1.6px; }
+.bt-table td.r, .bt-table th.r { text-align: right; }
+.bt-table .st { font-family: var(--display); font-weight: 600; font-size: 10.5px; text-transform: lowercase; }
+.st.held { color: var(--good); } .st.more { color: var(--opp-ink); } .st.less { color: var(--c9-ink); }
+.brief-evidence { display: grid; gap: 1.6mm; align-content: start; }
+.brief-evidence .kv { font-size: 11px; gap: 3px; }
+
+/* ---------- Fit levels (set by fitText when a box's text does not fit) */
+.brief-calls[data-fit="1"] li { padding: 1mm 0; }
+.brief-calls[data-fit="1"] p { font-size: 10px; line-height: 1.3; }
+.brief-calls[data-fit="2"] li { padding: .8mm 0; }
+.brief-calls[data-fit="2"] h3 { font-size: 13.2px; }
+.brief-calls[data-fit="2"] p { font-size: 9.6px; line-height: 1.28; }
+.brief-calls[data-fit="3"] li { padding: .6mm 0; }
+.brief-calls[data-fit="3"] h3 { font-size: 12.6px; }
+.brief-calls[data-fit="3"] p { font-size: 9.1px; line-height: 1.25; }
+.brief-counter[data-fit="1"] { gap: 1.2mm; }
+.brief-counter[data-fit="1"] .bc-ev, .brief-counter[data-fit="1"] .bc-call-d { font-size: 9.8px; line-height: 1.3; }
+.brief-counter[data-fit="1"] .rc td { padding-top: 1.5px; padding-bottom: 1.5px; }
+.brief-counter[data-fit="2"] { gap: 1mm; }
+.brief-counter[data-fit="2"] .bc-ev, .brief-counter[data-fit="2"] .bc-call-d { font-size: 9.3px; line-height: 1.27; }
+.brief-counter[data-fit="2"] .bc-head h3, .brief-counter[data-fit="2"] .bc-call-t { font-size: 13px; }
+.brief-counter[data-fit="2"] .rc td { padding-top: 1px; padding-bottom: 1px; font-size: 9.3px; }
+.brief-counter[data-fit="2"] .bar-row { padding: 0; font-size: 9.6px; }
+.brief-counter[data-fit="3"] .bc-ev, .brief-counter[data-fit="3"] .bc-call-d { font-size: 8.8px; line-height: 1.24; }
+.brief-counter[data-fit="3"] .rc td { font-size: 8.8px; padding-top: .5px; padding-bottom: .5px; }
+.brief-counter[data-fit="3"] .bc-call { padding: 1.1mm 2mm; }
+.brief-counter[data-fit="4"] { gap: .8mm; }
+.brief-counter[data-fit="4"] .bc-ev, .brief-counter[data-fit="4"] .bc-call-d, .brief-counter[data-fit="4"] .bar-row { font-size: 8.4px; line-height: 1.2; }
+.brief-counter[data-fit="4"] .rc td { font-size: 8.4px; padding-top: 0; padding-bottom: 0; }
+.brief-counter[data-fit="4"] .bc-head h3, .brief-counter[data-fit="4"] .bc-call-t { font-size: 12px; }
+.brief-counter[data-fit="4"] .bc-call { padding: .8mm 1.8mm; }
+.brief-calls[data-fit="4"] h3 { font-size: 12px; }
+.brief-calls[data-fit="4"] p { font-size: 8.6px; line-height: 1.22; }
+
+/* ---------- Print: only the sheets, edge to edge */
+@media print {
+  .sheets { gap: 0; display: block; }
+  .sheet { border: 0; border-radius: 0; box-shadow: none; break-after: page; page-break-after: always; margin: 0; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .brief-toolbar { display: none; }
+}

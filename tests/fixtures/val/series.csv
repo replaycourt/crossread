@@ -1,0 +1,5 @@
+series_id,event,stage,scheduled_start,teams,file,ability_supplement
+9000001,FX League - Split 1 2026,Regular Season,2026-04-15T21:00:00Z,FX Alpha vs FX Bravo,val/events_9000001_grid.jsonl.zst,val-ability-supplements/9000001.jsonl.zst
+9000002,FX League - Split 1 2026,Regular Season,2026-05-13T22:00:00Z,FX Bravo vs FX Charlie,val/events_9000002_grid.jsonl.zst,val-ability-supplements/9000002.jsonl.zst
+9000003,Game Changers NA - Fixture Cup 2026,Playoffs,2026-08-17T18:00:00Z,FX Alpha vs FX Charlie,val/events_9000003_grid.jsonl.zst,val-ability-supplements/9000003.jsonl.zst
+9000004,FX League - Split 1 2026,Regular Season,2026-09-01T10:00:00Z,FX Alpha vs FX Bravo,val/events_9000004_grid.jsonl.zst,

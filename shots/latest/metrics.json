@@ -1,0 +1,112 @@
+{
+ "when": "2026-12-17 14:12",
+ "data": "real",
+ "matchup": {
+  "home": "3429",
+  "opp": "52324",
+  "map": "haven",
+  "side": "def"
+ },
+ "shots": {
+  "board-1920x1080": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "counters-1920x1080": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "backtest-1920x1080": {
+   "errors": [
+    "http.404: http://127.0.0.1:54170/data/backtests/2972883-1.json",
+    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/backtests/2972883-1.json",
+    "http.404: http://127.0.0.1:54170/data/calibration.json",
+    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/calibration.json"
+   ],
+   "state": "no-hook"
+  },
+  "brief-1920x1080": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "method-1920x1080": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "board-1366x768": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "counters-1366x768": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "backtest-1366x768": {
+   "errors": [
+    "http.404: http://127.0.0.1:54170/data/backtests/2972883-1.json",
+    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/backtests/2972883-1.json",
+    "http.404: http://127.0.0.1:54170/data/calibration.json",
+    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/calibration.json"
+   ],
+   "state": "no-hook"
+  },
+  "brief-1366x768": {
+   "errors": [],
+   "state": "no-hook"
+  },
+  "method-1366x768": {
+   "errors": [],
+   "state": "no-hook"
+  }
+ },
+ "compare": {
+  "board-1920x1080": {
+   "palette": 92,
+   "layout": 36,
+   "buildSize": [
+    1920,
+    1080
+   ]
+  },
+  "counters-1920x1080": {
+   "palette": 95,
+   "layout": 30,
+   "buildSize": [
+    1920,
+    1080
+   ]
+  },
+  "backtest-1920x1080": {
+   "palette": 94,
+   "layout": 17,
+   "buildSize": [
+    1920,
+    1080
+   ]
+  },
+  "board-1366x768": {
+   "palette": 89,
+   "layout": 8,
+   "buildSize": [
+    1366,
+    768
+   ]
+  },
+  "counters-1366x768": {
+   "palette": 91,
+   "layout": 9,
+   "buildSize": [
+    1366,
+    768
+   ]
+  },
+  "backtest-1366x768": {
+   "palette": 89,
+   "layout": 6,
+   "buildSize": [
+    1366,
+    768
+   ]
+  }
+ }
+}

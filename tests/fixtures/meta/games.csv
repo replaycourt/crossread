@@ -1,0 +1,7 @@
+title,series_id,game_id,game_number,map,patch,started_at,finished,winner_team_id,team1_id,team1_name,team1_side,team1_score,team2_id,team2_name,team2_side,team2_score,session,session_valid
+val,9000001,fxgame-9000001-1,1,haven,12.06,2026-04-15T21:01:00.000Z,True,9101,9101,FX Alpha,attacker,13,9102,FX Bravo,defender,7,1,True
+val,9000002,fxgame-9000002-1,1,lotus,12.08,2026-05-13T22:01:00.000Z,True,9102,9102,FX Bravo,defender,13,9103,FX Charlie,attacker,11,1,False
+val,9000003,fxgame-9000003-1,1,split,13.02,2026-08-17T18:13:00.000Z,True,9103,9101,FX Alpha,attacker,12,9103,FX Charlie,defender,14,1,True
+val,9000003,fxgame-9000003-2,2,ascent,13.02,2026-08-17T19:30:00.000Z,True,9101,9101,FX Alpha,defender,13,9103,FX Charlie,attacker,4,1,True
+val,9000004,fxgame-9000004-1,1,pearl,12.00,2026-09-01T11:00:00.000Z,False,,9101,FX Alpha,attacker,7,9102,FX Bravo,defender,5,1,True
+val,9000004,fxgame-9000004-2,2,pearl,12.00,2026-09-01T12:00:00.000Z,True,9101,9101,FX Alpha,attacker,13,9102,FX Bravo,defender,12,1,True

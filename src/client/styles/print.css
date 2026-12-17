@@ -1,0 +1,17 @@
+/* App-wide print rules. The Brief's print route (#/brief?…&print=1) renders only its sheets; Ctrl+P anywhere else
+   prints the screen area without the frame. Paper size comes from the Brief's @page rule (A4 / Letter landscape). */
+.print-root { background: var(--bg); min-height: 100%; }
+.print-root .sheets { padding: 0; gap: 0; }
+
+@media screen {
+  .print-root { overflow: auto; height: 100%; padding: 16px 0; }
+}
+
+@media print {
+  html, body, #app { height: auto; overflow: visible; background: var(--bg); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .frame { display: block; height: auto; min-height: 0; }
+  .topbar, .footer, .tooltip, .drawer-root { display: none !important; }
+  .screen, .screen.page { overflow: visible; height: auto; padding: 0; }
+  .print-root { padding: 0; }
+}

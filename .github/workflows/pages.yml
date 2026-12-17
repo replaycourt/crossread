@@ -1,0 +1,64 @@
+# Hosted demo (SPEC §8.2): the data is loaded from the official starter repository at a pinned commit, sparse and
+# outside this repository, turned into derived shards for the Cloud9 scope by `npm run prep`, built into dist/ and
+# published only as a GitHub Pages artifact (retention 1 day). Nothing derived is committed. The logs print counts only.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  STARTER_REPO: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
+  STARTER_SHA: af2355877299e99b27e247951415e6fb5a40fc82
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Leak guard (committed tree)
+        run: node tools/check-no-data.mjs --no-dist
+      - name: Starter data, pinned and sparse (Cloud9 scope only), outside the repository
+        run: |
+          STARTER="$RUNNER_TEMP/stl-hackathon-2026-grid-starter"
+          git clone --quiet --filter=blob:none --no-checkout "$STARTER_REPO" "$STARTER"
+          git -C "$STARTER" sparse-checkout set --no-cone '/val/series.csv' '/meta/'
+          git -C "$STARTER" checkout --quiet "$STARTER_SHA"
+          node tools/starter-scope-files.ts --data "$STARTER" --scope cloud9 | git -C "$STARTER" sparse-checkout add --stdin
+          echo "STL_DATA_DIR=$STARTER" >> "$GITHUB_ENV"
+      - name: Prep (Cloud9 scope; counts only in the log)
+        run: npm run prep -- --data "$STL_DATA_DIR" --scope cloud9 --threads 4
+      - name: Build
+        run: npm run build
+      - name: Leak guard (published dist must be the Cloud9 scope and match the manifest)
+        run: node tools/check-no-data.mjs --publish
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./.tsbuild/test",
+    "tsBuildInfoFile": "./.tsbuild/test.tsbuildinfo",
+    "rootDir": ".",
+    "types": ["node"],
+    "lib": ["ES2023", "ESNext.Disposable", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src/**/*.test.ts", "pipeline/**/*.test.ts", "tools/**/*.test.ts"],
+  "references": [
+    { "path": "./tsconfig.shared.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.client.json" }
+  ]
+}

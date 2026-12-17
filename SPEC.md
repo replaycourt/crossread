@@ -1,0 +1,492 @@
+# CROSSREAD: product specification (phase 0)
+
+Written 2026-12-14 by the phase-0 agent for the lead. Read with `DATA.md` (verified data facts), `JETBRAINS.md`
+(tooling), `PLAN.md` (dates), and `../RULES.md`, `../COMPETITION.md`, `../CONCEPTS.md` §3 and the decision at its end.
+Mockups: `../mockup/concept-1-board.png`, `concept-1-counters.png`, `concept-1-backtest.png`, `00-comparison.png`;
+their HTML/CSS sources are in `ideas/.tmp/c9c-mock/` (`base.css`, `c1.css`, `c1-*.html`, `mapkit.js`).
+
+**Entry:** Cloud9 x JetBrains "Sky's The Limit" 2026, **Category 1 (VAL/GC)**. Deadline **Tue 12 Jan 2027, 20:00 CET**
+(we submit Mon 11 Jan). Goal: win the category. Stage 1 is pass/fail on JetBrains use; stage 2 scores Tech, Design,
+Impact, Idea and Presentation at 20 % each.
+
+**Pitch:** "CROSSREAD lays the opponent's defaults and Cloud9's own habits on one map and one clock, shows where the two
+collide, and proves every call on real rounds."
+
+**What must be true on submission day**
+1. A hosted demo a judge opens with one click (no login, no data download), plus a local mode on all 857 series.
+2. The category's mandatory element: a data-backed tactical insight for Cloud9, shown visually with n/N (not chat).
+3. Every number shows its sample (n/N, maps, patches) and an interval; thin samples are visibly thin, never ranked.
+4. A scored backtest on a real Cloud9 GC loss (FlyQuest Red, Haven, 20 Jul 2026) and a corpus-wide calibration figure.
+5. Visible, real JetBrains use (WebStorm + Air + Junie) with committed evidence (`JETBRAINS.md`).
+6. No GRID file, extract or derived per-round data in any repository (§8).
+
+---
+
+## 1. Users and the job
+
+- **Primary:** Cloud9 GC's coach and analyst preparing a match (rematch prep or first meeting), and Cloud9's VALORANT
+  staff for VCT opponents. Job: in 10 minutes, know the opponent's defaults on the map, where they meet our own habits,
+  three calls for the team, and the rounds to show in the VOD session.
+- **Secondary:** players (the printed brief), the judges (Cloud9 staff + JetBrains): they must understand the value in
+  the first 20 seconds of the video and in the first screen of the demo.
+- **Not a goal:** live in-match tooling, betting, player rating, chat. The "between maps" alert runs on a replayed
+  historical feed in the demo and is sold as "after each map day, and between maps where a feed exists".
+
+## 2. Screens
+
+Global frame (all screens, from the mockups): top bar with the CROSSREAD mark, the matchup line
+("● Cloud9 GC ATTACK × DEFENSE FlyQuest Red ●"), a map chip, a mode chip ("Rematch prep" or "Backtest · 20 Jul 2026")
+and the tabs **Board · Counters · Backtest · Brief·PDF**; a one-line disclosure footer (§8.4). Hash routes carry the
+whole state so any view is a shareable link:
+`#/board?home=3429&opp=52324&map=haven&side=def&era=current&buy=all&patch=all&t=0-15`.
+Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it, Esc closes drawers.
+
+### 2.1 Matchup picker (drawer from the matchup line)
+
+- Home team: Cloud9 GC (default) or Cloud9 (VCT 2025); in local mode any team.
+- Opponent list grouped by circuit (Game Changers NA, other GC regions, VCT Americas, Masters), sorted by "faced Cloud9
+  most recently", each row with a data-depth badge: maps in the current era on each map ("haven 7 · split 9 · …"),
+  hatched when < 3 maps. Search by name; team ids disambiguate equal names.
+- Side toggle ("They defend / We attack" or the reverse), map chips with era map counts.
+
+### 2.2 Board (mockup `concept-1-board.png`)
+
+- **Left column, Scope:** opponent, map, sides; **Roster era** card (current five with agent on this map, era start
+  date, the sentence "The 2025 lineup (3 of 5 different) is kept out of every number: 5 Haven maps excluded", with a
+  switch current / ≥ 4 of 5 / all); **Evidence** card (their rounds on this side, maps · opponents, patch range; our
+  rounds, maps, patches); **Layers** toggles (their utility with estimated landing, our first contact, our plants, their
+  Operator angles); **Rounds** filter chips (All buys / Full buy / Eco·force / Pistol) with round counts; **Landing model**
+  card (tag ESTIMATED, the measured errors, "map-targeted abilities never get a fake point", link to the model card).
+- **Centre, the map** (§6): data-drawn outline, callout names, 10 m scale bar, their numbered setups (1–6) with
+  per-player colours, halos for estimated landings, our first-contact dots (blue), plant markers, Operator hold spots
+  with kill lines (layer), one "Collision" callout box where both teams' events meet. Hover = tooltip with
+  "melya · Toxic Screen · 68/100 rounds · buy phase · wall line"; click = pin + receipts drawer (rounds behind the dot).
+- **Below the map, Round clock:** histogram of their casts (or the selected layer) in 5 s bins from buy phase to 1:40+,
+  a draggable window (default buy phase–0:15) that filters the map, a play button that sweeps the window (4× speed).
+- **Right column:** **The Read** (one headline sentence generated from the strongest finding, 3 KPI tiles each with
+  n/N and a 95 % interval, one line about the last meeting with Cloud9); **Collision clock** (per site: our first
+  contacts ● vs their opening kills ✕ on a 0:00–1:40 axis, with counts and medians per row); **Three calls for the
+  rematch** (from §5.3, each with its two n/N numbers top right).
+
+### 2.3 Counters (mockup `concept-1-counters.png`)
+
+- Header: "How their <map> <side> has lost, and the rounds that prove it" + sort (evidence / effect / recency) +
+  "Export to brief".
+- Three to five **counter cards**, each: title (a counter in plain words), one-line evidence, a mini-map of the
+  relevant events, 2–3 outcome bars with Wilson intervals and n/N, a **receipts table** (date, opponent, round,
+  what happened, result, round time "▶ 0:28"), and a **"Your call · Cloud9 GC"** box that joins the counter with Cloud9's
+  own numbers. A card whose two compared intervals overlap is labelled "lead, not proof".
+- Receipts list every supporting round (scroll), the first five shown; Cloud9's own rounds against this opponent are
+  marked.
+
+### 2.4 Backtest (mockup `concept-1-backtest.png`)
+
+- Header sentence generated from the score ("Would it have called 20 July? 9 of 12 forecasts held, and the 3 that
+  broke were the read."), source line (training maps and rounds, target map and half).
+- **Forecast table:** pattern, "before" n/N, an 80 % band on a 0–N axis with the expected value and the actual count,
+  status ✓ held / ▲ more / ▼ less; footer "k of K inside the band · about 0.8K expected if nothing had changed".
+- **What changed against Cloud9 GC:** the patterns outside their bands, biggest surprise first.
+- **Between-maps alert** card (§7.4) replayed at the round where it would have fired.
+- **The rounds strip:** each target round as a card (round, result, first kill by whom and where, plant, flags
+  "dart 0:01", "their pick", "your pick").
+- **Model check** line: "Across N forecasts on M maps in the data, x % landed inside their 80 % band" (§7.3).
+- Controls: band 80 % / 90 %, hold-out by series, choose target match (list of eligible matches with depth).
+
+### 2.5 Brief · PDF
+
+- A 2-page print layout (A4 and US Letter via `@page`), same data as the screens: page 1 = The Read, the map with their
+  defaults and our first contact, collision clock, three calls; page 2 = top three counters with five receipts each,
+  backtest summary (when a past meeting exists), evidence and disclosure footer.
+- Preview in the app; "Download PDF" opens the print route (`#/brief?…&print=1`) and the browser's print dialog.
+  Featured briefs (FlyQuest Red haven, :3 split, SEN Otters split, and two VCT matchups) are also pre-rendered to PDF
+  at build time (headless Chromium/Edge, `tools/pdf.mjs`) and linked as files.
+
+### 2.6 Method (linked from the footer and from every "?")
+
+Definitions of every metric (§5) with n/N, the landing model card (§6.3), the backtest method and the calibration
+figure (§7), data sources and licences (§8.4). Judges with a data background read this page; it must be exact.
+
+### 2.7 States
+
+Loading skeletons in the final layout; thin data = hatched fill + "thin: 2 maps" tag + not ranked; no data = an
+explanation ("The Spiders have no earlier maps in the data") with the nearest useful alternative; missing shard in
+the hosted demo = "this team is outside the hosted scope; run locally" with the two commands.
+
+## 3. Game Changers handling and the roster-era filter
+
+- **GC is first-class.** The default home team is Cloud9 GC; the default opponent list is Game Changers NA 2025–26.
+  The circuits are labelled as such everywhere (no "VCT" assumptions such as team tags or VCT-only maps).
+- Sample sizes in GC are small (FlyQuest Red: 63 maps in two years, 29 with the current five); thresholds (§5.1)
+  are tuned for that and every view shows maps and opponents behind its numbers.
+- GC series have 5 Hz supplements (precise casts); VCT Americas 2025 is 1 Hz (DATA §5). Landing halos come from the
+  calibration of the matching rate; 1 Hz estimates are drawn dashed until their own calibration exists.
+- **Roster era.** For team T and a reference time t_ref (the brief date, or "now" = the latest map in the data):
+  the lineup L = active players of T's latest map before t_ref. A map of T before t_ref is **in era** when at least 4
+  of its active players are in L (handles one substitute; 6–7 active players per map occur 65 times). UI options:
+  "current five (≥ 4 of 5)" (default), "exact five", "all maps". Era start = the earliest in-era map in the unbroken
+  run back from t_ref. Excluded maps are counted and named in the Roster era card.
+- Player names are in-game nicknames from `meta/` only; no real names, no other profiling (licence §3(e)).
+
+## 4. Data model
+
+### 4.1 Pipeline (Node 24, `pipeline/`, run by `npm run prep -- --data <STL_DATA_DIR> [--scope cloud9|all]`)
+
+Stages as in DATA §13. Key rules:
+- **Usable map:** `finished`, final score 13 with a 2-round margin or overtime won by 2, rounds reconstructed from the
+  feed = score sum, winner = meta winner. Sessions flagged `session_valid = False` are used when they pass these checks
+  and carry a "flagged by GRID" badge in receipts; they are never a backtest *target*.
+- **Rollbacks** (DATA §2): buffer per round attempt; `game-!started-round` drops the attempt; other `!` events remove
+  the event named by their `revertedEventId` (fallback without it: the latest earlier event with the same base type,
+  actor id and target id); `series-!started-game` drops the game id. Attempts that never get a `team-won-round`
+  (restarts GRID left without `!` events) are dropped and the rounds renumbered 1..N (M0 run, `docs/qa/pipeline-m0.md`).
+- **Round time** t = seconds since `round-ended-freezetime`; buy-phase events get t < 0 (t = −(seconds before the
+  barrier drop)).
+- **Positions** outside `map.bounds` are dropped. Positions written to shards are rounded to 0.5 m.
+- **Sides** from the freeze-end full state; **agents** from `character.name`.
+- Worker pool `min(4, cores/4)`; line pre-filter: only parse full states of `series-started-game`,
+  `round-ended-freezetime`, `player-completed-plantBomb`, `game-ended-round`; every other line is parsed only when its
+  type (found by a substring test on `"type":"`) is needed.
+- Output to `public/data/` (git-ignored), with `manifest.json` (scope, starter-repo commit SHA, build time, counts,
+  content hashes). Run time targets in §11.
+
+### 4.2 Shards (the client contract, `src/shared/contract/`, owned by the lead)
+
+```ts
+interface Index {                       // data/index.json
+  builtAt: string; starterSha: string; scope: 'cloud9' | 'all';
+  teams: { id: string; name: string; circuit: string; lineup: PlayerRef[]; eraStart: string;
+           maps: Record<MapId, { all: number; era: number; rounds: number }> }[];
+  featured: { home: string; opp: string; map: MapId; backtest?: string }[];
+}
+interface MapGeometry {                 // data/maps/<map>.json
+  map: MapId; bounds: Box; transform: { xMul: number; xAdd: number; yAdd: number };
+  outline: number[][][];                // polygons in world cm (outer rings + holes), simplified to 0.3 m
+  callouts: { name: string; region: 'A' | 'B' | 'C' | 'Mid' | 'Atk' | 'Def'; x: number; y: number }[];
+  sites: { site: 'A' | 'B' | 'C'; x: number; y: number }[];
+}
+interface TeamMapShard {                // data/t/<teamId>/<map>.json, columnar where it pays off
+  team: string; map: MapId;
+  games: { key: string; date: string; opp: string; oppName: string; patch: string; lineup: string[];
+           result: [number, number]; startSide: Side; flagged: boolean; supplementHz: 1 | 5 }[];
+  rounds: { g: number; r: number; side: Side; won: boolean; winType: WinType; buy: BuyType; oppBuy: BuyType;
+            fk?: { t: number; by: 'us' | 'them'; killer: string; victim: string; weapon: string; kx: number; ky: number; vx: number; vy: number; zone: Zone };
+            contact?: { t: number; x: number; y: number; zone: Zone };      // this team's first enemy contact
+            plant?: { t: number; site: Site | '?'; x: number; y: number; by: string };
+            opHolders: string[];                                           // Operator in inventory at barrier drop
+          }[];
+  casts: Columns<{ round: number; t: number; player: string; agent: string; ability: string; slot: Slot;
+                   cx: number; cy: number; cz: number; heading: number; pitch: number;
+                   lx?: number; ly?: number; r50?: number; r80?: number; method: LandingMethod; zone: Zone }>;
+  kills: Columns<{ round: number; t: number; killer: string; victim: string; weapon: string; kx: number; ky: number; vx: number; vy: number; killerTeam: 'us' | 'them' }>;
+}
+```
+`key` = `<seriesId>:<gameNumber>` (series ids are public in the index CSV); GRID event ids, envelope ids and full
+states never appear in a shard. Budget: ≤ 400 KB gzip per team-map shard.
+**Authoritative contract: `src/shared/contract/index.ts`, version 0.2.0-m1 (14 Dec).** Added at M1: `games[].agents`;
+optional aim fields for casts without supplement (`cz`, `heading`, `pitch`) and kills/first kills without positions;
+`MapGeometry.outlineSeries`; `data/model-card.json` (`ModelCard`) and `data/baselines/<map>.json` (`Baselines`).
+Structural check: `validateShard` in `src/shared/contract/validate.ts`.
+
+### 4.3 Derived fields
+
+- **Zone:** nearest callout of the map (valorant-api) → its super-region (A, B, C, Mid, Attacker side, Defender side)
+  and its region name ("A Long"). Site of a plant = nearest site callout among A/B/C; gap to the second site < 5 m →
+  `?` (2 % of plants, DATA §7).
+- **Buy type** (team, round) from the sum of the five players' `loadoutValue` at barrier drop: pistol = first round
+  of each half; eco < 5,000; force/half 5,000–19,999; full ≥ 20,000. Thresholds are constants in
+  `src/shared/metrics/buy.ts`; phase 1 checks the distribution and may move them (documented on Method).
+- **Weapon class:** rifle (vandal, phantom, bulldog, guardian), sniper (operator, outlaw, marshal), SMG, shotgun,
+  heavy (odin, ares), sidearm, ability.
+- **First contact** (team X, round): the earliest `player-damaged-player` or `player-killed-player` with t ≥ 0 between
+  the two teams where a player of X is actor or target; position and zone = that X player's position.
+
+## 5. Metrics (exact definitions, all with n/N)
+
+All proportions show **n/N** and a **95 % Wilson interval**; counts of maps, opponents and patches behind each number
+are one hover away. "Rounds on side s" = usable rounds of the team on side s under the active filters (era, buy, patch).
+
+| Id | Metric | n | N | Shown on |
+|---|---|---|---|---|
+| M1 | Opening-kill rate | rounds where the team made the round's first kill | rounds on side | Read tiles, Backtest |
+| M2 | Opening-kill zone | first kills by the team whose victim stood in zone z | first kills by the team | Collision clock (✕), Counters |
+| M3 | First-contact zone and time | rounds whose first contact of the team is in zone z (median t per zone) | rounds on side with a contact | Collision clock (●), Board layer |
+| M4 | Collision | zone z where M3 share (us) ≥ 30 % and M2 share (them) ≥ 30 %; gap = their median opening-kill t − our median contact t | — | Board callout, The Read |
+| M5 | Plant rate by site | attack rounds with a plant on site S | attack rounds | Board layer, Counters |
+| M6 | Post-plant win (by site) | rounds won by the attackers after a plant on S | plants on S | Counters, calls |
+| M7 | No-plant defence | defence rounds won with no plant | defence rounds without a plant | Read tiles |
+| M8 | Utility habit | rounds in which player p cast ability a with zone z (landing zone if estimated, else cast zone) in phase φ | rounds p played on that side with that agent | Board setups, Backtest |
+| M9 | Setup | rounds with a cast in a cluster of p's casts of a (DBSCAN on landing or cast points: 3 m for placed, 6 m for thrown, ≥ 3 rounds) | as M8 | Board numbered markers |
+| M10 | Operator presence | rounds where any (or a given) player of the team had `operator` at barrier drop | rounds on side | Read, Counters, Backtest |
+| M11 | Operator opening kills | first kills with weapon `operator` | rounds with an Operator holder | Counters |
+| M12 | Answer to the Operator | Operator holders (at barrier drop) killed by weapon class c | Operator holders killed | Counters ("a rifle did it: 18 of 20") |
+| M13 | Conditional round win | rounds won by the team given a condition (e.g. "won the A duel", "planted A") | rounds meeting the condition | Counters bars, calls |
+| M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N) | — | ranking only (never displayed as a claim) |
+
+Phases φ: buy phase (t < 0), 0–15 s, 15–30 s, 30–60 s, 60 s+; "post-plant" is a flag on any t after the plant.
+
+### 5.1 Display thresholds
+
+- **Ranked** (headline, numbered setup, call, forecast): N ≥ 10 rounds from ≥ 2 maps and Wilson lower bound ≥ 20 %.
+- **Shown but thin** (hatched, tag "thin", never in a headline): 3 ≤ n and the ranked rule fails.
+- **Hidden:** n < 3.
+- Comparisons (M13 pairs) whose intervals overlap carry "lead, not proof".
+
+### 5.2 Sentences
+
+Every sentence on screen is filled from numbers by templates in `src/shared/calls/` (no LLM text anywhere, no free
+prose about the game). Templates use the in-game ability and agent names (catalogue §6.1) and community callout names.
+
+### 5.3 Calls (Board "Three calls", Counters "Your call")
+
+A call joins an opponent pattern with Cloud9's own numbers on the same map and side. Call types (phase 1 freezes
+the list): *avoid / take a duel in zone z at time t* (M2 × M3 × M13), *default toward the plant on S* (M5–M7 × our
+post-plant M6), *trade into the Operator* (M10–M12 × our trade rate), *punish a buy-phase setup* (M8/M9 timing × our
+contact timing). Score = Wilson-lower-bound effect × √N of the weaker side; top three shown, each with both n/N.
+Calls stay at the level "timing, trade, plant, where to fight"; no lineup instructions, no claims about intent.
+
+## 6. Map renderer and the landing model
+
+### 6.1 Ability catalogue (`src/shared/abilities/`)
+
+Every ability id in the data (99 in the sample) gets: display name, agent, slot, **kind** ∈ {thrown, bolt, placed,
+wall, map-targeted, self, travelling (drones, dart cameras)}, nominal length for walls, and a calibration source.
+Names come from the official agent ability names (valorant-api.com agents endpoint, disclosed); kinds are ours, checked
+against the official ability descriptions.
+
+### 6.2 Landing estimate
+
+- **thrown / bolt** (snake-bite, poison-cloud, nanoswarm, hot-hands, paint-shells, shock-bolt, recon-bolt, incendiary,
+  frag-ment, …): point = cast position + heading × d(pitch), d = median along-heading distance in the 5° pitch bucket
+  of the ability's calibration (fallback: the ability's overall median). Abilities with their own damage events are
+  **calibrated**; others **borrow** the calibration of the same trajectory class (recon-bolt ← shock-bolt) and draw a
+  dashed halo with "borrowed, not validated".
+- **placed** (alarmbot, turret, trapwire, cyber-cage, …): short fixed distance along the aim (from the catalogue),
+  small halo; **wall**: a line of nominal length along the heading from the cast point; **map-targeted** (sky-smoke,
+  stars, orbital-strike, …): cast spot only, tag "aimed on the map, not estimated"; **self / travelling**: cast spot.
+- Halo radius = the ability's hold-out **P80** error, the legend shows P50 and P80 (DATA §10: 10.7–13.5 m P80 for the
+  five calibrated thrown abilities; nanoswarm 18.3 m). 1 Hz (VCT 2025) casts use their own calibration once measured;
+  before that they are dashed.
+- Stretch (headline only if it wins): geometry-aware stop (the ray hits the outline raster), floor from supplement z.
+  It replaces the simple model only if held-out P50 improves by ≥ 1 m.
+
+### 6.3 Model card (Method page)
+
+Per ability and sampling rate: cast–victim pairs, series, hold-out P50/P80, "at the caster" baseline, method
+(calibrated / borrowed / not estimated). Regenerated by every `prep` run.
+
+### 6.4 Rendering
+
+- **World → screen:** world cm → valorant-api minimap uv (DATA §4) → fit to the panel with a uniform scale (true to
+  scale; the 10 m bar = 1,000 units × scale). Orientation = the in-game minimap orientation.
+- **Outline:** occupancy raster of all in-bounds positions of the map in the scope (0.5 m cells), dilate 1.5 m, close,
+  marching squares, simplify 0.3 m; holes kept (boxes and walls appear). Built by the pipeline, stored as polygons.
+  No game art, no minimap images.
+- **Layers:** Canvas 2D (device-pixel-ratio aware) for fill, grid texture, density, dots and halos; an SVG overlay for
+  labels, numbered markers, lines, the collision box and hit targets (crisp text, accessible titles).
+- Interaction: hover tooltips within 16 ms; pan/zoom (wheel, pinch, double-click reset); the round-clock window
+  filters layers without re-fetching.
+
+## 7. Backtest method
+
+### 7.1 The frozen brief
+
+For a target map M (opponent O, map m, start time t₀, O's side s in the half being scored):
+1. Training data = O's usable maps on m with start < t₀, excluding M's series, in the roster era relative to t₀
+   (lineup = O's latest map before t₀; the lineup that actually played M is not used).
+2. The brief generator (the same code that builds the Board) selects up to 12 **forecast patterns** from the training
+   data only: up to 7 utility habits (M8/M9, ranked rule §5.1, one per player-ability), Operator bought (M10), they
+   take the first kill (M1), round ends without a plant (M7 or its attack mirror), they win the round, plus up to 2
+   collision patterns.
+3. The brief is serialized (`frozen-brief.json`: patterns, training rounds k/n, generator version, data cut-off t₀ − 1 s)
+   and hashed (SHA-256) **before** the target rounds are read. The Backtest screen shows the hash and cut-off.
+
+### 7.2 Scoring
+
+- For pattern p with k of n training rounds: Jeffreys posterior Beta(k + ½, n − k + ½), **widened by the pattern's
+  map-to-map spread** ρ (intra-class correlation of its per-map training counts, one-way ANOVA): the predictive
+  distribution of the count in the N target rounds is the moment-matched **Beta-Binomial** with variance = Jeffreys
+  posterior variance + ρ·p(1−p). ρ comes from the brief's own training data (nothing tuned on the corpus). Band = the
+  counts whose mid cumulative probability lies in the central 80 % (option 90 %), so an "80 % band" carries about 80 %
+  on average. Expected = N·(k + ½)/(n + 1). Why (C-2, 17 Dec): plain Jeffreys was too narrow on the corpus (71.4 % of
+  forecasts inside the nominal 80 % level, rounds of one map are not independent); with the spread 81.2 % of 10,030
+  forecasts on 527 maps land inside their 80 % band. The between-maps alert keeps the covering 90 % band.
+- Status: inside the band = held; above = more; below = less. Summary "k of K held"; reference "about 0.8K expected if
+  nothing had changed", with the note that rounds are not independent (one plan change moves several rows).
+- "What changed" ranks the misses by predictive tail probability.
+
+### 7.3 Calibration over the corpus (the honesty number)
+
+Run 7.1–7.2 for every eligible target: (team, map) with ≥ 40 training rounds on the side in era, all usable maps of all
+teams. Report: number of forecasts and maps, share inside the 80 % band (target 75–85 %; outside that range we fix the
+model before we show it), and the log score against a league-baseline forecaster (same patterns, league rates).
+Expected size: several hundred targets, a few thousand forecasts.
+
+### 7.4 Between-maps (deviation) alert
+
+During a target map, after each round r ≥ 6 of the half: for every pattern, compare the count so far with the
+Beta-Binomial predictive band for r rounds at 90 %; fire when outside and the tail probability < 5 %. The demo replays
+20 Jul round by round (a slider on the Backtest screen); the alert fires where it would have ("after round 6: Viper
+Poison Cloud to C 0 of 6, expected about 3"). Wording on screen: "after each map, and between maps where a feed is
+available".
+
+### 7.5 Featured backtests
+
+Cloud9 GC vs FlyQuest Red, Haven, 20 Jul 2026 (7 training maps incl. one flagged session, attack half 12 rounds) is
+the hero. Also offered: :3 split 4 Aug 2026, SEN Otters split 17 Aug 2026, and VCT: Cloud9 vs Sentinels lotus 22 Aug
+2025, vs G2 lotus 17 Aug 2025. Recomputed from the real shards (17 Dec): **9 of 12 forecasts held** on 20 Jul (the
+concept phase's 6 of 11 was a placeholder); the 3 misses: Viper Poison Cloud into C Window 0 of 12 (expected 8.5),
+Operator bought 0 of 12 (expected 4.9), first kill 10 of 12 (expected 7.2); alert after round 6. The screen copy is
+generated from whatever the frozen brief scores.
+
+## 8. Public demo, repository and the GRID licence
+
+### 8.1 What the rules allow (checked 14 Dec 2026)
+
+- Licence (`LICENSE.md` of the starter, binding, it prevails for the data): §2 lets participants copy, transform and
+  build on the data "solely to build, test, demonstrate, submit and have judged a Project"; §3(a) forbids making "the
+  Data, or any part or derivative of it, available to any third party … This includes committing the Data to any
+  public or shared repository"; "Data" includes "any dataset derived from them that still contains or allows
+  reconstruction of any of that content"; §4(b) allows showing "results, statistics, charts and other outputs derived
+  from the Data" to judges and organizers and in hackathon demos, with only small excerpts in the submission; §4(c)
+  requires enabling any "no training / no retention" option of AI tools; §6 ends the licence with the hackathon
+  (including judging).
+- Organiser answers (Devpost forum; clarifications, not a licence change): F-45930 (Janet Fang, Devpost, after
+  checking with Cloud9 and GRID): aggregate stats "do count as a derived dataset, but this is permitted use under
+  section 4(b) … So your hosted demo works, and screenshots and the demo video … are fine too." F-45930 (Julien Cheng,
+  Cloud9), asked about per-game LoL draft records of 20 featured series: "completely fine to show … If you want to show
+  all 744 series, that's fine"; keep the demo online through judging; it need not be
+  taken down afterwards while the project stays compliant and Cloud9 does not ask. F-46045 (Julien Cheng): "feel free
+  to show data points in any form. As long as you're not committing our GRID files in your repo, or republishing GRID
+  originals with your online demo, you'll be fine." F-45938: outside data is allowed if disclosed in the app or form.
+- Starter README: "Your code, charts, screenshots and aggregate results are fine to commit"; extracts, caches and
+  decompressed copies are not.
+
+### 8.2 What we do
+
+| Place | Contains | Never contains |
+|---|---|---|
+| **Public repo** (`replaycourt/crossread`, MIT, user approval) | code, pipeline, synthetic test fixtures, docs, screenshots, aggregate numbers in docs, `.idea`/`.junie` evidence | `.zst`, `.jsonl`, `meta/` copies, `public/data/`, any per-round or per-event record, golden-number files from real data |
+| **Hosted demo** (GitHub Pages, deployed from an Actions artifact) | the app + derived shards for the Cloud9 scope: all teams of Game Changers NA 2025–26, VCT Americas 2025 and Masters Toronto (~320 series): per-round outcomes, first kills, plants, cast estimates (0.5 m), aggregates, outlines | raw envelopes, full states, supplement lines, GRID event ids, decompressed files |
+| **Local mode** (judges and us) | everything, all 857 series, built from the judge's own clone of the starter repo | — |
+
+- **No data in git, ever:** `.gitignore` (starter's list + `public/data/`, `.tmp/`, `*.zst`, `*.jsonl`), a pre-commit
+  hook and a CI step `tools/check-no-data.mjs` that fail on data-like files or on JSON with GRID-shaped ids.
+- **How the hosted demo is built without committing data:** a GitHub Actions workflow (`.github/workflows/pages.yml`)
+  does a partial, sparse clone of the public starter repo at a pinned commit (`git clone --filter=blob:none --sparse`,
+  then `git sparse-checkout set --no-cone` for `val/series.csv`, `meta/` and the scope's files), runs `npm run prep --
+  --scope cloud9`, `npm run build`, uploads `dist/` with `actions/upload-pages-artifact` (retention 1 day) and deploys
+  with `actions/deploy-pages`. The data therefore is loaded "from this repository", as the licence asks, and the only
+  place derived data is published is the demo the organisers approved. CI logs print counts only, never records.
+  Fallback if the Actions path fails: build on our machine and publish `dist/` through a host with direct upload and
+  no commit (Cloudflare Pages or Netlify), which needs a user account decision.
+- Keep the demo online at least until **Wed 3 Feb 2027, 15:00 PT** (end of judging). After that it may stay while
+  compliant (F-45930); the user decides.
+- **Judges load data themselves (local mode)**, README: clone the starter repo next to ours, `npm ci`,
+  `npm run prep -- --data ../stl-hackathon-2026-grid-starter --scope all` (≈ 10 min, 4 threads), `npm run dev`.
+
+### 8.3 Excerpts in the submission
+
+The video and screenshots show receipts (dates, rounds, times, nicknames) for the featured matchup only; that is the
+"small excerpt reasonably necessary" and was confirmed fine (F-45930, F-46045).
+
+### 8.4 Disclosure (footer, Method page, README, Devpost text)
+
+"Match data: GRID esports data from the Sky's The Limit 2026 hackathon starter (feeds © GRID eSports GmbH and Riot
+Games; supplements © Cloud9), used under the hackathon data licence; aggregated. Map outlines drawn from recorded
+positions (no game art). Callout names and map coordinates: valorant-api.com community data. VALORANT is a trademark of
+Riot Games, Inc. Not endorsed by Riot Games." No Cloud9, JetBrains, GRID or Riot logos in the app or video (licence §7,
+rules on trademarks); team names appear as data.
+
+## 9. Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | TypeScript 7.0.2 (as Floodkeep), strict, `tsc --build` | one language for pipeline, shared metrics and UI |
+| Runtime | Node 24 (built-in zstd; runs `.ts` directly by type stripping, as Floodkeep's tests do; `node --test`). Code is erasable-only TypeScript (`erasableSyntaxOnly`: no enums, namespaces or parameter properties) | no native deps, no Python, no transpile step for pipeline and tests |
+| Build / dev | Vite 8.4, static output, hash routing | GitHub Pages without server |
+| UI | Preact 10 + @preact/signals (≈ 5 KB) | components for four screens without a heavy framework |
+| Map | Canvas 2D + SVG overlay, own code (`src/client/map/`) | true scale, 60 fps with thousands of points, crisp labels |
+| Charts | own SVG components (bands, bars, clock, histogram) | look control; mockup parity |
+| Stats | own `src/shared/stats/` (Wilson, Beta-Binomial, DBSCAN, quantiles) with tests | exact definitions |
+| Pipeline | Node `worker_threads`, streaming `readline` over `zlib.createZstdDecompress()` | DATA §11 throughput |
+| PDF | print CSS + `window.print()`; pre-rendered PDFs via headless Chromium (CI: Playwright Chromium; local: Edge over CDP) | no PDF library, vector output |
+| Fonts | self-hosted OFL fonts: Barlow Semi Condensed (display, close to the mockups' Bahnschrift), Inter (text), JetBrains Mono (figures in tables) | Bahnschrift/Segoe exist only on Windows |
+| Hosting | GitHub Pages via Actions (§8.2) | approved account "replaycourt" |
+| IDE / agents | WebStorm 2026.3 + Air + Junie (see `JETBRAINS.md`) | mandatory and scored |
+
+Dependencies are pinned exact versions; no analytics, no external requests at runtime except our own static files.
+
+## 10. Test strategy
+
+- **Unit (`node --test`, `--test-concurrency` ≤ 4, on `.ts` modules; `.tsx` components are covered by the UI runs):** Wilson and Beta-Binomial against published values; rollback
+  replay on synthetic streams (round restart, isolated `!` kill, restarted map); round time and buy phase; era filter
+  (4-of-5, substitutes, 6–7 active players); zone and plant-site inference with ambiguous cases; buy type; first
+  contact; landing estimator per kind; DBSCAN; template sentences (snapshot of numbers → text).
+- **Synthetic fixtures only in the repo:** `tests/fixtures/` holds hand-made series in the GRID schema (made-up teams,
+  players, positions); generated by `tools/make-fixtures.ts`. CI runs everything against them.
+- **Real-data checks (local only, skipped without `STL_DATA_DIR`):** rounds = score sum and winner = meta for all 2,047
+  usable maps; agents = `meta/rosters.csv`; the hero numbers (Cloud9 GC haven 20 Jul: 22 rounds, 9–13, attack half
+  3–9; FlyQuest Red first kill in 10 of 12 attack rounds of Cloud9 GC) re-computed and compared to the concept phase;
+  calibration coverage inside 75–85 %. Results go to `docs/qa/` as counts only.
+- **Contract tests:** every shard validates against `src/shared/contract/` (size budget, no forbidden keys such as
+  `grid_event_id`, `envelope`, `seriesState`).
+- **UI:** headless Edge via `tools/lib/browser.mjs` (copied from Floodkeep: shared lock, fixed profile): every screen at
+  1920×1080, 1366×768 and 2560×1440 with fixture data and with the real local build; no console errors; screenshots to
+  `ideas/.tmp/shots-crossread/` and reviewed against the mockups; axe-core run (no serious or critical issues);
+  keyboard path through all tabs.
+- **Leak guard:** `tools/check-no-data.mjs` in pre-commit and CI; also scans `dist/` of fixture builds.
+- **WebStorm inspections:** zero errors before every hand-off (JETBRAINS.md §3).
+
+## 11. Performance and look targets
+
+| Target | Value |
+|---|---|
+| Hosted demo first view (featured matchup, cold cache, 50 Mbit/s) | interactive < 2.0 s; JS ≤ 180 KB gzip; first shard ≤ 400 KB gzip |
+| Filter / tab change | < 100 ms to repaint; map hover < 16 ms |
+| Map | 60 fps pan/zoom with 5,000 points and halos on a mid laptop (integrated GPU) |
+| Round-clock playback | 60 fps, no layout shift |
+| Pipeline | full corpus ≤ 20 min on the office PC (32 cores), Cloud9 scope ≤ 12 min on a GitHub runner |
+| PDF | 2 pages, ≤ 1.5 MB, vector text |
+| Look | the three mockups are the bar: same structure, palette (`base.css` tokens), type scale, density; reviewed side by side at 1920×1080; 1366×768 never clips (panels scroll); colour is never the only carrier (● vs ✕, labels); WCAG AA contrast for text |
+
+## 12. Agent work split and file ownership (strict, as Floodkeep BUILD.md §6)
+
+Product code lives in `hackathons/cloud9-jetbrains-2026/build/` (plain folder, no `git init`; a public repo is made
+from it only at publication with user approval). Each agent edits **only** its files; anything else is a proposal in
+`proposals/<agent>.md` (file, change, reason, diff sketch) that the lead merges or answers. Contracts (§4.2) change only
+this way.
+
+| Owner | Files |
+|---|---|
+| **Lead** | `package.json`, lockfile, `tsconfig*.json`, `vite.config.ts`, `.gitignore`, `.github/**`, `.idea/**`, `.run/**`, `.junie/**`, `src/shared/contract/**`, `README.md`, `LICENSE`, `SPEC.md`, `DATA.md`, `JETBRAINS.md`, `PLAN.md`, `docs/AI_WORKFLOW.md`, `docs/jetbrains/**` except inspections, `proposals/` merges |
+| **A** pipeline and metrics | `pipeline/**`, `src/shared/metrics/**`, `src/shared/stats/**`, `src/shared/abilities/**`, `tools/prep.mjs`, `tools/make-fixtures.ts`, `tests/fixtures/**`, `http/**` (WebStorm HTTP checks of the shards) |
+| **B** map and Board | `src/client/map/**`, `src/client/screens/board/**`, `src/client/styles/map.css` |
+| **C** counters and backtest | `src/shared/backtest/**`, `src/shared/calls/**`, `src/client/screens/counters/**`, `src/client/screens/backtest/**` |
+| **D** app shell, brief and PDF | `index.html`, `src/client/main.tsx`, `src/client/app/**` (router, store, top bar, picker, scope panel), `src/client/ui/**` (shared components), `src/client/styles/**` except `map.css`, `src/client/screens/brief/**`, `src/client/screens/method/**`, `public/fonts/**`, `tools/pdf.mjs` |
+| **E** QA | `tools/qa/**`, `tools/lib/browser.mjs`, `tools/check-no-data.mjs`, `tests/e2e/**`, `docs/qa/**`, `docs/jetbrains/inspections/**`, `shots/**` |
+
+Shared outputs: `public/data/` is written only by A's `prep`; `dist/` only by E (QA) and the lead (milestones); others
+build to `ideas/.tmp/cr-dist-<agent>`. Dev servers: B 5181, C 5182, D 5183, E 5184 (`npm run dev -- --port 518x --strictPort --bypass-lock`;
+Vite 8 refuses a second server in the same project without `--bypass-lock`), stopped before hand-off. Agents that would edit the same files run one after another.
+
+**Working rules (every agent):** caps `"$CONTROL_CAP" --limit 4G --timeout <dur> -- <cmd>`, heavy runs (prep on the
+full corpus, test suites, builds) with `--heavy` after checking load; temp files only in `ideas/.tmp/`; no Python;
+headless Edge only through `tools/lib/browser.mjs` (fixed profile `ideas/.tmp/browser-profile-opengame`, lock
+`ideas/.tmp/browser-opengame.lock`), never a visible window; GRID data only from `STL_DATA_DIR`
+(`ideas/.tmp/stl-hackathon-2026-grid-starter`), never copied into `build/`; no sign-ins, no deploys, no posts; before
+hand-off `npm run check`, `npm test` green, WebStorm problems 0 errors (when WebStorm is running), screenshots for
+visual work at 1920×1080 and 1366×768.
+
+### 12.1 Stage tasks (dates in PLAN.md)
+
+- **A:** index + usable-map rule; streaming worker pool; rollback replay; round model; meta checks (2,047/2,047);
+  geometry; ability catalogue; landing calibration (5 Hz and 1 Hz) + model card; baselines; shards; real-data checks.
+- **B:** world→screen transform with tests; outline + callouts + scale bar; layers; setups and halos; tooltips,
+  pins, receipts drawer; round clock with playback; collision box; Board layout at three sizes.
+- **C:** pattern selection, frozen brief + hash, Beta-Binomial scoring, calibration runner (used by A's prep), deviation
+  replay; calls engine and templates; Counters cards with receipts; Backtest screen.
+- **D:** shell, routes, picker, scope panel, state store, shared components (chips, tiles, bars with intervals,
+  tables, tooltips, hatching), fonts and tokens from the mockups; Brief preview, print CSS (A4/Letter), `pdf.mjs`;
+  Method page.
+- **E:** fixture-based e2e from day one, leak guard, screenshot review loop against the mockups, perf budget checks,
+  accessibility, clean-clone install test (Windows and macOS node), inspection runs, bug list `docs/qa/bugs.md`.
