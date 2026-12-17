@@ -1,0 +1,6 @@
+# LF in the repository and in every checkout: the fixture freshness test compares bytes, so a CRLF checkout on
+# Windows (core.autocrlf=true) would fail it.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.woff2 binary
