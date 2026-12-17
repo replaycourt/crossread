@@ -48,7 +48,7 @@ jobs:
         run: npm run build
       - name: Leak guard (published dist must be the Cloud9 scope and match the manifest)
         run: node tools/check-no-data.mjs --publish
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           retention-days: 1
@@ -61,4 +61,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
