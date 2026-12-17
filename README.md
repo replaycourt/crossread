@@ -11,6 +11,21 @@ Built for the Cloud9 × JetBrains hackathon "Sky's The Limit" 2026, Category 1 (
 |---|---|---|
 | ![Board](shots/latest/1920x1080/board.png) | ![Counters](shots/latest/1920x1080/counters.png) | ![Backtest](shots/latest/1920x1080/backtest.png) |
 
+## Built with JetBrains
+
+Index for judges: [`JETBRAINS.md`](JETBRAINS.md). Every run is in the ledger
+[`docs/jetbrains/SESSIONS.md`](docs/jetbrains/SESSIONS.md) with brief, log, minutes, AI credits and a review verdict.
+The case study is [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md).
+
+| Tool | What it did | Evidence |
+|---|---|---|
+| **WebStorm 2026.3.1** | Shared project settings: one module that keeps `public/data/` out of the IDE index, the `CROSSREAD` inspection profile and 10 run configurations. The command-line inspector serves as the quality gate: **603 → 497 findings** (13 classes fixed, 12 accepted with reasons). | [`.idea/`](.idea/), [`.run/`](.run/), [inspection before/after](docs/jetbrains/inspections/2026-12-17-lead.json) |
+| **Junie** (CLI, run through Air) | **6 bounded tasks plus a smoke test**, each with a written brief, a JSON log and a review: stats reference tests (catch 6 of 6 injected bugs), an ability-name audit (111 entries), an a11y patch proposal, a Windows clean-clone run (found a real `npm test` failure), a leak-guard red-team (13 of 23 decoys got through; fixed) and a Method-page check against the spec. | [`docs/jetbrains/junie/`](docs/jetbrains/junie/) |
+| **JetBrains Air** (CLI) | Routes every Junie run and **3 Claude code reviews** (backtest maths, leak guard, rollback replay) through JetBrains AI: 10 runs, 22 minutes, 3.36 of 10 credits. An Air-in-WebStorm session is still planned. | [`docs/jetbrains/air/`](docs/jetbrains/air/) |
+
+Most of the code was written by Claude Code agents. Junie and Air did measured, reviewed jobs, and the documents say
+so. There is no `.air/` folder, because Air in IDEs and the Air CLI do not create one.
+
 ## What it does
 
 - **Board:** their utility with estimated landing points and honest error halos, your first contacts, plants and
@@ -28,32 +43,44 @@ Thin samples are hatched and never ranked; Game Changers teams are first-class; 
 
 ## Run it locally on all 857 series
 
-Requirements: Node 24 and git. The data stays in its own clone next to this repository and is never copied into it.
+Requirements: Node 24 (see `.nvmrc`) and git 2.25 or newer (for `--sparse`). The data stays in its own clone next
+to this repository and is never copied into it. Run the commands from one parent folder:
 
 ```bash
-# 1. the official starter data, next to this repository (about 1 GB of VALORANT files)
+# 1. the official starter data, next to this repository (VALORANT part only: about 1.2 GB download, 1.9 GB on disk)
 git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
 cd stl-hackathon-2026-grid-starter && git sparse-checkout set val val-ability-supplements meta && cd ..
 
 # 2. this repository
+git clone https://github.com/replaycourt/crossread.git
 cd crossread
 npm ci
-npm run prep -- --data ../stl-hackathon-2026-grid-starter --scope all    # about 4 min with 4 threads
+npm run prep -- --data ../stl-hackathon-2026-grid-starter --scope all    # 2–4 min (4 threads; ~140 s on 16 cores)
 npm run dev                                                             # http://127.0.0.1:5180/
 ```
 
 `prep` streams every feed (zstd, built into Node 24), applies GRID's rollbacks, rebuilds every round, checks all
 2,047 usable maps against the starter's `meta/` tables (rounds, scores, winners, agents: all pass), calibrates the
-landing model and writes the app's data to `public/data/` (git-ignored). `--scope cloud9` builds the smaller hosted
-scope (Game Changers NA, VCT Americas 2025, Masters Toronto).
+landing model and writes the app's data (about 200 MB) to `public/data/` (git-ignored). `--scope cloud9` builds the
+smaller hosted scope (Game Changers NA, VCT Americas 2025, Masters Toronto).
 
 ## Checks
 
 ```bash
 npm run check        # TypeScript project references
-npm test             # unit, contract and backtest tests on synthetic fixtures (real-data checks run with STL_DATA_DIR)
+npm test             # unit, contract and backtest tests on synthetic fixtures
 npm run check:data   # leak guard: no GRID file, extract or per-event record in the tree or the build
+npm run build        # client build (CI builds it without data and runs the leak guard on dist/)
+
+# the same tests plus the real-data checks, with the starter clone from step 1
+STL_DATA_DIR=../stl-hackathon-2026-grid-starter npm test
+# PowerShell: $env:STL_DATA_DIR = '../stl-hackathon-2026-grid-starter'; npm test
 ```
+
+Without data, `npm test` runs in a few seconds and the leak guard prints "no starter data on this machine: name and
+id rules skipped" (expected, as in CI). It finds the starter clone on its own when it sits next to this repository
+(or via `STL_DATA_DIR`) and then also checks for real player names and series ids. `node tools/check-no-data.mjs
+--dist dist` checks a build.
 
 CI runs the same on every push (`.github/workflows/ci.yml`); the Pages workflow (`pages.yml`) builds the hosted demo
 from a sparse clone of the starter at a pinned commit and publishes it only as a Pages artifact.
@@ -68,17 +95,6 @@ Riot Games, Inc. Not endorsed by Riot Games.
 This repository contains code, synthetic test fixtures (made-up teams and players), documentation, screenshots and
 aggregate numbers only. No GRID file, extract or derived per-round data is committed; the leak guard enforces it.
 
-## JetBrains tools
-
-- **WebStorm 2026.3** is the project IDE: shared inspection profile (`.idea/inspectionProfiles/CROSSREAD.xml`), run
-  configurations for every task (`.run/`), the command-line inspector as a gate, and its MCP server for our agents.
-- **JetBrains Air** (CLI) routes agent runs through JetBrains AI.
-- **Junie** runs bounded, reviewable tasks through Air with the project brief in `.junie/AGENTS.md`; transcripts in
-  `docs/jetbrains/junie/`.
-
-Setup and evidence: [`docs/jetbrains/SETUP.md`](docs/jetbrains/SETUP.md); how the work was split between our agents
-and the JetBrains tools: [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md).
-
 ## Layout
 
 | Path | Contents |
@@ -89,7 +105,7 @@ and the JetBrains tools: [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md).
 | `tests/fixtures/` | synthetic GRID-schema feeds and meta tables (generated by `tools/make-fixtures.ts`) |
 | `tools/` | fixtures, QA tools (leak guard, e2e, screenshots, performance) |
 | `docs/` | QA reports, JetBrains evidence, AI workflow |
-| `SPEC.md`, `DATA.md`, `JETBRAINS.md`, `PLAN.md` | specification, verified data facts, tooling plan, schedule |
+| `SPEC.md`, `DATA.md`, `JETBRAINS.md`, `PLAN.md` | specification, verified data facts, JetBrains evidence index, schedule |
 
 ## License
 

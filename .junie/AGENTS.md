@@ -21,6 +21,9 @@ facts.
 - `npm run check` (tsc --build), `npm test` (node --test, concurrency 4), `npm run fixtures` (regenerate fixtures),
   `npm run dev -- --port <port from the task> --strictPort --bypass-lock` (Vite 8 refuses a second dev server in the same project without `--bypass-lock`), `npm run build`.
 - Both `npm run check` and `npm test` must pass before you finish.
+- Single test files run by name (`node --test src/shared/stats/stats.test.ts`); Node 24 does not take a folder.
+- Task briefs live in `docs/jetbrains/junie/briefs/`; reports go where the brief says. Your run is logged in
+  `docs/jetbrains/SESSIONS.md` and reviewed before anything is kept.
 
 ## Layout
 

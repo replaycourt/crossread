@@ -4,10 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { dirname, join, resolve } from 'node:path';
 import { isIgnored, parseGitignore } from './gitignore.ts';
 import {
-  BUILD_ROOT, IDEAS_TMP, RECEIPT_LINES_MAX, checkPath, checkText, defaultDataDir, loadFingerprints, scanDist, scanTree,
+  BUILD_ROOT, IDEAS_TMP, RAW_KEY_LINES_MAX, RECEIPT_LINES_MAX, SIBLING_STARTER, UUID_TEXT_MAX, checkPath, checkText,
+  defaultDataDir, loadFingerprints, scanDist, scanTree,
   type CheckContext, type Fingerprints,
 } from './leak-guard.ts';
 
@@ -101,6 +103,61 @@ test('receipt-like lines: a short example warns, a per-round excerpt fails', () 
   assert.deepEqual(rules(checkText('docs/a.md', many, { mode: 'tree', fingerprints: null })), []);
 });
 
+// The next two tests come from the leak-guard red-team (docs/jetbrains/junie/reports/J5.md): Junie found the holes of the
+// first test; the lead's review of that fix found the second (media extensions were never opened).
+test('red-team J5: raw feed lines under any extension, starter folders in another case, archive payloads under harmless names', () => {
+  const feed = Array.from({ length: RAW_KEY_LINES_MAX + 1 }, (_, i) => JSON.stringify({ seriesStateDelta: {}, sequenceNumber: i })).join('\n');
+  for (const f of ['data/a.jsonl.txt', 'data/a.json.bak', 'docs/a.md', 'src/a.ts', 'data/a.json', 'tests/fixtures/a.txt']) {
+    assert.deepEqual(rules(checkText(f, feed, TREE)), ['error:raw-key-lines'], f);
+  }
+  const few = feed.split('\n').slice(0, RAW_KEY_LINES_MAX).join('\n');
+  assert.deepEqual(rules(checkText('docs/a.md', few, TREE)), []);
+  assert.deepEqual(rules(checkPath('docs/Meta/games.csv', TREE)), ['error:starter-path']);
+  assert.deepEqual(rules(checkPath('src/VAL/x.txt', TREE)), ['error:starter-path']);
+  const b64 = gzipSync(Buffer.from(Array.from({ length: 600 }, (_, i) => (i * i * 7919 + i) % 251))).toString('base64');
+  assert.deepEqual(rules(checkText('src/a.ts', `export const b = "${b64}";`, TREE)), ['error:base64-archive']);
+  const root = tmpDir();
+  try {
+    put(root, '.gitignore', 'node_modules/\ndist/\n.tmp/\npublic/data/\n*.zst\n*.jsonl\n');
+    writeFileSync(join(root, 'a.bin'), gzipSync(Buffer.from(feed)));
+    writeFileSync(join(root, 'b.dat'), Buffer.from([0x28, 0xb5, 0x2f, 0xfd, 0, 1, 2]));
+    writeFileSync(join(root, 'c.bin'), Buffer.from([1, 2, 3, 0, 0]));
+    assert.deepEqual(rules(scanTree(root, null).findings), ['error:archive-content', 'error:archive-content', 'error:unreadable']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('red-team J5 review: data disguised under an image, font or PDF extension fails; real media pass', () => {
+  const feed = Array.from({ length: 20 }, (_, i) => JSON.stringify({ seriesStateDelta: {}, sequenceNumber: i })).join('\n');
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+  for (const mode of ['tree', 'dist'] as const) {
+    const root = tmpDir();
+    try {
+      put(root, '.gitignore', 'node_modules/\ndist/\n.tmp/\npublic/data/\n*.zst\n*.jsonl\n');
+      writeFileSync(join(root, 'shot.png'), png);
+      writeFileSync(join(root, 'font.woff2'), Buffer.from([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0]));
+      writeFileSync(join(root, 'empty.png'), Buffer.alloc(0));
+      writeFileSync(join(root, 'feed.png'), gzipSync(Buffer.from(feed)));
+      writeFileSync(join(root, 'lines.woff2'), feed);
+      writeFileSync(join(root, 'brief.pdf'), feed);
+      const found = (mode === 'tree' ? scanTree(root, null) : scanDist(root, null)).findings;
+      assert.deepEqual(found.filter((f) => ['archive-content', 'disguised-binary'].includes(f.rule)).map((f) => `${f.rule} ${f.file}`).sort(),
+        ['archive-content feed.png', 'disguised-binary brief.pdf', 'disguised-binary lines.woff2'], mode);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }
+});
+
+// From the Air review of the guard (docs/jetbrains/air/2026-12-17-leak-guard.md, F1 and F3).
+test('Air review A2: a .json that does not parse gets the text rules, a BOM does not hide JSON, pasted ids fail', () => {
+  const ids = ['3a3b3c3d-4444-4555-8666-777788889999', '9a9b9c9d-aaaa-4bbb-8ccc-dddddddddddd', '1a1b1c1d-2222-4333-8444-555566667777',
+    '2a2b2c2d-3333-4444-8555-666677778888'];
+  const lines = ids.map((id, i) => JSON.stringify({ id, round: i + 1 })).join('\n');
+  assert.deepEqual(rules(checkText('docs/events.json', lines, TREE)), ['error:uuid-text']);
+  assert.deepEqual(rules(checkText('docs/events.txt', lines, TREE)), ['error:uuid-text']);
+  const few = ids.slice(0, UUID_TEXT_MAX).join(' ');
+  assert.deepEqual(rules(checkText('docs/example.md', few, TREE)), ['warning:uuid-text']);
+  assert.deepEqual(rules(checkText('docs/game.json', '\uFEFF' + JSON.stringify({ gameId: ids[0] }), TREE)), ['error:uuid']);
+});
+
 test('dist assets with GRID raw keys fail; clean bundles pass', () => {
   assert.deepEqual(rules(checkText('assets/index.js', 'const a = {"seriesStateDelta": {}}', DIST)), ['error:dist-raw-key']);
   assert.deepEqual(rules(checkText('assets/index.js', 'const FORBIDDEN = ["seriesStateDelta", "grid_event_id"];', DIST)), []);
@@ -134,6 +191,24 @@ test('scanDist: data/ must match the manifest; non-Cloud9 scope fails only when 
     put(dist, 'data/t/1/haven.json', shard + ' ');
     assert.ok(rules(scanDist(dist, null).findings).includes('error:dist-hash'));
   } finally { rmSync(dist, { recursive: true, force: true }); }
+});
+
+test('starter lookup: --data, then STL_DATA_DIR, then the README location next to the repository', () => {
+  assert.equal(SIBLING_STARTER, resolve(BUILD_ROOT, '..', 'stl-hackathon-2026-grid-starter'));
+  const a = tmpDir();
+  const b = tmpDir();
+  const saved = process.env['STL_DATA_DIR'];
+  try {
+    for (const d of [a, b]) put(d, 'meta/players.csv', 'id,name\n1,zorblax\n');
+    process.env['STL_DATA_DIR'] = b;
+    assert.equal(defaultDataDir(a), a);
+    assert.equal(defaultDataDir(), b);
+    assert.equal(defaultDataDir(join(a, 'missing')), b);
+  } finally {
+    if (saved === undefined) delete process.env['STL_DATA_DIR']; else process.env['STL_DATA_DIR'] = saved;
+    rmSync(a, { recursive: true, force: true });
+    rmSync(b, { recursive: true, force: true });
+  }
 });
 
 test('the build folder itself is clean (no GRID data or per-round records would be committed)', () => {

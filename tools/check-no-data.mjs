@@ -7,7 +7,8 @@
 //   node tools/check-no-data.mjs --no-dist       tree only (pre-commit hook)
 //   node tools/check-no-data.mjs --publish       dist must be the Cloud9 scope (CI before the Pages upload)
 //   node tools/check-no-data.mjs --data <dir>    starter clone for real-name/id fingerprints (default $STL_DATA_DIR,
-//                                                then <ideas>/.tmp/stl-hackathon-2026-grid-starter; CI runs without)
+//                                                then ../stl-hackathon-2026-grid-starter next to the repository as in
+//                                                the README; CI runs without)
 //   node tools/check-no-data.mjs --json <file>   also write the findings as JSON
 //
 // Exit 1 on any error; warnings print but pass. The output names files and rules, never the matched content.
@@ -31,6 +32,8 @@ const tree = flag('no-tree') ? null : scanTree(root, fingerprints);
 let distResult = null;
 if (dist && existsSync(dist)) distResult = scanDist(dist, fingerprints, { publish: flag('publish') });
 else if (distArg) { console.error(`check-no-data: --dist ${distArg} does not exist`); process.exit(2); }
+// --publish guards an upload: without a build there is nothing it could have checked (Air review A2, F6)
+else if (flag('publish')) { console.error('check-no-data: --publish needs a build, but there is no dist/'); process.exit(2); }
 
 const findings = sortFindings([
   ...(tree?.findings ?? []).map((f) => ({ ...f, where: 'tree' })),

@@ -1,114 +1,84 @@
-# CROSSREAD: using JetBrains tools for real, and proving it
+# CROSSREAD and JetBrains tools: what we used, and where the evidence is
 
-Written 2026-12-14 (phase 0). Facts checked on 14 Dec 2026 against official JetBrains pages (URLs inline; raw copies
-in `ideas/.tmp/crossread-p0/jb/`). Nothing was installed, no account was signed in. "(unverified)" marks what we could
-not confirm.
+This is the index for judges. Each claim below links to a file in this repository. The plan was written on 14 Dec 2026
+(phase 0); since 17 Dec every plan item is marked **done**, **partly done** or **not done**. Nothing below is
+planned work presented as done.
 
-## 1. Why it matters
+## 1. Evidence at a glance
 
-- **Stage 1 is pass/fail:** the project must "reasonably apply the required JetBrains tools" (Rules §6). At least one
-  of: a JetBrains IDE, JetBrains Air, or Junie. Any version counts (update "Build with JetBrains Air").
-- **Criterion 1 (Tech, 20 %)** scores "how thoroughly and skillfully" they were used. The submission text must name
-  every JetBrains tool and what it did; the form asks "Did you use JetBrains IDEs with JetBrains Air to build or
-  orchestrate your project? Yes / Partially / No". Committing `.idea`, `.junie` or `.air` is "encouraged" as evidence.
-- **Bonus $1,000 "Best AI-Powered Workflow Story":** a case study (`docs/AI_WORKFLOW.md`) or short video.
-- Our build is done mostly by Claude Code agents in headless shells. The plan below makes WebStorm, Air and Junie real
-  parts of that workflow (inspections, review, bounded tasks), not decoration.
+| Tool | What it did in CROSSREAD | Measured | Evidence |
+|---|---|---|---|
+| **WebStorm 2026.3.1** | The project IDE settings, shared in the repository: one module that excludes `public/data/` (derived data never enters the IDE index), the `CROSSREAD` inspection profile, 10 run configurations. The command-line inspector served as a quality gate. | Inspection pass: **603 → 497 findings**. 13 classes fixed, 12 accepted with a reason. | [`.idea/`](.idea/), [`.run/`](.run/), [`docs/jetbrains/inspections/2026-12-17-lead.json`](docs/jetbrains/inspections/2026-12-17-lead.json) |
+| **Junie** (CLI 26.12.2, run through Air) | Six bounded tasks (J1–J6) plus a smoke test. Each task had a written brief, a JSON transcript and a review by the lead. | **7 runs, 16.7 min, 2.22 credits.** Results: 10 new stats tests (they catch 6 of 6 injected bugs; the old tests catch 4), a 111-entry catalogue audit, 5 a11y fixes proposed, a clean-clone run on Windows that found 1 real failure, a leak-guard red-team, a Method-page wording check | [`docs/jetbrains/junie/`](docs/jetbrains/junie/) (briefs, logs, reports) |
+| **JetBrains Air** (CLI 3.2.0) | Every Junie run and three Claude review runs go through Air and its JetBrains AI gateway (`air agents run …`). | **3 reviews, 5.6 min, 1.14 credits**; 27 findings, each triaged against the source (4 fixed, the rest sent to their owners). In all, AI runs used **3.36 of 10.00 credits**. | [`docs/jetbrains/air/`](docs/jetbrains/air/) |
+| **The ledger** | One row per run: brief, log, minutes, AI credits before and after, result in numbers, files touched, review verdict | | [`docs/jetbrains/SESSIONS.md`](docs/jetbrains/SESSIONS.md) |
+| **Case study** | How the work was split between agents, the context they got, how their changes were reviewed | | [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) |
+| **Setup** | Exact install, sign-in and run commands on the dev machine (no secrets) | | [`docs/jetbrains/SETUP.md`](docs/jetbrains/SETUP.md) |
 
-## 2. The tools as of 14 Dec 2026
+## 2. Plan against what happened (status 17 Dec 2026)
+
+| Plan item (14 Dec) | Status | What happened |
+|---|---|---|
+| WebStorm as the project IDE with shared settings (`.idea`, inspection profile, `.run/`) | **done** | Installed per user from the official ZIP (SETUP.md). The profile is the default inspection set. |
+| HTTP Client files (`http/`) to check the static data API | **not done** | No `http/` folder exists. The data files are validated against the contract in the unit tests and loaded by the e2e suite (`tests/e2e/`). |
+| WebStorm MCP server as the gate before every agent hand-off | **not done** | The MCP server is enabled in the IDE settings, but it only works while the WebStorm GUI runs. The GUI would open a window on the user's screen, so it stayed closed during the build. The command-line inspector took the gate role instead, with one before/after pass so far. No `get_file_problems` call has been logged. |
+| Command-line inspector at milestones | **done once** | 17 Dec: 603 → 497. A rerun on the old IDE caches analysed stale file contents; the after-run therefore used an empty system directory (details in the JSON note). |
+| Junie J1–J6, bounded tasks with logs | **done** | All six ran on 17 Dec through `air agents run junie` (JetBrains AI credits). Junie never got a login of its own. Each run worked on a data-free scratch copy, and the lead reviewed every result. See SESSIONS.md. |
+| Air CLI review runs (`air agents run claude -- -p …`, ≤ 10) | **done (3)** | Backtest scoring against SPEC §7, leak guard against SPEC §8.2, rollback replay. Each output comes with the lead's triage, point by point. |
+| Air in WebStorm: one session with Junie and Claude side by side, with screenshots | **not done yet** | Needs one GUI start and the Air sign-in inside the IDE. Both are the user's steps (the CLI login does not sign in the IDE). |
+| `.air/` folder | **none, on purpose** | Air in IDEs and the Air CLI create no project folder (worktrees live in `~/.air/worktrees`). We do not hand-make one. |
+| `.junie/rules/*.md`, `.junie/config.json` | **not done** | One brief, [`.junie/AGENTS.md`](.junie/AGENTS.md), was enough. Each task got its own brief in `docs/jetbrains/junie/briefs/`. |
+| Qodana in CI | **not done** | Qodana's JS/TS linter (`qodana-js`) is Ultimate-only and needs a Qodana Cloud project token, i.e. an account. No Community linter covers TypeScript. Details are in the SESSIONS.md notes. |
+| Submission form: "JetBrains IDEs with JetBrains Air?" | — | Honest answer today: **"Partially"** (IDE settings and inspector, Air CLI, Junie through Air). "Yes" only after the Air-in-WebStorm session. |
+
+## 3. How the runs were made
+
+- **One brief per run, in the repository.** Junie's task text is always the same short line: "Read
+  `docs/jetbrains/junie/briefs/Jn.md` and carry out that task exactly." Air review prompts work the same way
+  (`docs/jetbrains/air/briefs/`). A judge can read exactly what each agent was asked.
+- **Junie through Air, headless:** `air agents run junie -- --trust-project --share-anonymous-statistics=false
+  --skip-update-check --max-steps=<30–60> --model=claude-sonnet-5-5 --effort=medium --output-format=json
+  --json-output-file=<log> "<task line>"`, with an empty stdin and under a memory and time cap (4 GB, 30 min).
+  Claude reviews ran as `air agents run claude -- -p "<task line>" --output-format json` with read-only tools and an
+  empty Claude config directory (no personal settings or memory).
+- **Credits are measured, not estimated:** `air limit --json` was read before and after every run (only the quota
+  numbers; account fields are never printed). The runs went one after another, so each before/after pair belongs to
+  one run. Junie's own log reports the model cost per run as well (`llmUsage`), and it matches the `air limit`
+  difference to within 0.01.
+- **Data rule:** each run got a fresh scratch copy of the source tree without `public/data/`, `dist/` or any starter
+  data. The leak guard checks every committed log and report (no GRID data in prompts or outputs). J5 was Junie trying
+  to break that guard.
+- **Review:** the lead reads every diff and report, re-derives the numbers independently where possible, then
+  accepts, rejects or forwards each point. Only accepted changes inside the lead's own files were applied; everything
+  else went to the owning agent as a proposal. The verdicts are in SESSIONS.md, next to each report.
+
+## 4. The tools as of 14 Dec 2026 (facts checked then; updates marked 17 Dec)
 
 | Tool | Facts | Source |
 |---|---|---|
-| **WebStorm 2026.3** | The IDE for the TS/Vite app and the Node pipeline. Covered by the user's All Products Pack. Per-user install via Toolbox App or the silent installer (`WebStorm.exe /S /CONFIG=… /D=…`, per-user by default). | jetbrains.com/help/webstorm/installation-guide.html |
-| **Air in IDEs** | **Bundled with every 2026.3 IDE** incl. WebStorm ("bundled with the IDE, so you do not need to install it"), GA since Nov 2026. Runs Junie, Claude Agent (chat), Claude Code (terminal), Codex, Gemini, Copilot and other ACP agents side by side. Auth per agent: the agent's own login, JetBrains AI (uses JetBrains AI credits), own API key, or free Junie Lite. | jetbrains.com/help/air/air-in-ides-quickstart.html · blog.jetbrains.com/ai/2026/11/air-in-jetbrains-ides-ga/ · …/air-in-ides-authorization.html |
-| **Air standalone app** | No longer offered for new installs (air.dev/download redirects to jetbrains.com/air/). The project `.air/` folder (settings, worktree, review prompt) belonged to that app; Air in IDEs documents no project `.air` folder (worktrees in `~/.air/worktrees`, MCP config in `%USERPROFILE%\.jetbrains\mcp\mcp.json`). | jetbrains.com/help/air/air-in-ides-settings.html; X post of the Air account (seen only as a search snippet, unverified) |
-| **Air CLI** | A local proxy that lets terminal agents run through JetBrains AI. Windows install: `irm https://download.jetbrains.com/air-cli/stable/install.ps1 \| iex`. `air login` (browser). **Headless one-off without touching any config: `air agents run claude -- -p "<task>"`** (everything after `--` goes to the agent); requests are "billed to your JetBrains AI subscription". `air agents add claude` would rewrite `~/.claude/settings.json`: **we never run it.** Tokens: `~/.jetbrains-central/tokens.enc`, key in Windows Credential Manager, "you stay logged in across sessions and reboots". Analytics off: `air config set google-analytics off`. | jetbrains.com/help/air/cli-setup.html · cli-commands.html · cli-supported-agents-and-features.html · cli-data-collection.html |
-| **Junie (IDE plugin, legacy)** | "On IDE versions 2026.3 and 2026.2, the Junie Legacy plugin will stop working on **January 7, 2027**." Junie now runs inside Air; `.junie/` guidelines are read there. **We do not depend on the legacy plugin.** | plugins.jetbrains.com/plugin/26104 |
-| **Junie CLI** | Official, Windows supported (sandbox mode not on Windows). Install: `powershell -NoProfile -Command "iex (irm 'https://junie.jetbrains.com/install.ps1')"` (current build "26.12.1"). **Headless:** `junie --trust-project --output-format json --json-output-file <f> "<task>"`, optionally `--auth=$JUNIE_API_KEY`. Sign-in options: JetBrains Account (browser, uses the subscription; "signing in with a JetBrains account includes Junie Lite"), a Junie API key (usage-based billing), or an own provider key. Statistics off: `--share-anonymous-statistics false`. Official GitHub Action `JetBrains/junie-github-action@v1`. | junie.jetbrains.com/docs/junie-cli.html · junie-headless.html · junie-lite.html |
-| **Junie project files** | Guidelines read in order `.junie/AGENTS.md` → `AGENTS.md` (+ `.junie/playbook.md`, `.junie/rules/*.md`) → legacy `.junie/guidelines.md`; also `.junie/config.json`, `.junie/mcp/mcp.json`, `.junie/skills/`. Session history stays in `~/.junie`. A project must be trusted before `.junie` is loaded. | junie.jetbrains.com/docs/guidelines-and-memory.html |
-| **WebStorm MCP server** | Built in since 2025.2: Settings › AI › MCP Server › Enable (2026.3 location; earlier versions: Settings › Tools). Lets external agents (Claude Code) call IDE tools such as `get_file_problems`, `lint_files`, `build_project`, `execute_run_configuration`, `rename_refactoring`. Needs the IDE running. | jetbrains.com/help/webstorm/mcp-server.html |
-| **Command-line inspector** | `webstorm64.exe inspect <project> <profile.xml> <outdir> -format json -v2 [-d <dir>]`; "will not work if another instance of WebStorm is already running". Needs an activated licence. | jetbrains.com/help/webstorm/command-line-code-inspector.html |
-| **HTTP Client** | `.http` files run in the IDE; CLI `ijhttp` needs JDK 25+ or Docker (neither is on the dev node): IDE only for us. | jetbrains.com/help/webstorm/http-client-cli.html |
-| **Data and training** | JetBrains AI platform terms: inputs and outputs are not used to train models unless the user agrees. IDE: Settings › Appearance & Behavior › System Settings › Data Sharing › "Send detailed code-related data" must be **off** (licence §4(c) of the GRID data). No per-user "no retention" switch found for individual plans (zero retention is an Enterprise feature). Terms v3.1 take effect 15 Dec 2026 (not yet read). | jetbrains.com/help/ai-assistant/how-we-handle-your-code-and-data.html · jetbrains.com/legal/docs/terms/jetbrains-ai-platform/ |
-| **AI credits** | JetBrains AI requests (Junie with JetBrains login, Air CLI, the JetBrains AI agent option) consume AI credits from the user's AI Ultimate. The monthly amount for AI Ultimate (reported as 35 credits per 30 days) is **unverified**: check with `air limit` or on the account page after sign-in. Junie Lite remains available when credits are used up. | jetbrains.com/help/air/plans-and-pricing.html · junie-lite.html |
+| **WebStorm 2026.3** | The IDE for the TS/Vite app and the Node pipeline, covered by the user's All Products Pack. 17 Dec: 2026.3.1 installed per user from the official ZIP (the silent installer hangs in a window-less session). | jetbrains.com/help/webstorm/installation-guide.html |
+| **Air in IDEs** | Bundled with every 2026.3 IDE, GA since Nov 2026. Runs Junie, Claude Agent, Codex and other ACP agents side by side. Each agent signs in separately: its own login, JetBrains AI credits, an own API key, or free Junie Lite. | jetbrains.com/help/air/air-in-ides-quickstart.html · blog.jetbrains.com/ai/2026/11/air-in-jetbrains-ides-ga/ |
+| **Air standalone app** | No longer offered for new installs. The project `.air/` folder belonged to that app; Air in IDEs documents no project folder. | jetbrains.com/help/air/air-in-ides-settings.html |
+| **Air CLI** | A local gateway that lets terminal agents run through JetBrains AI. `air agents run <agent> -- <args>` launches an agent for one run without changing its config. Agents on 17 Dec: junie, claude-code, codex, antigravity, pi, copilot, claude-desktop. `air agents add` would rewrite the agent's global config: we never run it. `air limit --json` shows the credit quota; `air gateway log` shows the requests. | jetbrains.com/help/air/cli-setup.html · cli-commands.html |
+| **Junie CLI** | Official; Windows supported. Headless: `--output-format json --json-output-file <f>`; `--model`, `--effort` and `--max-steps` bound a run. 17 Dec: 26.12.2, run through Air (no own sign-in); `list-models` shows 42 models, including free `junie-lite`. | junie.jetbrains.com/docs/junie-cli.html · junie-headless.html |
+| **Junie project files** | Guidelines are read in this order: `.junie/AGENTS.md` → `AGENTS.md` → legacy `.junie/guidelines.md`. The project must be trusted (`--trust-project` for one run). | junie.jetbrains.com/docs/guidelines-and-memory.html |
+| **Junie (IDE plugin, legacy)** | Stops working on 7 Jan 2027 on 2026.3 and 2026.2. We do not depend on it. | plugins.jetbrains.com/plugin/26104 |
+| **WebStorm MCP server** | Built in. Lets external agents call IDE tools (`get_file_problems`, `lint_files`, `execute_run_configuration`). Needs the IDE running. | jetbrains.com/help/webstorm/mcp-server.html |
+| **Command-line inspector** | `inspect.bat <project> <profile.xml> <outdir> -format json`. It cannot run while the GUI runs, and it must be pointed at a clean system directory or it analyses stale cached contents (found 17 Dec). | jetbrains.com/help/webstorm/command-line-code-inspector.html |
+| **Data and training** | JetBrains AI platform terms: inputs and outputs are not used for training unless the user agrees. Detailed code-related data collection is off (SETUP.md). | jetbrains.com/help/ai-assistant/how-we-handle-your-code-and-data.html |
+| **AI credits** | 17 Dec: `air limit` shows **10.00 credits for 14 Dec 2026 – 13 Jan 2027** on this account. Junie Lite stays available when credits run out. | `air limit --json` (numbers only, in SESSIONS.md) |
+| **Qodana** | 17 Dec: `qodana-js` is "Available under licenses: Ultimate and Ultimate Plus" and "requires a Qodana Cloud project token". The Community linters are JVM, Android, .NET, C/C++ and Python. | jetbrains.com/help/qodana/qodana-js.html · linters.html |
 
-## 3. Our workflow (what each tool does in CROSSREAD)
+## 5. What runs where
 
-1. **WebStorm is the project IDE** (dev node, Windows 11). The `build/` folder is a WebStorm project with shared
-   settings: TypeScript and Node interpreters, code style, an inspection profile (`.idea/inspectionProfiles/CROSSREAD.xml`
-   with TypeScript, ESLint-equivalent and unused-code inspections), and shared run configurations (`.run/`):
-   `prep (cloud9 scope)`, `prep (all)`, `dev`, `build`, `test`, `qa screenshots`, `check-no-data`. WebStorm's HTTP Client
-   files in `http/` check the static data API (`index.json`, a shard, sizes and contract fields) against the dev server.
-2. **WebStorm as the quality gate for our agents (MCP).** While WebStorm runs on the dev node, our Claude Code agents
-   reach its MCP server through a project-level MCP entry (we never use "Auto-Configure", which edits the global Claude
-   config). Before every hand-off an agent calls `get_file_problems` / `lint_files` for its files and
-   `execute_run_configuration` for `test`; the result (counts per file) goes to `docs/jetbrains/inspections/<date>-<agent>.json`.
-   When the IDE is closed, E runs the command-line inspector instead (same profile) at each milestone.
-3. **Junie CLI for bounded, reviewable tasks** (headless, JetBrains Account login, `.junie/AGENTS.md` as the brief):
-   - J1 stats test vectors: write `node --test` cases for Wilson and Beta-Binomial from published values (A reviews).
-   - J2 ability catalogue audit: check every ability id against the official agent ability names and our kind table,
-     list mismatches (A applies).
-   - J3 accessibility pass on `src/client/ui/**` (labels, focus order, contrast) as a patch proposal (D reviews).
-   - J4 clean-clone run: follow README on a fresh copy, report every step that fails (E reviews).
-   - J5 leak-guard review: try to sneak a data-like file past `check-no-data.mjs` (E reviews).
-   - J6 Method-page wording check against SPEC §5 definitions (lead reviews).
-   Each run: `junie --trust-project --share-anonymous-statistics false --output-format json --json-output-file
-   docs/jetbrains/junie/<task>.json "<task text>"`, capped with `"$CONTROL_CAP" --limit 4G --timeout 30m`. Junie's
-   change is reviewed and merged by the owning agent; the JSON log, plan and review note are committed.
-4. **Air for orchestration and review.**
-   - *Air CLI (headless):* the QA agent's review passes run as `air agents run claude -- -p "<review brief>"` from the
-     build folder, so those Claude runs go through JetBrains Air (billed to JetBrains AI credits, budget ≤ 10 runs).
-     Output to `docs/jetbrains/air/<date>-<topic>.md`. No global config is written.
-   - *Air in WebStorm (GUI, with the user):* one recorded session where Air runs Junie and Claude side by side on a
-     real task (e.g. "review the backtest scoring against SPEC §7"), shown in the AI workflow video and as screenshots.
-5. **Evidence committed** (public repo): `.idea/` (shared files only), `.run/`, `.junie/AGENTS.md`, `.junie/rules/*.md`,
-   `.junie/config.json` if created, `docs/jetbrains/` (inspection summaries, Junie JSON logs, Air review notes, Air
-   screenshots), `docs/AI_WORKFLOW.md` (the bonus case study: who did what, numbers, what went wrong). `.idea` excludes
-   `workspace.xml`, `usage.statistics.xml`, `shelf/`, `dictionaries/`, `tasks.xml` (JetBrains guidance, support
-   article 206544839). **No `.air/` folder**: Air in IDEs does not create one; `AI_WORKFLOW.md` says so rather than
-   faking it. Logs are checked by `check-no-data.mjs` before commit (no data in prompts or outputs).
-6. **Form answer:** "Yes" to "JetBrains IDEs with JetBrains Air" once steps 1, 2 and 4 have happened; the Tooling
-   Explanation names WebStorm (IDE, inspections, run configurations, HTTP client, MCP gate), Air (CLI-orchestrated
-   review runs, IDE session) and Junie (six bounded tasks with logs).
+| Machine | JetBrains use |
+|---|---|
+| dev (Windows 11) | WebStorm, the command-line inspector, the Air CLI, Junie through Air. This is the only machine with the user's JetBrains sign-in. The Air login is never exported to other machines. |
+| other team machines | No JetBrains tools. They do heavy `prep` runs and the macOS clean-clone test. |
 
-## 4. What runs where
+## 6. Still open
 
-| Node | JetBrains use | Notes |
-|---|---|---|
-| **dev** (this Windows 11 node) | WebStorm GUI + MCP server, Junie CLI, Air CLI, command-line inspector | the only node with the user's JetBrains sign-in; WebStorm opens a window on the user's screen, so the user starts it (or allows us to) |
-| office-pc (Windows, 32 cores) | none | heavy `prep` runs on the full corpus |
-| Big-Mac, imac (macOS) | none | macOS/Safari check of the hosted demo and a clean-clone test |
-| vd12 | none (OS unverified) | — |
-
-We do not export the Air login to other nodes (`air login export` carries "full account permissions").
-
-## 5. One-time steps for the user (about 15 minutes, dev node)
-
-1. Install **JetBrains Toolbox App** (per user) from jetbrains.com/toolbox-app and, in it, **WebStorm 2026.3**.
-   (Alternatively we run the per-user silent installer after your OK.)
-2. Start WebStorm → Help › Register → **Log in to JetBrains Account** (browser) → the All Products Pack licence
-   activates; check that AI Ultimate shows as active.
-3. Settings › Appearance & Behavior › System Settings › **Data Sharing**: "Send detailed code-related data" **off**;
-   automatic error reports off.
-4. Settings › AI › **MCP Server**: Enable (do not press Auto-Configure).
-5. File › Open the `build` folder → **Trust project**.
-   Check that the Air tool window is there (bundled).
-6. PowerShell: install Junie CLI per user (`powershell -NoProfile -Command "iex (irm 'https://junie.jetbrains.com/install.ps1')"`),
-   then in the build folder run `junie` once, choose **JetBrains Account**, confirm "trust project", exit.
-7. PowerShell: install Air CLI per user (`irm https://download.jetbrains.com/air-cli/stable/install.ps1 | iex`), run
-   `air login` (browser, accept terms), then `air config set google-analytics off` and `air limit` (tell us the credit
-   number).
-
-Steps 6–7 can also be done by us after the user's OK, except the two browser log-ins. After that, the agents use the
-stored logins headlessly; if Junie or Air ask for a login again in a headless run, we stop and report (we never sign in).
-
-## 6. Risks
-
-- **Credits:** JetBrains AI credits are small compared to our agent volume. Mitigation: Junie and Air get bounded tasks
-  (≈ 6 + 10), Junie Lite as fallback; the bulk of the build stays on Claude Code, described honestly.
-- **Headless reuse of the logins** (Junie without `--auth`, Air CLI from Control's shells) is documented for Air
-  ("logged in across sessions") but untried for Junie: first thing to test after step 6.
-- **WebStorm GUI on the user's screen:** the MCP gate needs a running IDE; when the user prefers the screen free, the
-  command-line inspector covers the gate at milestones (it cannot run while the GUI runs).
-- **Legacy Junie plugin ends 7 Jan 2027**, inside our build window: irrelevant because we use Junie CLI and Air.
-- **Terms v3.1 (15 Dec 2026):** the lead re-reads the training clause before the first Junie or Air run.
+1. Air in WebStorm (GUI): one session where Air runs Junie and Claude side by side on a real task, with
+   screenshots. The user starts the IDE and signs in to Air inside it.
+2. A second inspector pass at the release candidate, with before/after numbers.
+3. If the GUI runs during a work session: log the MCP `get_file_problems` gate as `docs/jetbrains/inspections/<date>-mcp.json`.
