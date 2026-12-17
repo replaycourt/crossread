@@ -64,6 +64,22 @@ export function fmtInt(n: number): string {
   return Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '–';
 }
 
+/** Text alternative of an interval bar; a thin sample says so, since the hatch is visual only (WCAG 1.4.1). */
+export function intervalLabel(n: number, N: number, lo: number, hi: number, thin = false): string {
+  return `${fmtInt(n)} of ${fmtInt(N)}, ${ciText(lo, hi)}${thin ? ', thin sample' : ''}`;
+}
+
+/** Backtest status of a count against its band, in the screen's words (SPEC §7.2): inside = held. */
+export function bandStatus(lo: number, hi: number, actual: number): 'held' | 'more' | 'less' {
+  return actual < lo ? 'less' : actual > hi ? 'more' : 'held';
+}
+
+/** Text alternative of a band scale; the status is also carried by colour on screen, so it is spelled out. */
+export function bandLabel(N: number, lo: number, hi: number, expected: number, actual?: number): string {
+  const result = actual !== undefined ? `, actual ${actual} (${bandStatus(lo, hi, actual)})` : '';
+  return `band ${lo}–${hi} of ${N}, expected ${expected.toFixed(1)}${result}`;
+}
+
 /** "1 round", "12 rounds". */
 export function plural(n: number, word: string, many = `${word}s`): string {
   return `${fmtInt(n)} ${n === 1 ? word : many}`;

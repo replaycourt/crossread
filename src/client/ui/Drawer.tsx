@@ -1,5 +1,5 @@
 // Drawers: the matchup picker (from the top bar) and the receipts drawer (from the right). Esc closes the top-most
-// open drawer (SPEC §2 keyboard), the scrim closes on click, focus moves in and returns on close.
+// open drawer (SPEC §2 keyboard), the scrim closes on click, focus moves in, Tab stays inside, focus returns on close.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Glyph } from './Glyph.tsx';
@@ -37,6 +37,8 @@ export interface DrawerProps {
   children: ComponentChildren;
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
+
 let ids = 0;
 
 export function Drawer({ open, onClose, title, cap, side = 'right', width, actions, qa, children }: DrawerProps) {
@@ -61,10 +63,22 @@ export function Drawer({ open, onClose, title, cap, side = 'right', width, actio
     };
   }, [open]);
 
+  // Keep Tab inside the modal dialog (WCAG 2.1.2 / 2.4.3): wrap from the last focusable to the first and back.
+  const trapTab = (e: KeyboardEvent) => {
+    if (e.key !== 'Tab' || !panel.current) return;
+    const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+    if (items.length === 0) { e.preventDefault(); panel.current.focus(); return; }
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === panel.current)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  };
+
   if (!open) return null;
   return (
     <div class={`drawer-root drawer-${side}`}>
-      <div class="drawer-scrim" onClick={onClose} />
+      <div class="drawer-scrim" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}
         class="drawer"
@@ -73,6 +87,7 @@ export function Drawer({ open, onClose, title, cap, side = 'right', width, actio
         aria-labelledby={titleId.current}
         data-qa={qa}
         tabIndex={-1}
+        onKeyDown={trapTab}
         style={width ? (side === 'right' ? { width: `${width}px` } : { maxWidth: `${width}px` }) : undefined}
       >
         <header class="drawer-head">

@@ -34,8 +34,17 @@ export interface DataTableProps<R> {
   maxHeight?: number;
   /** Compact rows (brief, mini tables). */
   dense?: boolean;
+  /**
+   * Whole row clickable. For keyboard and screen-reader users the first cell's content becomes a real button (WCAG
+   * 2.1.1), so the first column must not hold a control of its own.
+   */
   onRowClick?: (row: R) => void;
 }
+
+/** Button that looks like the cell text it wraps; the focus ring comes from the global :focus-visible style. */
+const ROW_BUTTON_STYLE = {
+  font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, margin: 0, textAlign: 'inherit', cursor: 'pointer',
+} as const;
 
 export function DataTable<R>(p: DataTableProps<R>) {
   const [all, setAll] = useState(false);
@@ -66,12 +75,18 @@ export function DataTable<R>(p: DataTableProps<R>) {
                   class={[marked ? 'marked' : '', p.onRowClick ? 'clickable' : ''].filter(Boolean).join(' ')}
                   onClick={p.onRowClick ? () => p.onRowClick!(row) : undefined}
                 >
-                  {p.columns.map((c, ci) => (
-                    <td key={c.key} class={c.num ? 'r num' : undefined} style={{ textAlign: c.align ?? (c.num ? 'right' : 'left') }}>
+                  {p.columns.map((c, ci) => {
+                    const body = <>
                       {ci === 0 && marked && <span class="sr-only">{p.markLabel ?? 'Your round'}: </span>}
                       {c.render ? c.render(row, i) : String((row as Record<string, unknown>)[c.key] ?? '')}
-                    </td>
-                  ))}
+                    </>;
+                    return (
+                      <td key={c.key} class={c.num ? 'r num' : undefined} style={{ textAlign: c.align ?? (c.num ? 'right' : 'left') }}>
+                        {/* Enter / Space click the button; the click bubbles to the row's handler (one call). */}
+                        {ci === 0 && p.onRowClick ? <button type="button" class="row-open" style={ROW_BUTTON_STYLE}>{body}</button> : body}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })}

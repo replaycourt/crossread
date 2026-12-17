@@ -21,6 +21,17 @@
 .m-grid3 .note { margin-top: 8px; }
 .m-section .m-grid2:has(> div > .cap) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .m-grid2 > div > .cap { margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.m-section .m-grid2.m-fixed:has(> div > .cap) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.m-defs { display: grid; gap: 6px; margin: 0; max-width: 880px; font-size: 14px; line-height: 1.55; }
+.m-defs > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; }
+.m-defs dt { color: var(--ink); font-weight: 600; }
+.m-defs dd { margin: 0; color: var(--ink-2); }
+
+.m-borrow { display: grid; gap: 4px; max-width: 880px; }
+.m-borrow > .cap { display: flex; gap: 6px; align-items: center; }
+.m-borrow-list { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: var(--fs-note); color: var(--ink-3); line-height: 1.5; }
+.m-borrow-list b { color: var(--ink-2); font-weight: 600; }
 
 .m-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 12px 8px; }
 .m-table { font-size: 13px; }
@@ -55,3 +66,4 @@
   .method { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
   .m-grid3, .m-section .m-grid2:has(> div > .cap) { grid-template-columns: minmax(0, 1fr); }
 }
+.m-calib .note + .note { margin-top: 6px; }

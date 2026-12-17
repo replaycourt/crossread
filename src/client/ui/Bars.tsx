@@ -2,7 +2,7 @@
 // SVG so they print as vectors; hatched fill when thin (SPEC §2.7).
 import type { ComponentChildren } from 'preact';
 import { evidenceLevel } from './evidence.ts';
-import { ciText, fmtInt, wilson } from './format.ts';
+import { bandLabel, bandStatus, intervalLabel, wilson } from './format.ts';
 import { HATCH_ID } from './Hatch.tsx';
 import { NN } from './Stats.tsx';
 import { ThinTag } from './Tag.tsx';
@@ -29,7 +29,7 @@ export function IntervalBar({ n, N, ci, tone = 'neutral', thin, height = 10 }: I
   const [lo, hi] = ci ?? wilson(n, N);
   const pc = (v: number) => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(2)}%`;
   const h = height;
-  const label = `${fmtInt(n)} of ${fmtInt(N)}, ${ciText(lo, hi)}`;
+  const label = intervalLabel(n, N, lo, hi, thin);
   return (
     <svg class="ibar" width="100%" height={h + 4} role="img" aria-label={label} preserveAspectRatio="none">
       <title>{label}</title>
@@ -80,8 +80,8 @@ export function BandScale({ N, lo, hi, expected, actual, width = 480 }: BandScal
   const padR = 26;
   const w = width - padL - padR;
   const x = (v: number) => padL + (N > 0 ? (v / N) * w : 0);
-  const outside = actual !== undefined && (actual < lo || actual > hi);
-  const label = `band ${lo}–${hi} of ${N}, expected ${expected.toFixed(1)}${actual !== undefined ? `, actual ${actual}` : ''}`;
+  const outside = actual !== undefined && bandStatus(lo, hi, actual) !== 'held';
+  const label = bandLabel(N, lo, hi, expected, actual);
   return (
     <svg class="band-scale" viewBox={`0 0 ${width} 24`} width="100%" height="24" role="img" aria-label={label}>
       <title>{label}</title>

@@ -14,6 +14,9 @@ interface TipState {
 
 const state = signal<TipState | null>(null);
 
+/** id of the tooltip element; hovered or focused elements point to it with aria-describedby. */
+const TOOLTIP_ID = 'cr-tooltip';
+
 export const tooltip = {
   /** Show at client coordinates (pointer position), offset so it never covers the pointer. */
   show(x: number, y: number, content: ComponentChildren): void {
@@ -63,6 +66,7 @@ export function TooltipLayer() {
   return (
     <div
       ref={ref}
+      id={TOOLTIP_ID}
       class="tooltip"
       role="tooltip"
       style={pos ? { left: `${pos.left}px`, top: `${pos.top}px` } : { left: '-9999px', top: '0' }}
@@ -75,12 +79,23 @@ export function TooltipLayer() {
 /** Hover / focus tooltip for an HTML element. The child should be focusable when the tip carries information. */
 export function Tip({ content, children }: { content: ComponentChildren; children: ComponentChildren }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const target = () => ref.current?.firstElementChild ?? ref.current;
   const show = () => {
-    const el = ref.current?.firstElementChild ?? ref.current;
-    if (el) tooltip.showAt(el, content);
+    const el = target();
+    if (!el) return;
+    el.setAttribute('aria-describedby', TOOLTIP_ID);
+    tooltip.showAt(el, content);
+  };
+  const hide = () => {
+    target()?.removeAttribute('aria-describedby');
+    tooltip.hide();
+  };
+  // WCAG 1.4.13: the tooltip can be dismissed with Escape without moving focus.
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && tooltip.visible) { e.stopPropagation(); hide(); }
   };
   return (
-    <span ref={ref} class="tip-anchor" onMouseEnter={show} onMouseLeave={tooltip.hide} onFocusIn={show} onFocusOut={tooltip.hide}>
+    <span ref={ref} class="tip-anchor" onMouseEnter={show} onMouseLeave={hide} onFocusIn={show} onFocusOut={hide} onKeyDown={onKeyDown}>
       {children}
     </span>
   );

@@ -118,12 +118,16 @@ the hosted demo = "this team is outside the hosted scope; run locally" with the 
   The circuits are labelled as such everywhere (no "VCT" assumptions such as team tags or VCT-only maps).
 - Sample sizes in GC are small (FlyQuest Red: 63 maps in two years, 29 with the current five); thresholds (§5.1)
   are tuned for that and every view shows maps and opponents behind its numbers.
-- GC series have 5 Hz supplements (precise casts); VCT Americas 2025 is 1 Hz (DATA §5). Landing halos come from the
-  calibration of the matching rate; 1 Hz estimates are drawn dashed until their own calibration exists.
+- GC series have 5 Hz supplements (precise casts); VCT Americas 2025 is 1 Hz (DATA §5; the rate is measured per
+  series). Landing halos come from the calibration of the matching rate, or the 5 Hz one where the 1 Hz calibration
+  is missing (§6.2). The Board draws every 1 Hz estimate dashed, also where its own 1 Hz calibration exists
+  (`src/client/screens/board/model.ts`, `dashed`).
 - **Roster era.** For team T and a reference time t_ref (the brief date, or "now" = the latest map in the data):
-  the lineup L = active players of T's latest map before t_ref. A map of T before t_ref is **in era** when at least 4
-  of its active players are in L (handles one substitute; 6–7 active players per map occur 65 times). UI options:
-  "current five (≥ 4 of 5)" (default), "exact five", "all maps". Era start = the earliest in-era map in the unbroken
+  the lineup L = all active players of T's latest map before t_ref. A map of T before t_ref is **in era** when at
+  least 4 of its active players are in L (handles one substitute). A map with 6–7 active players after a mid-map
+  substitution (65 maps) is judged on all of them, and so is L when the latest map had one. UI options:
+  "current five (≥ 4 of 5)" (default), "exact five" (the same set of players), "all maps". Every map before t_ref
+  that passes counts, also one before a break in the run; era start (shown) = the earliest in-era map in the unbroken
   run back from t_ref. Excluded maps are counted and named in the Roster era card.
 - Player names are in-game nicknames from `meta/` only; no real names, no other profiling (licence §3(e)).
 
@@ -190,27 +194,32 @@ Structural check: `validateShard` in `src/shared/contract/validate.ts`.
 ### 4.3 Derived fields
 
 - **Zone:** nearest callout of the map (valorant-api) → its super-region (A, B, C, Mid, Attacker side, Defender side)
-  and its region name ("A Long"). Site of a plant = nearest site callout among A/B/C; gap to the second site < 5 m →
-  `?` (2 % of plants, DATA §7).
+  and its region name ("A Long"). The collision clock and M4 group by the super-regions A, B, C and Mid. Site of a
+  plant = the site (A/B/C) of the nearest callout in an A, B or C super-region; when the nearest callout of another
+  site is less than 5 m farther away → `?` (2 % of plants, DATA §7; `SITE_GAP_CM` in `src/shared/metrics/zones.ts`).
 - **Buy type** (team, round) from the sum of the five players' `loadoutValue` at barrier drop: pistol = first round
   of each half; eco < 5,000; force/half 5,000–19,999; full ≥ 20,000. Thresholds are constants in
   `src/shared/metrics/buy.ts`; phase 1 checks the distribution and may move them (documented on Method).
-- **Weapon class:** rifle (vandal, phantom, bulldog, guardian), sniper (operator, outlaw, marshal), SMG, shotgun,
-  heavy (odin, ares), sidearm, ability.
+- **Weapon class** (`src/shared/metrics/weapons.ts`): rifle (vandal, phantom, bulldog, guardian), sniper (operator,
+  outlaw, marshal), SMG (stinger, spectre), shotgun (bucky, judge), heavy (odin, ares), sidearm (classic, shorty,
+  frenzy, ghost, sheriff, bandit), melee (melee, knife); any other kill weapon id is an ability.
 - **First contact** (team X, round): the earliest `player-damaged-player` or `player-killed-player` with t ≥ 0 between
-  the two teams where a player of X is actor or target; position and zone = that X player's position.
+  the two teams where a player of X is actor or target; position and zone = that X player's position. Opening kill =
+  first kill = the round's first kill.
 
 ## 5. Metrics (exact definitions, all with n/N)
 
-All proportions show **n/N** and a **95 % Wilson interval**; counts of maps, opponents and patches behind each number
-are one hover away. "Rounds on side s" = usable rounds of the team on side s under the active filters (era, buy, patch).
+All proportions show **n/N** and a **95 % Wilson interval** (medians and time gaps are not proportions); counts of
+maps, opponents and patches behind each number are one hover away. n = rounds (or events) with the pattern, N = rounds
+(or events) it could have happened in; in §7 the letters differ (k of n training rounds, N target rounds). "Rounds on
+side s" = usable rounds of the team on side s under the active filters (era, buy, patch).
 
 | Id | Metric | n | N | Shown on |
 |---|---|---|---|---|
 | M1 | Opening-kill rate | rounds where the team made the round's first kill | rounds on side | Read tiles, Backtest |
 | M2 | Opening-kill zone | first kills by the team whose victim stood in zone z | first kills by the team | Collision clock (✕), Counters |
 | M3 | First-contact zone and time | rounds whose first contact of the team is in zone z (median t per zone) | rounds on side with a contact | Collision clock (●), Board layer |
-| M4 | Collision | zone z where M3 share (us) ≥ 30 % and M2 share (them) ≥ 30 %; gap = their median opening-kill t − our median contact t | — | Board callout, The Read |
+| M4 | Collision | region R (A, B, C or Mid) where M3 share (us) ≥ 30 % and M2 share (them) ≥ 30 %; gap = their median opening-kill t − our median contact t | — | Board callout, The Read |
 | M5 | Plant rate by site | attack rounds with a plant on site S | attack rounds | Board layer, Counters |
 | M6 | Post-plant win (by site) | rounds won by the attackers after a plant on S | plants on S | Counters, calls |
 | M7 | No-plant defence | defence rounds won with no plant | defence rounds without a plant | Read tiles |
@@ -220,7 +229,7 @@ are one hover away. "Rounds on side s" = usable rounds of the team on side s und
 | M11 | Operator opening kills | first kills with weapon `operator` | rounds with an Operator holder | Counters |
 | M12 | Answer to the Operator | Operator holders (at barrier drop) killed by weapon class c | Operator holders killed | Counters ("a rifle did it: 18 of 20") |
 | M13 | Conditional round win | rounds won by the team given a condition (e.g. "won the A duel", "planted A") | rounds meeting the condition | Counters bars, calls |
-| M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N) | — | ranking (the lift itself is never displayed as a claim; the league rate is shown as M15) |
+| M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N), p = the team's rate, p₀ = the league rate, N = the team's rounds | — | not computed in this build (no code computes z): setups rank by level, then Wilson lower bound, then n (`src/client/screens/board/model.ts`); the league rate is shown as M15 |
 | M15 | League rate | the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (league baselines minus the team's own rounds); setups compared on the M8 key most of their casts share; added in contract 0.3.1 (optional `ShardGame.circuit`, `BaselineSide.planted/plantWins/agents/teams`) | the other teams' rounds (M8: rounds they played that agent) | Read tiles, setup chips, Counters, Brief ("league x %", both n/N in the tooltip; "clearly different" only when the two 95 % intervals do not overlap; "no league rate" under 2 other teams or 30 rounds) |
 
 Phases φ: buy phase (t < 0), 0–15 s, 15–30 s, 30–60 s, 60 s+; "post-plant" is a flag on any t after the plant.
@@ -229,8 +238,11 @@ Phases φ: buy phase (t < 0), 0–15 s, 15–30 s, 30–60 s, 60 s+; "post-plant
 
 - **Ranked** (headline, numbered setup, call, forecast): N ≥ 10 rounds from ≥ 2 maps and Wilson lower bound ≥ 20 %.
 - **Shown but thin** (hatched, tag "thin", never in a headline): 3 ≤ n and the ranked rule fails.
-- **Hidden:** n < 3.
-- Comparisons (M13 pairs) whose intervals overlap carry "lead, not proof".
+- **Hidden:** n < 3. (n = rounds with the pattern, N = rounds behind it; constants `RANKED` in
+  `src/shared/stats/wilson.ts`.)
+- Comparisons of two round-win rates (M13 pairs: Counters cards and calls) whose intervals overlap carry "lead, not
+  proof"; the retake and Operator calls always carry it (`src/shared/calls/counters.ts`). League rates (M15) are
+  called different only when the intervals do not overlap.
 
 ### 5.2 Sentences
 
@@ -241,8 +253,12 @@ prose about the game). Templates use the in-game ability and agent names (catalo
 
 A call joins an opponent pattern with Cloud9's own numbers on the same map and side. Call types (phase 1 freezes
 the list): *avoid / take a duel in zone z at time t* (M2 × M3 × M13), *default toward the plant on S* (M5–M7 × our
-post-plant M6), *trade into the Operator* (M10–M12 × our trade rate), *punish a buy-phase setup* (M8/M9 timing × our
-contact timing). Score = Wilson-lower-bound effect × √N of the weaker side; top three shown, each with both n/N.
+post-plant M6; on defence: give up S early and retake it), *trade into the Operator* (M10–M12 × our trade rate),
+*punish a buy-phase setup* (M8/M9 timing × our contact timing; not built: `counterCards` in
+`src/shared/calls/counters.ts` makes the duel, plant and Operator calls only). Score (`callScore`) = the lower end
+of the 95 % Newcombe (hybrid Wilson score) interval for the difference of the call's two rates, in whichever direction
+it is larger, 0 when it does not exceed 0, × √N of the smaller sample. Calls marked "lead, not proof" rank after the
+others; top three shown, each with both n/N.
 Calls stay at the level "timing, trade, plant, where to fight"; no lineup instructions, no claims about intent.
 
 ## 6. Map renderer and the landing model
@@ -258,22 +274,28 @@ against the official ability descriptions.
 
 - **thrown / bolt** (snake-bite, poison-cloud, nanoswarm, hot-hands, paint-shells, shock-bolt, recon-bolt, incendiary,
   frag-ment, …): point = cast position + heading × d(pitch), d = median along-heading distance in the 5° pitch bucket
-  of the ability's calibration (fallback: the ability's overall median). Abilities with their own damage events are
-  **calibrated**; others **borrow** the calibration of the same trajectory class (recon-bolt ← shock-bolt) and draw a
-  dashed halo with "borrowed, not validated".
+  of the ability's calibration (fallback when the bucket has fewer than 5 pairs: the ability's overall median).
+  Abilities with their own damage events are **calibrated**, per sampling rate, when they have ≥ 30 pairs from ≥ 5
+  series and a held-out P50 below the "at the caster" baseline (`pipeline/calibration/landing.ts`); others **borrow**
+  the calibration of the same trajectory class (recon-bolt ← shock-bolt) and draw a dashed halo with "borrowed, not
+  validated". A thrown or bolt ability with no calibration to use gets no point (method none).
 - **placed** (alarmbot, turret, trapwire, cyber-cage, …): short fixed distance along the aim (from the catalogue),
   small halo; **wall**: a line of nominal length along the heading from the cast point; **map-targeted** (sky-smoke,
   stars, orbital-strike, …): cast spot only, tag "aimed on the map, not estimated"; **self / travelling**: cast spot.
 - Halo radius = the ability's hold-out **P80** error, the legend shows P50 and P80 (DATA §10: 10.7–13.5 m P80 for the
-  five calibrated thrown abilities; nanoswarm 18.3 m). 1 Hz (VCT 2025) casts use their own calibration once measured;
-  before that they are dashed.
+  five calibrated thrown abilities; nanoswarm 18.3 m). 1 Hz (VCT 2025) casts use the 1 Hz calibration of their source
+  where it passes the rule above, else the source's 5 Hz one (method borrowed; `pipeline/calibration/estimator.ts`).
+  The Board draws every 1 Hz cast's halo dashed, also with its own 1 Hz calibration (§3).
 - Stretch (headline only if it wins): geometry-aware stop (the ray hits the outline raster), floor from supplement z.
   It replaces the simple model only if held-out P50 improves by ≥ 1 m.
 
 ### 6.3 Model card (Method page)
 
 Per ability and sampling rate: cast–victim pairs, series, hold-out P50/P80, "at the caster" baseline, method
-(calibrated / borrowed / not estimated). Regenerated by every `prep` run.
+(calibrated / borrowed / not estimated) and, for borrowed entries, the calibration used (`borrowFrom`, e.g.
+"shock-bolt (1 Hz)"). Hold-out = series-grouped folds (up to 10; no series in its own training set). The Method page
+plots the calibrated entries with their pairs and series and lists the borrowed ones by source. Regenerated by every
+`prep` run.
 
 ### 6.4 Rendering
 
@@ -292,43 +314,67 @@ Per ability and sampling rate: cast–victim pairs, series, hold-out P50/P80, "a
 ### 7.1 The frozen brief
 
 For a target map M (opponent O, map m, start time t₀, O's side s in the half being scored):
-1. Training data = O's usable maps on m with start < t₀, excluding M's series, in the roster era relative to t₀
-   (lineup = O's latest map before t₀; the lineup that actually played M is not used).
+1. Training data = O's usable maps on m with start < t₀ (GRID-flagged sessions included), excluding M's series, in
+   the roster era relative to t₀ (lineup = O's latest map before t₀ on any map; the lineup that actually played M is
+   not used); of those maps, O's rounds on side s. Fewer than 10 such rounds or 2 maps (`enoughSample`) → no patterns.
+   Target rounds = O's regulation rounds (1–24) on side s in M; overtime is never scored.
 2. The brief generator (the same code that builds the Board) selects up to 12 **forecast patterns** from the training
-   data only: up to 7 utility habits (M8/M9, ranked rule §5.1, one per player-ability), Operator bought (M10), they
-   take the first kill (M1), round ends without a plant (M7 or its attack mirror), they win the round, plus up to 2
-   collision patterns.
-3. The brief is serialized (`frozen-brief.json`: patterns, training rounds k/n, generator version, data cut-off t₀ − 1 s)
-   and hashed (SHA-256) **before** the target rounds are read. The Backtest screen shows the hash and cut-off.
+   data only (`selectPatterns` in `src/shared/backtest/patterns.ts`, `MAX_PATTERNS` 12): up to 7 utility habits (M8
+   keys that pass the ranked rule §5.1 and occurred on ≥ 2 maps; one per player-ability, highest Wilson lower bound
+   first; `self` abilities never), always the four base rates – Operator at the barrier drop (M10), they take the
+   first kill (M1), round ends without a plant (M7 or its attack mirror), they win the round – which need no minimum
+   rate, plus up to 2 duel-region (collision) patterns (the round's first kill, by either team, has its victim in A, B,
+   C or Mid; ranked rule) as long as the total stays ≤ 12 (with 7 habits only 1).
+3. The brief is serialized (`frozen-brief.json`: generator version, team, map, side, target key and opponent,
+   cut-off, era mode and lineup, training maps and round counts, dispersion mode, and the patterns with their training
+   k/n, maps, per-map counts and ρ) and hashed (SHA-256) **before** the target rounds are read. The Backtest screen
+   shows the hash and cut-off. The training filter is start < t₀; the cut-off written into the brief is t₀ − 1 s
+   (`src/shared/backtest/training.ts`), so a map starting within the last second before t₀ would be trained on
+   although it lies after the stated cut-off (none in the hosted-scope data, checked 17 Dec).
 
 ### 7.2 Scoring
 
 - For pattern p with k of n training rounds: Jeffreys posterior Beta(k + ½, n − k + ½), **widened by the pattern's
   map-to-map spread** ρ (intra-class correlation of its per-map training counts, one-way ANOVA): the predictive
-  distribution of the count in the N target rounds is the moment-matched **Beta-Binomial** with variance = Jeffreys
-  posterior variance + ρ·p(1−p). ρ comes from the brief's own training data (nothing tuned on the corpus). Band = the
-  counts whose mid cumulative probability lies in the central 80 % (option 90 %), so an "80 % band" carries about 80 %
-  on average. Expected = N·(k + ½)/(n + 1). Why (C-2, 17 Dec): plain Jeffreys was too narrow on the corpus (71.4 % of
+  distribution of the count in the N target rounds (the target rounds the pattern applies to; a habit whose player is
+  not on that agent is void) is the moment-matched **Beta-Binomial** whose rate has mean p = (k + ½)/(n + 1) and
+  variance = Jeffreys posterior variance + ρ·p(1−p). ρ comes from the brief's own training data (nothing tuned on the
+  corpus): 0 with fewer than 2 training maps, and clamped to [0, 0.5]; the cap is a fixed safety bound
+  (`icc(groups, maxRho = 0.5)` in `src/shared/stats/dispersion.ts`), not fitted. Band = the counts around the median
+  whose mid cumulative probability lies in the central 80 % (option 90 %), so an "80 % band" carries about 80 % on
+  average. Expected = N·(k + ½)/(n + 1). Why (C-2, 17 Dec): plain Jeffreys was too narrow on the corpus (71.4 % of
   forecasts inside the nominal 80 % level, rounds of one map are not independent); with the spread 81.2 % of 10,030
   forecasts on 527 maps land inside their 80 % band. The between-maps alert keeps the covering 90 % band.
-- Status: inside the band = held; above = more; below = less. Summary "k of K held"; reference "about 0.8K expected if
-  nothing had changed", with the note that rounds are not independent (one plan change moves several rows).
-- "What changed" ranks the misses by predictive tail probability.
+- Status: inside the band = held; above = more; below = less. Summary "k of K held"; reference "about x expected if
+  nothing had changed", x = the sum of the probabilities the K bands carry (`expectedHeld`, about 0.8K), with the note
+  that rounds are not independent (one plan change moves several rows).
+- "What changed" ranks the misses by predictive tail probability, smallest first. The tail side follows the expected
+  value, not the miss direction: P(X ≥ x) when the count x ≥ the expected value, else P(X ≤ x) (`tailProbability` in
+  `src/shared/stats/betabinom.ts`). The two differ only when the expected value lies outside the band.
 
 ### 7.3 Calibration over the corpus (the honesty number)
 
-Run 7.1–7.2 for every eligible target: (team, map) with ≥ 40 training rounds on the side in era, all usable maps of all
-teams. Report: number of forecasts and maps, share inside the 80 % band (target 75–85 %; outside that range we fix the
-model before we show it), and the log score against a league-baseline forecaster (same patterns, league rates).
-Expected size: several hundred targets, a few thousand forecasts.
+Run 7.1–7.2 for every eligible target: every usable map of every team that GRID did not flag, each side separately,
+where the team has ≥ 40 training rounds on that side in era (`eligibleTargets`); every non-void forecast counts once.
+Report: number of forecasts and maps, share inside the 80 % band (target 75–85 %), the share the model itself expects
+(mean band mass), and the mean log score per forecast (ln of the probability given to the observed count) against a
+league-baseline forecaster: the same patterns as Binomial(N, p₀), p₀ = (k + ½)/(n + 1) of the pattern on that map and
+side (habits without the player: agent, ability, zone, phase over rounds that agent was played). The league rate is
+static and corpus-wide (`LeagueRates` in `src/shared/backtest/calibration.ts`): all teams and all dates of the build,
+including the target team and the target map, **not** cut at t₀. That favours the baseline, so the model's gain can
+only be understated; the calibration share does not use it. The share is shown whatever it is: the Method page says
+whether it is inside 75–85 % (`withinTarget`) and, outside, that the bands are miscalibrated on that build. The model
+was changed once for this (C-2, §7.2). Expected size: several hundred targets, a few thousand forecasts.
 
 ### 7.4 Between-maps (deviation) alert
 
-During a target map, after each round r ≥ 6 of the half: for every pattern, compare the count so far with the
-Beta-Binomial predictive band for r rounds at 90 %; fire when outside and the tail probability < 5 %. The demo replays
-20 Jul round by round (a slider on the Backtest screen); the alert fires where it would have ("after round 6: Viper
-Poison Cloud to C 0 of 6, expected about 3"). Wording on screen: "after each map, and between maps where a feed is
-available".
+During a target map, after each round r ≥ 6 of the half: for every pattern with at least 6 applicable rounds so far
+(n: the rounds in which it can happen; for a habit, the rounds its player is on that agent, so n = r in a normal half),
+compare the count in those n rounds with the covering 90 % band of the same widened predictive for n rounds (5 % to
+95 % quantile); fire when outside and the tail probability on the side of the miss (P(X ≥ count) above the band,
+P(X ≤ count) below) is < 5 % (`ALERT` in `src/shared/backtest/deviation.ts`). The demo replays 20 Jul round by round
+(a slider on the Backtest screen); the alert fires where it would have ("after round 6: Viper Poison Cloud to C 0 of 6,
+expected about 3"). Wording on screen: "after each map, and between maps where a feed is available".
 
 ### 7.5 Featured backtests
 

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ciText, comparePatch, fmtClock, fmtDate, fmtDateShort, fmtInt, fmtMetres, mapName, patchRange, pct, plural, wilson } from './format.ts';
+import {
+  bandLabel, bandStatus, ciText, comparePatch, fmtClock, fmtDate, fmtDateShort, fmtInt, fmtMetres, intervalLabel, mapName, patchRange, pct,
+  plural, wilson,
+} from './format.ts';
 
 test('wilson matches published 95 % values', () => {
   // 63 of 100 → 0.5322–0.7181 (standard Wilson score interval)
@@ -39,4 +42,17 @@ test('patches sort numerically and print as a range', () => {
   assert.equal(patchRange(['12.11', '12.02', '12.05', '12.02']), '12.02–12.11');
   assert.equal(patchRange(['13.04']), '13.04');
   assert.equal(patchRange([]), '–');
+});
+
+test('bar text alternatives carry what colour and hatch show (J3: thin sample, held / more / less)', () => {
+  assert.equal(intervalLabel(15, 25, 0.4072, 0.7655), '15 of 25, 95% CI 41–77%');
+  assert.equal(intervalLabel(4, 7, 0.2, 0.84, true), '4 of 7, 95% CI 20–84%, thin sample');
+  assert.equal(bandStatus(3, 7, 3), 'held');
+  assert.equal(bandStatus(3, 7, 7), 'held');
+  assert.equal(bandStatus(3, 7, 8), 'more');
+  assert.equal(bandStatus(3, 7, 2), 'less');
+  assert.equal(bandLabel(12, 3, 7, 4.94), 'band 3–7 of 12, expected 4.9');
+  assert.equal(bandLabel(12, 3, 7, 4.94, 0), 'band 3–7 of 12, expected 4.9, actual 0 (less)');
+  assert.equal(bandLabel(12, 3, 7, 7.2, 10), 'band 3–7 of 12, expected 7.2, actual 10 (more)');
+  assert.equal(bandLabel(12, 3, 7, 5, 5), 'band 3–7 of 12, expected 5.0, actual 5 (held)');
 });
