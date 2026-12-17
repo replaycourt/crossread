@@ -1,6 +1,6 @@
 # E2E run (fixture data)
 
-Written by `tests/e2e/run.mjs` (owner E), 2026-12-17 20:21. Data: synthetic fixtures through the real pipeline; matchup 9101 vs 9102 on haven; sizes 1920x1080, 1366x768; Edg/159.0.4402.55. Screenshots: `ideas/.tmp/shots-crossread/e2e-fixture/`.
+Written by `tests/e2e/run.mjs` (owner E), 2026-12-17 23:55. Data: synthetic fixtures through the real pipeline; matchup 9101 vs 9102 on haven; sizes 1920x1080, 1366x768; Edg/159.0.4402.55. Screenshots: `ideas/.tmp/shots-crossread/e2e-fixture/`.
 
 **223 pass · 0 fail · 0 pending · 13 n/a** (pending = the QA hook for it is not in the DOM yet; n/a = the screen shows its designed empty or thin state on this data, so the check has nothing to look at; see docs/qa/README.md).
 

@@ -3,11 +3,18 @@
 //
 // Tree = every file of the build folder that .gitignore does not exclude (plus `git ls-files` when the folder is a
 // repository, to catch force-added files). Never in the tree: raw formats (.zst, .jsonl, …), starter folders, archives,
-// public/data/, shard/index/manifest-shaped JSON, JSON with GRID keys or UUIDs, data files with real player names or
-// game keys, text with receipt-like lines (real nickname + round + round time). Synthetic fixtures (tests/fixtures/)
-// may use the GRID schema but no UUIDs and no real series or game ids.
+// public/data/, shard/index/manifest-shaped JSON (at any depth), records with the key signature of a shard's rounds,
+// kills, casts or games (JSON at any depth, JSON lines, CSV/TSV/Markdown tables), tables with the starter's meta/ or
+// val/ CSV columns, JSON with GRID keys or UUIDs, data files with real player names or game keys, text with
+// receipt-like lines (real nickname + round + round time). Synthetic fixtures (tests/fixtures/) may use the GRID schema
+// and the starter's CSV columns, but no UUIDs, no real series or game ids, no real nicknames and no prep output.
 // Dist = the hosted-demo build: derived shards are allowed (§8.2), raw envelopes, full states, supplement lines,
 // GRID ids, meta CSVs and decompressed files are not; every file under data/ must be one prep wrote (manifest).
+//
+// Not machine-enforceable: golden-number files from real data (SPEC §8.2). A handful of real aggregates such as
+// "22 rounds, 9–13" looks like any test constant; without nicknames, ids or a record structure there is nothing to
+// match. They are kept out by convention (docs/qa/ holds counts only, golden checks run locally against STL_DATA_DIR)
+// and by review, not by this guard.
 //
 // Output names files, rules and line numbers only, never matched content (CI logs print counts, never records).
 import { execFileSync } from 'node:child_process';
@@ -56,12 +63,16 @@ const MAX_READ_BYTES = 32 * 1024 * 1024;
 export const RECEIPT_LINES_MAX = 5;
 /** .gitignore lines the public repo must keep (SPEC §8.2). */
 export const REQUIRED_IGNORES = ['public/data/', '.tmp/', 'dist/', '*.zst', '*.jsonl'];
-/** Rules switched off per path, each with the reason. Only E edits this list. */
-export const ALLOW: readonly { path: RegExp; rules: readonly string[]; why: string }[] = [
-  { path: /^pipeline\/maps\/vapi-maps\.json$/, rules: ['uuid'], why: 'valorant-api.com map UUIDs (community data, disclosed)' },
-  { path: /^package-lock\.json$/, rules: ['json-content', 'large-data-file'], why: 'npm lockfile' },
-  { path: /^src\/shared\/contract\/validate\.test\.ts$/, rules: ['uuid-text'], why: 'test vector of the UUID detector (not a corpus game id)' },
-  { path: /^tools\/qa\/leak-guard\.test\.ts$/, rules: ['uuid-text'], why: 'test vectors of this guard' },
+/**
+ * Rules switched off per path, each with the reason. Only E edits this list. Paths are relative to the scanned folder:
+ * the build folder for mode 'tree', dist/ for mode 'dist' (e.g. a vendor chunk with a UUID constant, `uuid-text`);
+ * an entry without a mode applies to both.
+ */
+export const ALLOW: readonly { path: RegExp; rules: readonly string[]; mode?: 'tree' | 'dist'; why: string }[] = [
+  { path: /^pipeline\/maps\/vapi-maps\.json$/, rules: ['uuid'], mode: 'tree', why: 'valorant-api.com map UUIDs (community data, disclosed)' },
+  { path: /^package-lock\.json$/, rules: ['json-content', 'large-data-file'], mode: 'tree', why: 'npm lockfile' },
+  { path: /^src\/shared\/contract\/validate\.test\.ts$/, rules: ['uuid-text'], mode: 'tree', why: 'test vector of the UUID detector (not a corpus game id)' },
+  { path: /^tools\/qa\/leak-guard\.test\.ts$/, rules: ['uuid-text'], mode: 'tree', why: 'test vectors of this guard' },
 ];
 const UUID_G = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const RAW_KEY_IN_TEXT = /"(?:seriesStateDelta|seriesState|grid_event_id|revertedEventId|includesFullState|correlationId|sequenceNumber|frame_before|frame_after|interpolated)"\s*:/;
@@ -73,8 +84,145 @@ export const UUID_TEXT_MAX = 3;
 const BASE64_ARCHIVE = /(?:H4sI|KLUv\/)[A-Za-z0-9+\/]{200,}/;
 const ROUND_REF = /\b(?:R|[Rr]ound\s*|[Rr]d\.?\s*)\d{1,2}\b|"r"\s*:\s*\d{1,2}\b/;
 const ROUND_TIME = /(?<![\d:])-?\d:\d{2}(?![\d:])|"t"\s*:\s*-?\d/;
+/** Distinct real nicknames a synthetic fixture file may share with the corpus (a common word such as a made-up name). */
+export const FIXTURE_REAL_NAMES_MAX = 1;
 
-const allowed = (rel: string, rule: string) => ALLOW.some((a) => a.path.test(rel) && a.rules.includes(rule));
+const allowed = (rel: string, rule: string, mode: 'tree' | 'dist') => ALLOW.some((a) => (a.mode ?? mode) === mode && a.path.test(rel) && a.rules.includes(rule));
+
+// ---------------------------------------------------------------------------------------------- record signatures
+
+/**
+ * Key sets of the records prep writes per round, per event and per map (src/shared/contract/index.ts: ShardRound,
+ * ShardFirstKill and ShardKill, ShardCast, ShardGame and TeamHistory maps). An object or a table header with at least
+ * SIGNATURE_MIN_KEYS keys of one set, SIGNATURE_MIN_MARKS of them markers, is such a record whatever its values: the
+ * rule needs no starter data, so it runs in CI too (Air review A2, F4). Compared in lower case.
+ */
+const RECORD_SIGNATURES = [
+  { what: 'round', keys: ['g', 'r', 'side', 'won', 'winType', 'buy', 'oppBuy', 'fk', 'contact', 'plant', 'opHolders'], marks: ['won', 'winType', 'oppBuy', 'opHolders', 'fk', 'plant'] },
+  { what: 'kill', keys: ['round', 't', 'by', 'killer', 'victim', 'weapon', 'kx', 'ky', 'vx', 'vy', 'zone', 'killerTeam'], marks: ['killer', 'victim', 'kx', 'ky', 'vx', 'vy', 'killerTeam'] },
+  { what: 'cast', keys: ['round', 't', 'player', 'agent', 'ability', 'slot', 'cx', 'cy', 'cz', 'heading', 'pitch', 'lx', 'ly', 'r50', 'r80', 'method', 'zone'], marks: ['ability', 'slot', 'cx', 'cy', 'cz', 'heading', 'pitch', 'lx', 'ly', 'r50', 'r80'] },
+  { what: 'game', keys: ['key', 'date', 'map', 'opp', 'oppName', 'patch', 'lineup', 'agents', 'result', 'startSide', 'flagged', 'supplementHz'], marks: ['map', 'oppName', 'lineup', 'agents', 'startSide', 'supplementHz'] },
+].map((s) => ({ what: s.what, keys: new Set(s.keys.map((k) => k.toLowerCase())), marks: new Set(s.marks.map((k) => k.toLowerCase())) }));
+const SIGNATURE_MIN_KEYS = 4;
+const SIGNATURE_MIN_MARKS = 2;
+/** Records of one kind a data file may hold: one is a worked example, more are a table of them. */
+export const RECORDS_MAX = 1;
+
+/** Which record kind a key set (JSON keys or table columns) has, if any. */
+function recordKind(keys: Iterable<string>): string | null {
+  const lower = new Set<string>();
+  for (const k of keys) lower.add(k.toLowerCase());
+  for (const sig of RECORD_SIGNATURES) {
+    let n = 0;
+    let marks = 0;
+    for (const k of lower) if (sig.keys.has(k)) { n++; if (sig.marks.has(k)) marks++; }
+    if (n >= SIGNATURE_MIN_KEYS && marks >= SIGNATURE_MIN_MARKS) return sig.what;
+  }
+  return null;
+}
+
+/** Adds the records with a shard key signature in a parsed JSON value, per kind, at any depth. */
+function countJsonRecords(value: unknown, into: Map<string, number>): void {
+  const stack: object[] = [];
+  const push = (v: unknown) => { if (v !== null && typeof v === 'object') stack.push(v); };
+  push(value);
+  while (stack.length) {
+    const v = stack.pop()!;
+    if (Array.isArray(v)) { v.forEach(push); continue; }
+    const entries = Object.entries(v);
+    const kind = recordKind(entries.map(([k]) => k));
+    if (kind) {
+      // casts and kills in a shard are columnar: one array per key, one row per record
+      const columns = entries.filter(([, x]) => Array.isArray(x)).map(([, x]) => (x as unknown[]).length);
+      into.set(kind, (into.get(kind) ?? 0) + (columns.length >= SIGNATURE_MIN_KEYS ? Math.max(...columns) : 1));
+    }
+    for (const [, x] of entries) push(x);
+  }
+}
+
+/** Adds the records in JSON lines (one object per line: a JSONL file under another extension, a pasted excerpt). */
+function countJsonLineRecords(text: string, into: Map<string, number>): void {
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim().replace(/,$/, '');
+    if (s.length < 2 || s[0] !== '{' || s[s.length - 1] !== '}') continue;
+    const parsed = parseJson(s);
+    if (parsed.ok) countJsonRecords(parsed.value, into);
+  }
+}
+
+/**
+ * Columns of the starter's meta/ and val/ CSVs, as tests/fixtures/meta/*.csv and tests/fixtures/val/series.csv mirror
+ * them. A table with `game_id`, with `series_id` and `game_number`, or with three of these columns plus an id column
+ * (`*_id`, `game_number`) is a copy of one, whatever its rows hold (Air review A2, F5: needs no starter data).
+ */
+const STARTER_COLUMNS = new Set([
+  // meta/games.csv
+  'title', 'series_id', 'game_id', 'game_number', 'map', 'patch', 'started_at', 'finished', 'winner_team_id', 'team1_id',
+  'team1_name', 'team1_side', 'team1_score', 'team2_id', 'team2_name', 'team2_side', 'team2_score', 'session', 'session_valid',
+  // meta/players.csv, meta/teams.csv
+  'player_id', 'name', 'other_names', 'latest_team_id', 'latest_team_name', 'team_ids', 'series_count', 'first_seen',
+  'last_seen', 'team_id', 'events',
+  // meta/rosters.csv
+  'team_name', 'side', 'player_name', 'character_id', 'character_name', 'participation_status',
+  // val/series.csv
+  'event', 'stage', 'scheduled_start', 'teams', 'file', 'ability_supplement',
+]);
+function starterHeader(columns: ReadonlySet<string>): boolean {
+  if (columns.has('game_id') || (columns.has('series_id') && columns.has('game_number'))) return true;
+  let n = 0;
+  let id = false;
+  for (const c of columns) {
+    if (STARTER_COLUMNS.has(c)) n++;
+    if (c.endsWith('_id') || c === 'game_number') id = true;
+  }
+  return id && n >= 3;
+}
+
+const TABLE_DELIMITERS = [',', '\t', ';', '|'] as const;
+
+function tableCells(line: string, delimiter: string): string[] {
+  let cells = line.split(delimiter);
+  if (delimiter === '|') {
+    // Markdown: outer pipes
+    if (cells[0]?.trim() === '') cells = cells.slice(1);
+    if (cells.at(-1)?.trim() === '') cells = cells.slice(0, -1);
+  }
+  return cells;
+}
+
+interface SignatureTable { record: string | null; starter: boolean; line: number; rows: number }
+
+/**
+ * Delimited tables (CSV, TSV, semicolons, Markdown) whose header row has a record or starter-CSV signature, with the
+ * number of data rows below it: lines with as many cells, up to the next blank line (a Markdown rule line is skipped).
+ */
+function signatureTables(text: string): SignatureTable[] {
+  const lines = text.split(/\r?\n/);
+  const out: SignatureTable[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (line.length > 4000) continue;
+    for (const d of TABLE_DELIMITERS) {
+      if (!line.includes(d)) continue;
+      const cells = tableCells(line, d);
+      if (cells.length < 2) continue;
+      const columns = new Set(cells.map((c) => c.trim().replace(/^["'`]+|["'`]+$/g, '').toLowerCase()));
+      const record = recordKind(columns);
+      const starter = starterHeader(columns);
+      if (!record && !starter) continue;
+      let rows = 0;
+      let j = i + 1;
+      for (; j < lines.length && lines[j]!.trim() !== ''; j++) {
+        if (d === '|' && /^[\s|:-]+$/.test(lines[j]!)) continue;
+        if (tableCells(lines[j]!, d).length === cells.length) rows++;
+      }
+      out.push({ record, starter, line: i + 1, rows });
+      i = j - 1;
+      break;
+    }
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------------------------------------- fingerprints
 
@@ -177,17 +325,21 @@ function listAll(dir: string, rel = ''): string[] {
 export interface CheckContext {
   mode: 'tree' | 'dist';
   fingerprints: Fingerprints | null;
+  /** Dist only: the build is about to be uploaded (check-no-data --publish). */
+  publish?: boolean;
 }
 
 /** Path-only rules (no content needed). */
 export function checkPath(rel: string, ctx: CheckContext): Finding[] {
   const out: Finding[] = [];
-  const add = (rule: string, detail: string, severity: Severity = 'error') => { if (!allowed(rel, rule)) out.push({ severity, rule, file: rel, detail }); };
+  const add = (rule: string, detail: string, severity: Severity = 'error') => { if (!allowed(rel, rule, ctx.mode)) out.push({ severity, rule, file: rel, detail }); };
   const name = rel.slice(rel.lastIndexOf('/') + 1);
   const ext = extname(name).toLowerCase();
   const segments = rel.split('/');
   if (RAW_EXT.has(ext)) add('raw-format', `raw or extract data format (${ext})`);
-  if (ARCHIVE_EXT.has(ext)) add('archive', `archive or compressed file (${ext}) may hold data`, ctx.mode === 'dist' ? 'warning' : 'error');
+  // in dist/ a precompressed asset can be harmless while testing, but nothing outside data/ (where the manifest decides)
+  // is uploaded unread (Air review A2, F6)
+  if (ARCHIVE_EXT.has(ext)) add('archive', `archive or compressed file (${ext}) may hold data`, ctx.mode === 'tree' || (ctx.publish && !rel.startsWith('data/')) ? 'error' : 'warning');
   if (/^events_\d+_grid/i.test(name) || /^\d{7}\.jsonl/i.test(name)) add('starter-file', 'file named like a GRID feed or supplement');
   if (!rel.startsWith(FIXTURE_PREFIX) && segments.slice(0, -1).some((s) => STARTER_SEGMENTS.has(s.toLowerCase()))) add('starter-path', 'inside a folder named like the starter repo (val/, meta/, lol/, …)');
   if (ctx.mode === 'tree' && rel.startsWith('public/data/')) add('public-data', 'public/data/ is prep output and must stay git-ignored');
@@ -196,20 +348,35 @@ export function checkPath(rel: string, ctx: CheckContext): Finding[] {
   return out;
 }
 
+/**
+ * public/data file shapes at any depth of a JSON value: a shard wrapped in another object is still a shard (Air review
+ * A2, F4). One finding per file, naming the shapes found.
+ */
 function addJsonShape(rel: string, value: unknown, out: Finding[]): void {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return;
-  const k = new Set(Object.keys(value));
-  const shapes: [string, boolean][] = [
-    ['team-map shard', k.has('games') && k.has('rounds') && (k.has('casts') || k.has('kills'))],
-    ['data index', k.has('teams') && k.has('featured') && k.has('starterSha')],
-    ['data manifest', k.has('hashes') && k.has('counts') && k.has('generator')],
-    ['baselines', k.has('groups') && k.has('map')],
-    ['map geometry', k.has('outline') && k.has('callouts') && k.has('bounds')],
-    ['model card', k.has('entries') && k.has('builtAt')],
-  ];
-  for (const [what, hit] of shapes) {
-    if (hit && !allowed(rel, 'shard-shaped')) out.push({ severity: 'error', rule: 'shard-shaped', file: rel, detail: `looks like a public/data ${what} (derived data from the corpus never goes into the repo)` });
+  if (allowed(rel, 'shard-shaped', 'tree')) return;
+  const found = new Set<string>();
+  const stack: [object, boolean][] = [];
+  const push = (v: unknown, nested: boolean) => { if (v !== null && typeof v === 'object') stack.push([v, nested]); };
+  push(value, false);
+  while (stack.length) {
+    const [v, nested] = stack.pop()!;
+    if (Array.isArray(v)) { for (const x of v) push(x, true); continue; }
+    const k = new Set(Object.keys(v));
+    const shapes: [string, boolean][] = [
+      ['team-map shard', k.has('games') && k.has('rounds') && (k.has('casts') || k.has('kills'))],
+      ['data index', k.has('teams') && k.has('featured') && k.has('starterSha')],
+      ['data manifest', k.has('hashes') && k.has('counts') && k.has('generator')],
+      ['baselines', k.has('groups') && k.has('map')],
+      ['map geometry', k.has('outline') && k.has('callouts') && k.has('bounds')],
+      ['model card', k.has('entries') && k.has('builtAt')],
+      ['featured backtest', k.has('brief') && k.has('hash') && k.has('side')],
+      ['frozen brief', k.has('training') && k.has('patterns') && k.has('cutoff')],
+      ['calibration summary', k.has('coverage') && k.has('inside80') && k.has('forecasts')],
+    ];
+    for (const [what, hit] of shapes) if (hit) found.add(`${what}${nested ? ' (nested)' : ''}`);
+    for (const x of Object.values(v)) push(x, true);
   }
+  if (found.size) out.push({ severity: 'error', rule: 'shard-shaped', file: rel, detail: `looks like a public/data ${[...found].sort().join(', ')} (derived data from the corpus never goes into the repo)` });
 }
 
 function collectStrings(value: unknown, into: string[]): void {
@@ -247,7 +414,12 @@ function receiptLines(text: string, fp: Fingerprints): number[] {
 export function checkText(rel: string, text: string, ctx: CheckContext): Finding[] {
   const out: Finding[] = [];
   const add = (rule: string, detail: string, severity: Severity = 'error', line?: number) => {
-    if (!allowed(rel, rule)) out.push({ severity, rule, file: rel, detail, ...(line ? { line } : {}) });
+    if (!allowed(rel, rule, ctx.mode)) out.push({ severity, rule, file: rel, detail, ...(line ? { line } : {}) });
+  };
+  // per-round, per-event or per-map records from prep (Air review A2, F4); fixtures too: they hold GRID input, never prep output
+  const addRecords = (counts: ReadonlyMap<string, number>, max: number, line?: number) => {
+    const over = [...counts].filter(([, n]) => n > max);
+    if (over.length) add('round-records', `${over.map(([kind, n]) => `${n} ${kind}`).join(', ')} record(s) with the shard key signature (prep output from the corpus never goes into the repo)`, 'error', line);
   };
   const ext = extname(rel).toLowerCase();
   const fixture = rel.startsWith(FIXTURE_PREFIX);
@@ -257,7 +429,7 @@ export function checkText(rel: string, text: string, ctx: CheckContext): Finding
   // a .json that does not parse (JSON lines, a trailing comma) gets the text rules below instead (Air review A2, F1)
   const json = ext === '.json' ? parseJson(text) : null;
   const asText = !json || !json.ok;
-  if (ext === '.json' && !allowed(rel, 'json-content')) {
+  if (ext === '.json' && !allowed(rel, 'json-content', ctx.mode)) {
     if (json?.ok) {
       const value = json.value;
       const problems = findForbiddenContent(value);
@@ -267,12 +439,18 @@ export function checkText(rel: string, text: string, ctx: CheckContext): Finding
       if (keys.length && !fixture) add('forbidden-key', `${keys.length} GRID raw key(s), e.g. at ${keys[0]!.path}`);
       if (uuids.length) add('uuid', `${uuids.length} UUID-shaped string(s) (GRID event, envelope or game ids), e.g. at ${uuids[0]!.path}`);
       if (ctx.mode === 'tree' && !fixture) addJsonShape(rel, value, out);
+      if (ctx.mode === 'tree') {
+        const counts = new Map<string, number>();
+        countJsonRecords(value, counts);
+        addRecords(counts, RECORDS_MAX);
+      }
       if (fp) {
         const cells: string[] = [];
         collectStrings(value, cells);
         const hits = realHits(cells, fp);
         if (fixture) {
           if (hits.seriesIds || hits.gameKeys || hits.gameIds) add('fixture-real-id', `fixture holds ${hits.seriesIds + hits.gameKeys + hits.gameIds} real series/game id(s): fixtures must be synthetic`);
+          if (hits.names > FIXTURE_REAL_NAMES_MAX) add('fixture-real-name', `fixture uses ${hits.names} distinct real player nicknames: fixtures must be synthetic`);
           if (hits.teams) add('fixture-real-team', `fixture uses ${hits.teams} real team name(s)`, 'warning');
         } else if (ctx.mode === 'tree') {
           if (hits.names >= 3) add('real-names', `${hits.names} distinct real player nicknames in a data file (per-player records from the corpus?)`);
@@ -285,6 +463,7 @@ export function checkText(rel: string, text: string, ctx: CheckContext): Finding
     const hits = realHits(cells, fp);
     if (fixture) {
       if (hits.seriesIds || hits.gameKeys || hits.gameIds) add('fixture-real-id', `fixture holds ${hits.seriesIds + hits.gameKeys + hits.gameIds} real series/game id(s): fixtures must be synthetic`);
+      if (hits.names > FIXTURE_REAL_NAMES_MAX) add('fixture-real-name', `fixture uses ${hits.names} distinct real player nicknames: fixtures must be synthetic`);
     } else if (ctx.mode === 'tree') {
       if (hits.names >= 3) add('real-names', `${hits.names} distinct real player nicknames in a CSV`);
       if (hits.seriesIds >= 3 || hits.gameKeys >= 3 || hits.gameIds >= 1) add('real-game-keys', 'real series/game ids in a CSV (a copy of meta/?)');
@@ -295,6 +474,19 @@ export function checkText(rel: string, text: string, ctx: CheckContext): Finding
     // JSON lines hidden under any extension (.txt, .bak, .md, .ts, a .json that is really JSONL)
     const hits = text.split(/\r?\n/).map((l, i) => (RAW_KEY_IN_TEXT.test(l) ? i + 1 : 0)).filter(Boolean);
     if (hits.length > RAW_KEY_LINES_MAX) add('raw-key-lines', `${hits.length} lines with GRID raw JSON keys (raw feed lines in a text file?), first at line ${hits[0]}`, 'error', hits[0]);
+    // tables and JSON lines with a record or starter-CSV signature (Air review A2, F4, F5): any row in a data file, more
+    // than a short worked example (RECEIPT_LINES_MAX rows) in docs and code
+    const dataFile = DATA_EXT.has(ext);
+    const counts = new Map<string, number>();
+    let firstRecordLine: number | undefined;
+    let starter: SignatureTable | undefined;
+    for (const t of signatureTables(text)) {
+      if (t.record && t.rows) { counts.set(t.record, (counts.get(t.record) ?? 0) + t.rows); firstRecordLine ??= t.line; }
+      if (t.starter && !starter && t.rows > (dataFile ? 0 : RECEIPT_LINES_MAX)) starter = t;
+    }
+    if (starter && !fixture) add('starter-csv', `table with the columns of the starter's meta/ or val/ CSVs and ${starter.rows} row(s) at line ${starter.line} (a copy of the starter data?)`, 'error', starter.line);
+    countJsonLineRecords(text, counts);
+    addRecords(counts, dataFile ? RECORDS_MAX : RECEIPT_LINES_MAX, firstRecordLine);
   }
 
   if (ctx.mode === 'tree' && BASE64_ARCHIVE.test(text)) add('base64-archive', 'long base64 blob that decodes to a gzip or zstd stream');
@@ -306,7 +498,8 @@ export function checkText(rel: string, text: string, ctx: CheckContext): Finding
     if (realGameIds) add('real-game-keys', `${realGameIds} real corpus game id(s) in text`);
     // a short example may stay; more than UUID_TEXT_MAX ids in one file look like pasted event lines (Air review A2, F3)
     if (uuidCount && ctx.mode === 'tree' && !(ext === '.xml' || ext === '.iml')) add('uuid-text', `${uuidCount} UUID-shaped string(s) in text (GRID ids?)`, fixture || uuidCount > UUID_TEXT_MAX ? 'error' : 'warning');
-    if (ctx.mode === 'dist' && uuidCount > 20) add('uuid-text', `${uuidCount} UUID-shaped strings in a built asset`, 'warning');
+    // the app code has no reason to carry an id: any UUID in JS, HTML or CSS fails unless ALLOW names the asset (A2, F6)
+    if (ctx.mode === 'dist' && uuidCount) add('uuid-text', `${uuidCount} UUID-shaped string(s) in a built asset (GRID ids bundled?)`);
     if (ctx.mode === 'dist' && RAW_KEY_IN_TEXT.test(text)) add('dist-raw-key', 'GRID raw JSON keys inside a built asset (raw envelopes or supplement lines bundled?)');
   }
   if (fp && ctx.mode === 'tree' && !fixture && asText) {
@@ -426,7 +619,7 @@ export interface DistInfo {
 
 export function scanDist(dist: string, fingerprints: Fingerprints | null, { publish = false } = {}): ScanResult & DistInfo {
   const files = listAll(dist);
-  const ctx: CheckContext = { mode: 'dist', fingerprints };
+  const ctx: CheckContext = { mode: 'dist', fingerprints, publish };
   const findings: Finding[] = [];
   for (const rel of files) {
     findings.push(...checkPath(rel, ctx));
