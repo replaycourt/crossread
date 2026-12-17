@@ -1,7 +1,6 @@
-// Shared statistics library (C-5): moved here unchanged from src/shared/backtest/wilson.ts (agent C) so every screen and
-// the backtest use one implementation. Owners switch their imports to src/shared/stats/ and delete their copies.
-// 95 % Wilson score interval and the display thresholds of SPEC §5.1. Lives here until agent A adopts it into
-// src/shared/stats/ (proposals/C.md).
+// Shared statistics library (C-5): moved here from src/shared/backtest/ (agent C) so every screen and the backtest use
+// one implementation.
+// 95 % Wilson score interval and the display thresholds of SPEC §5.1.
 
 export const Z95 = 1.959963984540054;
 

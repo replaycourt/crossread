@@ -96,8 +96,3 @@ export function targetRounds(shard: TeamMapShard, target: number, side: Side): n
   });
   return out.sort((a, b) => shard.rounds[a]!.r - shard.rounds[b]!.r);
 }
-
-/** Distinct training maps behind a set of round indices. */
-export function mapsBehind(shard: TeamMapShard, rounds: readonly number[]): number {
-  return new Set(rounds.map((i) => shard.rounds[i]!.g)).size;
-}

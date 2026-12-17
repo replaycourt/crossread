@@ -1,7 +1,7 @@
 // Panels, captions and section heads (mockup: .panel, .cap).
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, HTMLAttributes } from 'preact';
 
-export interface PanelProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'title' | 'ref'> {
+export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'ref'> {
   /** Upper-case caption at the top ("THE READ · FLYQUEST RED, HAVEN DEFENSE"). */
   cap?: ComponentChildren;
   /** Panel title in display type ("Their default × your first contact"). */

@@ -86,7 +86,7 @@ export async function prepareApp({ data = 'fixture', build = true, log = console
   if (data === 'real') {
     dataDir = join(ROOT, 'public', 'data');
     if (!existsSync(join(dataDir, 'index.json'))) throw new Error('no public/data/index.json: run A\'s prep first (npm run prep -- --data <STL_DATA_DIR>)');
-    dist = BUILD_DIR; // vite copied public/data into the build
+    dist = BUILD_DIR; // Vite copied public/data into the build
   } else {
     dataDir = prepareFixtureData({ log });
     dist = withData(BUILD_DIR, dataDir, join(IDEAS_TMP, 'cr-dist-E-fx'));

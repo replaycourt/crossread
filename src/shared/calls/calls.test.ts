@@ -7,7 +7,7 @@ import { alertTitle, bandFooter, headline, modelCheck, patternLabel, sourceLine,
 import { absentCounters, callScore, counterCards, effectLower, topCalls, type TeamRounds } from './counters.ts';
 import { em, plain, rich } from './rich.ts';
 import { abilityLabel, agentLabel, clock, day, dayLong, phaseLabel, zonePreposition } from './text.ts';
-import { weaponClass } from './weapons.ts';
+import { weaponClass } from '../metrics/weapons.ts';
 
 test('text helpers write the game’s words', () => {
   assert.equal(clock(28.4), '0:28');

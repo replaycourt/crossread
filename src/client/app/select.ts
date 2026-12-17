@@ -189,11 +189,3 @@ export function castsInScope(ts: TeamScope, window?: ClockWindow): number[] {
   for (let i = 0; i < round.length; i++) if (ts.roundMask[round[i]!] && inWindow(t[i]!, window)) out.push(i);
   return out;
 }
-
-/** Kill indices of in-scope rounds, optionally inside a round-clock window. */
-export function killsInScope(ts: TeamScope, window?: ClockWindow): number[] {
-  const { round, t } = ts.shard.kills;
-  const out: number[] = [];
-  for (let i = 0; i < round.length; i++) if (ts.roundMask[round[i]!] && inWindow(t[i]!, window)) out.push(i);
-  return out;
-}

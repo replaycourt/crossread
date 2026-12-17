@@ -3,7 +3,7 @@
 // copy of the shard cut at the cut-off, so the target map cannot leak into the selection even by mistake.
 import type { MapId, Side, TeamMapShard } from '../contract/index.ts';
 import type { EraMode } from '../metrics/era.ts';
-import { icc, pooledIcc } from './dispersion.ts';
+import { icc, pooledIcc } from '../stats/dispersion.ts';
 import { castIndex, selectPatterns, type Pattern } from './patterns.ts';
 import { canonicalJson, sha256Hex } from './sha256.ts';
 import { trainingSet, type LineupHistory, type TrainingSet } from './training.ts';

@@ -4,7 +4,7 @@
 // - Coordinates are grid units with the centre of cell (x, y) at (x, y). Contour vertices lie halfway between an
 //   occupied and an empty neighbour cell, i.e. at (x + 0.5, y) or (x, y + 0.5). Cells outside the grid are empty,
 //   so occupied border cells are closed off half a cell outside the grid.
-// - Orientation: every ring keeps the occupied side on its left when the y axis points up. Outer rings are
+// - Orientation: every ring keeps the occupied side on its left when the y-axis points up. Outer rings are
 //   therefore counter-clockwise (ringArea > 0) and holes clockwise (ringArea < 0). Any mapping that scales both
 //   axes by the same positive factor (as outline.ts does) keeps this.
 // - Saddles (a 2 × 2 block with only one diagonal occupied) are separated, so occupied cells connect 4-wise like

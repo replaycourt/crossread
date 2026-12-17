@@ -68,8 +68,6 @@ export type FeedEvent =
   | (Base & { kind: 'defuse'; player: PlayerSnap })
   | (Base & { kind: 'revert'; revertedId?: string; round?: number });
 
-export type FeedEventKind = FeedEvent['kind'];
-
 /** Base types the round model reads; their `!` forms are read as reverts. */
 export const NEEDED_TYPES: ReadonlySet<string> = new Set([
   'series-started-game',

@@ -8,7 +8,7 @@
 //   const summary = summarizeCalibration(runs);                                          // data/calibration.json
 import type { MapId, Side, TeamMapShard } from '../contract/index.ts';
 import { phaseOf } from '../metrics/phase.ts';
-import { binomialPmf, centralBand, pitCoverage, pitInterval } from './betabinom.ts';
+import { binomialPmf, centralBand, pitCoverage, pitInterval } from '../stats/betabinom.ts';
 import { eligibleTargets, runBacktest, MIN_TRAINING_ROUNDS } from './backtest.ts';
 import { DEFAULT_DISPERSION, type Dispersion } from './brief.ts';
 import { castIndex, hits, regionOfZone, type Pattern, type PatternKind } from './patterns.ts';

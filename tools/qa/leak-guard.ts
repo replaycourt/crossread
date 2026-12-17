@@ -13,7 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findForbiddenContent } from '../../src/shared/contract/validate.ts';
 import { parseCsvRows } from '../../pipeline/lib/csv.ts';
@@ -69,7 +69,6 @@ const ROUND_REF = /\b(?:R|[Rr]ound\s*|[Rr]d\.?\s*)\d{1,2}\b|"r"\s*:\s*\d{1,2}\b/
 const ROUND_TIME = /(?<![\d:])-?\d:\d{2}(?![\d:])|"t"\s*:\s*-?\d/;
 
 const allowed = (rel: string, rule: string) => ALLOW.some((a) => a.path.test(rel) && a.rules.includes(rule));
-const toPosix = (p: string) => p.split(sep).join('/');
 
 // ---------------------------------------------------------------------------------------------- fingerprints
 
@@ -381,8 +380,4 @@ export function scanDist(dist: string, fingerprints: Fingerprints | null, { publ
 /** Sorts findings errors first, then by file. */
 export function sortFindings(list: Finding[]): Finding[] {
   return [...list].sort((a, b) => (a.severity === b.severity ? a.file.localeCompare(b.file) || a.rule.localeCompare(b.rule) : a.severity === 'error' ? -1 : 1));
-}
-
-export function relativeTo(root: string, abs: string): string {
-  return toPosix(relative(root, abs));
 }

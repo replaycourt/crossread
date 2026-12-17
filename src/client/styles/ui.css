@@ -168,8 +168,6 @@ button.vod:hover { border-color: var(--line-3); color: var(--ink); }
 .btn.primary { background: #2b6cbd; border-color: #3b7cd0; color: #fff; }  /* 5.3:1 white on fill (AA) */
 .btn.primary:hover { background: #3177cc; }
 .btn.ghost { background: transparent; }
-.help-link { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: var(--ink-3); vertical-align: middle; }
-.help-link:hover { color: var(--ink); text-decoration: none; }
 
 /* Hatch utility for any element (thin samples) */
 .hatch { background-image: var(--hatch); }

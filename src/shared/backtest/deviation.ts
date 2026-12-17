@@ -3,7 +3,7 @@
 // count is outside the band and its tail probability is below 5 %. The alert band is the covering one (at least 90 %
 // of the probability), so an alert never fires on rounding. The demo replays a past map round by round.
 import type { TeamMapShard } from '../contract/index.ts';
-import { centralBand } from './betabinom.ts';
+import { centralBand } from '../stats/betabinom.ts';
 import { applies, castIndex, hits, type CastIndex, type Pattern } from './patterns.ts';
 import { forecastFor } from './score.ts';
 

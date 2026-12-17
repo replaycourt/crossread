@@ -187,3 +187,9 @@ for C's next round.
   outside the truncated name; QA hooks: roots `data-screen` / `data-state`, Counters `counter-card`, `outcome-bar`,
   `receipts`, `your-call`; Backtest `forecast-table`, `forecast-row`, `what-changed`, `rounds-strip`, `model-check`,
   `frozen-hash`. 1366: actions on the caption line, the alert first in "What changed".
+
+## C-5 switch (17 Dec, inspection pass by the lead)
+
+- `src/shared/backtest/*` and `src/shared/calls/*` now import `../stats/{wilson,betabinom,dispersion}.ts` and
+  `../metrics/weapons.ts`; the copies `src/shared/backtest/{wilson,betabinom,dispersion}.ts`, `calls/weapons.ts` and the
+  duplicated tests are gone. The SHA-256 and canonical-JSON tests moved to `src/shared/backtest/sha256.test.ts`.

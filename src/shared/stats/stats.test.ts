@@ -1,4 +1,4 @@
-// Tests of the shared statistics library (copied from src/shared/backtest/stats.test.ts, agent C).
+// Tests of the shared statistics library (moved from src/shared/backtest/stats.test.ts, agent C).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

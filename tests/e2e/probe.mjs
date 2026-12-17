@@ -74,7 +74,7 @@ export function installProbe() {
       const text = document.body.innerText ?? '';
       const r = root?.getBoundingClientRect();
       const bad = [];
-      for (const re of [/\bNaN\b/, /\bundefined\b/, /\[object Object\]/, /\bInfinity\b/, /\bnull\b/]) { const m = re.exec(text); if (m) bad.push(m[0]); }
+      for (const re of [/\bNaN\b/, /\bundefined\b/, /\[object Object]/, /\bInfinity\b/, /\bnull\b/]) { const m = re.exec(text); if (m) bad.push(m[0]); }
       // clipped text: a box that hides (overflow hidden/clip, no scrolling) text of itself or its descendants beyond its
       // edges, other than an ellipsis on its own text. 1366×768 must never clip; scrolling panels are fine.
       const clipped = [];
@@ -258,16 +258,6 @@ export function installProbe() {
       if (!e) return null;
       const r = e.getBoundingClientRect();
       return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
-    },
-    /** Every number shown as a proportion should carry its sample: counts n/N patterns and bare percentages in a root. */
-    honesty(rootSel) {
-      const root = document.querySelector(rootSel);
-      if (!root) return null;
-      const t = root.innerText;
-      const nN = (t.match(/\b\d{1,5}\s*(?:\/|of)\s*\d{1,5}\b/g) ?? []).length;
-      const pct = (t.match(/\b\d{1,3}(?:\.\d)?\s?%/g) ?? []).length;
-      const ci = (t.match(/\bCI\b|\binterval\b|\d\s?[–-]\s?\d+\s?%/g) ?? []).length;
-      return { nN, pct, ci };
     },
     /** Cumulative layout shift since the observer started (see startCls). */
     startCls() {

@@ -8,7 +8,7 @@ Written 17 Dec 2026. Each item: file, change, reason, diff sketch. E's own tools
 **Why:** SPEC §8.2/§10 want the leak guard as `npm run check:data` (pre-commit and CI); the e2e, screenshot and perf
 runs need one obvious entry each for every agent and for WebStorm run configurations.
 **Diff sketch:**
-```json
+```text
 "check:data": "node tools/check-no-data.mjs",
 "e2e": "node tests/e2e/run.mjs",
 "e2e:real": "node tests/e2e/run.mjs --data real",

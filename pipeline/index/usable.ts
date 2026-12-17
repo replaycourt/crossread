@@ -24,10 +24,6 @@ export function unusableReason(g: GameRow): UnusableReason | null {
   return null;
 }
 
-export function isUsable(g: GameRow): boolean {
-  return unusableReason(g) === null;
-}
-
 /** Game key used in shards and receipts: `<seriesId>:<gameNumber>` (SPEC §4.2). */
 export function gameKey(g: Pick<GameRow, 'seriesId' | 'gameNumber'>): string {
   return `${g.seriesId}:${g.gameNumber}`;

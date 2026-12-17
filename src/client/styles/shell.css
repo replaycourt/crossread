@@ -1,5 +1,5 @@
 /* App frame: top bar, screen area, footer, matchup picker, scope rail (mockup header and .rail). */
-.frame { display: grid; grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto; height: 100vh; height: 100dvh; min-height: 560px; }
+.frame { display: grid; grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto; height: 100dvh; min-height: 560px; }
 
 /* ---------- Top bar */
 .topbar {
@@ -48,10 +48,6 @@
 .footer .disc { max-width: 100%; }
 .footer a { color: var(--ink-3); white-space: nowrap; margin-left: 4px; }
 .footer a:hover { color: var(--ink); }
-
-/* Placeholder used by screens that are not built yet */
-.placeholder { padding: 32px; border: 1px dashed var(--line-2); border-radius: var(--r-panel); background: var(--panel); }
-.placeholder h1 { font-family: var(--display); font-size: 22px; margin-bottom: 8px; }
 
 /* ---------- Matchup picker */
 .picker { display: grid; gap: var(--sp-8); }

@@ -63,7 +63,7 @@ not listed within the file list of project tsconfig.test.json") because the test
 `node`. Verified with a probe config in `ideas/.tmp/cr-B/tsconfig.test-probe.json`: adding the reference makes the build
 clean. **This is the only thing between B's code and a clean `npm run check`.**
 **Diff sketch:**
-```json
+```text
   "references": [
     { "path": "./tsconfig.shared.json" },
     { "path": "./tsconfig.node.json" },

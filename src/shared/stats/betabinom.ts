@@ -1,10 +1,9 @@
-// Shared statistics library (C-5): moved here unchanged from src/shared/backtest/betabinom.ts (agent C) so every screen and
-// the backtest use one implementation. Owners switch their imports to src/shared/stats/ and delete their copies.
+// Shared statistics library (C-5): moved here from src/shared/backtest/ (agent C) so every screen and the backtest use
+// one implementation.
 // Beta-Binomial predictive distribution (SPEC §7.2). For a pattern seen in k of n training rounds the Jeffreys
 // posterior of its rate is Beta(k + ½, n − k + ½); the count in N new rounds then follows
 // Beta-Binomial(N, k + ½, n − k + ½). Bands are central quantile intervals of that discrete distribution.
-//
-// Lives here until agent A adopts it into src/shared/stats/ (proposals/C.md); pure, no dependencies.
+// Pure, no dependencies.
 
 const LANCZOS = [
   0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,

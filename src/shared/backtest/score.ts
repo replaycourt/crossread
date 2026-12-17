@@ -2,8 +2,8 @@
 // is compared with the central band of Beta-Binomial(N, k + ½, n − k + ½): inside = held, above = more, below = less.
 // A habit whose player is not on that agent in the target map is void (not scored), never a miss.
 import type { TeamMapShard } from '../contract/index.ts';
-import { centralBand, predictive, tailProbability, type Band, type Predictive } from './betabinom.ts';
-import { newMapBeta } from './dispersion.ts';
+import { centralBand, predictive, tailProbability, type Band, type Predictive } from '../stats/betabinom.ts';
+import { newMapBeta } from '../stats/dispersion.ts';
 import { applies, castIndex, hits, type CastIndex, type Pattern } from './patterns.ts';
 
 export type Status = 'held' | 'more' | 'less' | 'void';

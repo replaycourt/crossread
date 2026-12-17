@@ -1,6 +1,6 @@
-// Shared metric (C-5): moved here unchanged from src/shared/calls/weapons.ts (agent C).
+// Shared metric (C-5): moved here from src/shared/calls/weapons.ts (agent C).
 // Weapon class of a GRID weapon id (SPEC §4.3), for M12 "Answer to the Operator" ("a rifle did it"). Kill weapons
-// that are not guns are ability ids (snake-bite, …) and count as 'ability'. Proposed for src/shared/metrics/ (A).
+// that are not guns are ability ids (snake-bite, …) and count as 'ability'.
 
 export type WeaponClass = 'rifle' | 'sniper' | 'smg' | 'shotgun' | 'heavy' | 'sidearm' | 'melee' | 'ability';
 

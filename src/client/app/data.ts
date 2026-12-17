@@ -20,7 +20,6 @@ export const paths = {
   modelCard: 'model-card.json',
   geometry: (map: MapId) => `maps/${map}.json`,
   shard: (team: string, map: MapId) => `t/${team}/${map}.json`,
-  baselines: (map: MapId) => `baselines/${map}.json`,
 } as const;
 
 const cache = new Map<string, Signal<Load<unknown>>>();
@@ -53,25 +52,6 @@ export function resource<T>(path: string): ReadonlySignal<Load<T>> {
     );
   }
   return s as ReadonlySignal<Load<T>>;
-}
-
-/** Promise form for code outside components (tools, prefetch): resolves with the data or rejects. */
-export function fetchData<T>(path: string): Promise<T> {
-  const s = resource<T>(path);
-  return new Promise((resolve, reject) => {
-    const stop = effect(() => {
-      const v = s.value;
-      if (v.state === 'loading') return;
-      queueMicrotask(() => stop());
-      if (v.state === 'ready') resolve(v.data);
-      else reject(new Error(v.state === 'missing' ? `missing ${v.path}` : v.message));
-    });
-  });
-}
-
-/** Start loading files a view will need soon (e.g. the shards of the other side of the picker). */
-export function prefetch(...files: string[]): void {
-  for (const f of files) resource(f);
 }
 
 export const index = computed(() => resource<Index>(paths.index).value);

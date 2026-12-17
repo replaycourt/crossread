@@ -54,9 +54,9 @@ opp.games, opp.maps, opp.opponents, opp.patches   // evidence ("8 Â· 8", "12.02â
 opp.lineup        // [{ name, agent, color }] current five in colour order; opp.colorOf(nick)
 opp.era           // { mode, lineup, start, excluded: gameIdx[], latestExcludedDiff }
 opp.meetings      // their games vs the home team, newest first
-castsInScope(opp, scope.value.t) / killsInScope(opp, w)   // indices into shard.casts / shard.kills
+castsInScope(opp, scope.value.t)  // indices into shard.casts
 selectTeam(team, shard, { side, era, buy, patch, before, vsTeam })   // same cut for backtests (before = t0)
-resource<T>(path) / geometry(map) / shard(team, map) / index / modelCard / teamById(id) / prefetch(...)
+resource<T>(path) / geometry(map) / shard(team, map) / index / modelCard / teamById(id)
 ```
 
 ## 5. Components (`ui/index.ts`)

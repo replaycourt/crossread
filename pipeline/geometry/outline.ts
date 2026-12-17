@@ -1,6 +1,6 @@
 // Map outline from an occupancy raster of in-bounds positions (SPEC §6.4): dilate, close, drop specks and tiny
 // holes, marching squares, simplify, map to world centimetres. Polygons are [outer, ...holes]; outer rings are
-// counter-clockwise and holes clockwise with the y axis up (positive / negative ringArea), as in contours.ts.
+// counter-clockwise and holes clockwise with the y-axis up (positive / negative ringArea), as in contours.ts.
 
 import { type Grid, close, dilate, fillSmallHoles, padGrid, removeSmallComponents } from './raster.ts';
 import { groupRings, traceContours } from './contours.ts';

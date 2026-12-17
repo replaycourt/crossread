@@ -1,5 +1,5 @@
-// Shared statistics library (C-5): moved here unchanged from src/shared/backtest/dispersion.ts (agent C) so every screen and
-// the backtest use one implementation. Owners switch their imports to src/shared/stats/ and delete their copies.
+// Shared statistics library (C-5): moved here from src/shared/backtest/ (agent C) so every screen and the backtest use
+// one implementation.
 // Map-to-map variation (overdispersion). Rounds of one map are not independent: a team changes its plan per map,
 // so a pattern's rate varies between maps more than coin flips would. The intra-class correlation ρ of the per-map
 // counts measures that; the forecast for a new map then mixes the posterior of the long-run rate with the

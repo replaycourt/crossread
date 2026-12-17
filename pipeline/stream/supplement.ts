@@ -1,7 +1,6 @@
 // VALORANT ability supplement (DATA §5): per cast the caster's 3D position and unit aim vector, joined to the feed on
 // `grid_event_id` = the `player-used-ability` event id. Lines with `in_grid: false` (casts GRID never reported) are
 // counted but not used yet. The sampling rate (5 Hz or 1 Hz) is measured from the median frame interval.
-import type { Readable } from 'node:stream';
 import { forEachLine } from './lines.ts';
 
 export interface SupCast {
@@ -70,5 +69,3 @@ export async function readSupplement(source: AsyncIterable<Uint8Array>): Promise
 export function emptySupplement(): Supplement {
   return { byEventId: new Map(), lines: 0, notInGrid: 0, medianFrameMs: null, hz: null };
 }
-
-export type SupplementSource = Readable | AsyncIterable<Uint8Array>;

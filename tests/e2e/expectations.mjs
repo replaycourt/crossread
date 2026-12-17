@@ -53,7 +53,6 @@ export const REGIONS = {
 
 /** Screens of the e2e run: tab screens, then the Method page and D's component sheet. */
 export const SCREENS = ['board', 'counters', 'backtest', 'brief', 'method', 'kit'];
-export const TAB_SCREENS = ['board', 'counters', 'backtest', 'brief'];
 export const TAB_LABELS = ['Board', 'Counters', 'Backtest', 'Brief'];
 /** Owner of a screen's generic failures (render, console, overflow). */
 export const SCREEN_OWNER = { board: 'B', counters: 'C', backtest: 'C', brief: 'D', method: 'D', kit: 'D' };

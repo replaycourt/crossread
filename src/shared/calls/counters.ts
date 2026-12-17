@@ -8,10 +8,10 @@
 import type { MapGeometry, ShardRound, Side, Site, TeamMapShard } from '../contract/index.ts';
 import { zoneOf } from '../metrics/zones.ts';
 import { regionOfZone, type Region } from '../backtest/patterns.ts';
-import { evidence, overlaps, wilson } from '../backtest/wilson.ts';
+import { evidence, overlaps, wilson } from '../stats/wilson.ts';
 import { em, rich, type Rich } from './rich.ts';
 import { clock, count, flip, mapLabel, of, sideLabel, sideTeam } from './text.ts';
-import { weaponClass, weaponLabel } from './weapons.ts';
+import { weaponClass, weaponLabel } from '../metrics/weapons.ts';
 
 export type Count = [number, number];
 

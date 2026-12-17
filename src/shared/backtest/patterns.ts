@@ -6,11 +6,11 @@
 // - duel (collision, M2 × M3): the round's first kill (either team) has its victim in super-region R
 // - noPlant (M7 / its attack mirror): the round ended without a plant
 // - win: O won the round
-import type { Phase, ShardGame, ShardRound, TeamMapShard } from '../contract/index.ts';
+import type { Phase, ShardGame, TeamMapShard } from '../contract/index.ts';
 import { abilityInfo } from '../abilities/catalogue.ts';
 import { phaseOf } from '../metrics/phase.ts';
 import type { TrainingSet } from './training.ts';
-import { enoughSample, evidence, wilson } from './wilson.ts';
+import { enoughSample, evidence, wilson } from '../stats/wilson.ts';
 
 export type PatternKind = 'habit' | 'operator' | 'firstKill' | 'duel' | 'noPlant' | 'win';
 export type Region = 'A' | 'B' | 'C' | 'Mid' | 'Atk' | 'Def';
@@ -221,11 +221,4 @@ export function selectPatterns(shard: TeamMapShard, training: TrainingSet, casts
   const chosen = [...habits, operator, firstKill, ...duels.slice(0, Math.max(0, room)), noPlant, win];
   for (const p of chosen) p.perMap = perMapCounts(p, shard, training, casts);
   return chosen;
-}
-
-/** Round view used by the deviation replay and the rounds strip. */
-export interface RoundRef {
-  index: number;
-  round: ShardRound;
-  game: ShardGame;
 }

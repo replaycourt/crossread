@@ -95,11 +95,6 @@ export function of(n: number, N: number): string {
   return `${n} of ${N}`;
 }
 
-/** Small numbers as words in sentences ("the 3 that broke" stays a figure; "one", "two" read better alone). */
-export function numberWord(n: number): string {
-  return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
-}
-
 /** Proportion → "63%". */
 export function percent(p: number): string {
   if (!Number.isFinite(p)) return '–';

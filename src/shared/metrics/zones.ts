@@ -47,10 +47,6 @@ export function zoneOf(callouts: readonly Callout[], x: number, y: number): Zone
   return nearestCallout(callouts, x, y)?.callout.name ?? '';
 }
 
-export function regionAt(callouts: readonly Callout[], x: number, y: number): Region | undefined {
-  return nearestCallout(callouts, x, y)?.callout.region;
-}
-
 /** Site of a plant at (x, y); '?' when two sites are within SITE_GAP_CM of equal distance. */
 export function plantSite(callouts: readonly Callout[], x: number, y: number): Site | '?' {
   const best: Partial<Record<Site, number>> = {};

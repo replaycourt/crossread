@@ -1,6 +1,6 @@
 // Canvas colours of the map, from D's design tokens (ui/tokens.ts mirrors styles/tokens.css) plus the few map-only
 // tones (floor gradient, wall rim, grain) that exist nowhere else.
-import { COLOR, FONT, PLAYER_COLORS, PLAYER_OTHER, alpha } from '../ui/tokens.ts';
+import { COLOR, FONT, alpha } from '../ui/tokens.ts';
 
 export { alpha };
 
@@ -19,8 +19,3 @@ export const MAP = {
   operator: '#f3c37a',
   display: FONT.display,
 } as const;
-
-/** Player colour: the opponent's current five by slot (index lineup order), anyone else neutral. */
-export function playerColour(slot: number): string {
-  return slot >= 0 && slot < PLAYER_COLORS.length ? PLAYER_COLORS[slot]! : PLAYER_OTHER;
-}

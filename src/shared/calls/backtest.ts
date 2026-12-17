@@ -7,7 +7,7 @@ import type { Pattern } from '../backtest/patterns.ts';
 import type { CalibrationSummary } from '../backtest/calibration.ts';
 import type { ForecastRow, Scorecard } from '../backtest/score.ts';
 import { em, rich, type Rich } from './rich.ts';
-import { abilityLabel, agentLabel, count, dayLong, flip, mapLabel, numberWord, of, percent, phaseLabel, sideLabel, zonePreposition } from './text.ts';
+import { abilityLabel, agentLabel, dayLong, flip, mapLabel, of, percent, phaseLabel, sideLabel, zonePreposition } from './text.ts';
 
 export interface PatternLabel {
   /** "Viper Poison Cloud into C Window". */
@@ -140,11 +140,4 @@ export function independenceNote(): string {
 export function modelCheck(c: CalibrationSummary): Rich {
   const n = c.forecasts.toLocaleString('en-US');
   return rich`Across ${em(n)} forecasts on ${em(c.maps.toLocaleString('en-US'))} maps in the data, ${em(percent(c.share80))} landed inside their 80% band (the bands carry ${percent(c.expected80)} of the probability on average).`;
-}
-
-export function trainingNote(maps: number, flagged: number, excluded: number): string {
-  const parts = [count(maps, 'map')];
-  if (flagged) parts.push(`${numberWord(flagged)} from a GRID-flagged session`);
-  if (excluded) parts.push(`${count(excluded, 'earlier map')} left out (other lineup or same series)`);
-  return parts.join(' · ');
 }

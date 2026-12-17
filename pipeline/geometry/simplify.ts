@@ -103,8 +103,7 @@ function segmentsMeet(
   if (d1 === 0 && within(cx, cy, dx, dy, ax, ay)) return true;
   if (d2 === 0 && within(cx, cy, dx, dy, bx, by)) return true;
   if (d3 === 0 && within(ax, ay, bx, by, cx, cy)) return true;
-  if (d4 === 0 && within(ax, ay, bx, by, dx, dy)) return true;
-  return false;
+  return d4 === 0 && within(ax, ay, bx, by, dx, dy);
 }
 
 /** Whether the neighbouring edges o–q and q–p overlap (p turns back along o–q). */
