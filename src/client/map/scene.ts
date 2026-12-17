@@ -16,6 +16,11 @@ export interface SceneSetup {
   sub: string;
   /** Shorter second line for small maps ("80/88 · buy phase"). */
   subShort: string;
+  /** League rate of the same habit ("league 6%"), drawn after the second line; brighter when clearly apart. */
+  league?: string;
+  leagueClear?: boolean;
+  /** Featured-backtest verdict on this setup's forecast ("held 20 Jul"), a pill at the end of the title line. */
+  badge?: { status: 'held' | 'more' | 'less'; text: string; /** Date only ("20 Jul"), for small maps: the glyph says held or missed. */ short: string };
   method: LandingMethod;
   /** P80 halo radius (cm) for estimated landings; dashed for borrowed calibrations and 1 Hz casts. */
   halo?: { r: number; dashed: boolean };

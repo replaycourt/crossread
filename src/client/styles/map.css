@@ -56,6 +56,16 @@
 .chip-collision .chip-title { fill: #cfe3fb; }
 .chip-sub { font-size: 13px; fill: #9aa7b6; font-variant-numeric: tabular-nums; }
 .chip-collision .chip-sub { fill: #9fbfe6; }
+.chip-league { fill: #8f9cad; }
+.chip-league.clear { fill: #c3cdd8; font-weight: 500; }
+.chip-badge rect { stroke-width: 1; }
+.chip-badge text { font-weight: 600; letter-spacing: .02em; }
+.chip-badge.held rect { fill: rgba(59, 184, 98, .12); stroke: rgba(59, 184, 98, .55); }
+.chip-badge.held text { fill: #3bb862; }
+.chip-badge.held .tick { fill: none; stroke: #3bb862; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip-badge.miss rect { fill: rgba(250, 178, 25, .12); stroke: rgba(250, 178, 25, .55); }
+.chip-badge.miss text { fill: #fab219; }
+.chip-badge.miss .tri { fill: #fab219; }
 
 .map-scale line { stroke: #7d8a99; stroke-width: 2; }
 .map-scale-text { font-size: 13.5px; fill: #8fa0b3; letter-spacing: .03em; paint-order: stroke; stroke: #0d141c; stroke-width: 4px; }

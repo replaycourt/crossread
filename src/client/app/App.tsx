@@ -1,10 +1,12 @@
 // Global frame (SPEC §2): top bar, the active screen, the one-line disclosure footer (§8.4), picker, tooltip layer.
-// Keyboard: 1–4 tabs, ←/→ move the round-clock window, Space plays it (Board), Esc closes drawers.
+// Keyboard: 1–4 tabs, ←/→ move the round-clock window, Space plays it (Board), ? opens the help, Esc closes the top-most
+// drawer, else the help sheet.
 import { effect } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { HatchDefs, TooltipLayer, closeTopDrawer, drawerOpen, tooltip } from '../ui/index.ts';
 import { index } from './data.ts';
 import { DISCLOSURE } from './disclosure.ts';
+import { Help, closeHelp, helpOpen, toggleHelp } from './Help.tsx';
 import { MatchupPicker, pickerOpen } from './MatchupPicker.tsx';
 import { TABS, type ScreenId } from './route.ts';
 import { clockPlaying, go, linkTo, normalizeUrl, nudgeWindow, printMode, route, screen } from './store.ts';
@@ -40,10 +42,18 @@ function activatesOnSpace(el: EventTarget | null): boolean {
 function onKey(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     if (closeTopDrawer()) e.preventDefault();
-    else tooltip.hide();
+    else if (helpOpen.value) {
+      e.preventDefault();
+      closeHelp();
+    } else tooltip.hide();
     return;
   }
   if (e.altKey || e.ctrlKey || e.metaKey || typing(e.target) || drawerOpen() || printMode.value) return;
+  if (e.key === '?') {
+    e.preventDefault();
+    toggleHelp();
+    return;
+  }
   const tab = /^[1-4]$/.test(e.key) ? TABS[Number(e.key) - 1] : undefined;
   if (tab) {
     e.preventDefault();
@@ -97,6 +107,7 @@ export function App() {
       <footer class="footer" data-qa="footer">
         <p class="disc">{DISCLOSURE} <a href={linkTo('method', {}, { sec: 'sources' })}>Method and sources</a></p>
       </footer>
+      <Help />
       <MatchupPicker />
       <TooltipLayer />
     </div>

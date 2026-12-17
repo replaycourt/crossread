@@ -23,6 +23,8 @@ export function when(t: number): string {
 export type Rich = (string | { em: string })[];
 
 export interface Tile {
+  /** Which rate this is (its league counterpart and backtest forecast, league.ts / track.ts). */
+  metric: 'firstKill' | 'noPlantWins' | 'planted' | 'plantWins';
   n: number;
   N: number;
   label: string;
@@ -61,14 +63,14 @@ export function readView(rc: ReadCounts, meeting: LastMeeting | undefined, homeN
   }
   const tiles: Tile[] = def
     ? [
-        { n: rc.firstKills, N: rc.rounds, label: 'first kills on defense' },
-        { n: rc.noPlantWon, N: rc.noPlant, label: 'rounds won with no plant' },
-        { n: rc.plantedWon, N: rc.planted, label: 'rounds won after a plant', ...(siteLine ? { sub: siteLine } : {}) },
+        { metric: 'firstKill', n: rc.firstKills, N: rc.rounds, label: 'first kills on defense' },
+        { metric: 'noPlantWins', n: rc.noPlantWon, N: rc.noPlant, label: 'rounds won with no plant' },
+        { metric: 'plantWins', n: rc.plantedWon, N: rc.planted, label: 'rounds won after a plant', ...(siteLine ? { sub: siteLine } : {}) },
       ]
     : [
-        { n: rc.firstKills, N: rc.rounds, label: 'first kills on attack' },
-        { n: rc.planted, N: rc.rounds, label: 'rounds with a plant' },
-        { n: rc.plantedWon, N: rc.planted, label: 'rounds won after a plant', ...(siteLine ? { sub: siteLine } : {}) },
+        { metric: 'firstKill', n: rc.firstKills, N: rc.rounds, label: 'first kills on attack' },
+        { metric: 'planted', n: rc.planted, N: rc.rounds, label: 'rounds with a plant' },
+        { metric: 'plantWins', n: rc.plantedWon, N: rc.planted, label: 'rounds won after a plant', ...(siteLine ? { sub: siteLine } : {}) },
       ];
   let line: string | undefined;
   if (meeting && meeting.rounds > 0) {
@@ -233,8 +235,12 @@ export function operatorCounts(scope: Scoped): OperatorCounts {
   return { rounds: holderRounds.size, N: scope.rounds.length, holder, openingKills, deaths, rifleDeaths };
 }
 
-/** The chip line of a setup: "80/88 rounds · buy phase · wall line". */
-export function setupLine(s: Setup): string {
+/**
+ * The chip line of a setup: "80/88 rounds · buy phase · wall line". With a league rate (drawn after it by the map) the
+ * line stops after the phase; how the point was placed stays in the tooltip and the halo.
+ */
+export function setupLine(s: Setup, withLeague = false): string {
+  if (withLeague) return `${s.n}/${s.N} rounds · ${when(s.tMed)}`;
   const how = s.method === 'wall' ? 'wall line' : s.method === 'placed' ? 'placed' : 'est. landing';
   return `${s.n}/${s.N} rounds · ${when(s.tMed)} · ${how}`;
 }

@@ -1,7 +1,7 @@
 // From D's matchup (both teams cut to the scope) to what the Board draws: the window-independent base (Read,
 // collision, calls, clock histogram), the window-dependent setups, and the map scene. Pure: no DOM, no signals, so
 // the Board, the Brief's print map (parts.tsx) and tests derive the same numbers.
-import type { MapGeometry, TeamMapShard } from '../../../shared/contract/index.ts';
+import type { Baselines, FeaturedBacktest, MapGeometry, TeamMapShard } from '../../../shared/contract/index.ts';
 import type { ClockWindow } from '../../app/route.ts';
 import { COLOR, PLAYER_COLORS, PLAYER_OTHER } from '../../ui/tokens.ts';
 import type { Scene, SceneCast, SceneLine, ScenePoint, SceneSetup } from '../../map/scene.ts';
@@ -14,6 +14,8 @@ import {
 import { collisionSetup, readView, setupLine, type ReadView } from './read.ts';
 import { counterCards, topCalls, type Call } from '../../../shared/calls/counters.ts';
 import { fmtClock } from '../../ui/format.ts';
+import { leagueView, metricNote, setupNote, type LeagueNote, type LeagueView } from './league.ts';
+import { callMark, metricMark, setupMark, trackFrom, type Track, type TrackMark } from './track.ts';
 
 export const DEFAULT_LAYERS = { utility: true, contacts: true, plants: true, operator: false };
 export type Layers = typeof DEFAULT_LAYERS;
@@ -38,8 +40,19 @@ export interface BoardInput {
   geometry: MapGeometry;
   /** Scoped teams with their colour lookup (D's TeamScope satisfies this). */
   home: Scoped & { team: { id: string; name: string } };
-  opp: Scoped & { team: { id: string; name: string; lineup: { name: string }[] }; colorOf?: (p: string) => string };
+  opp: Scoped & { team: { id: string; name: string; lineup: { name: string }[]; circuit?: string }; colorOf?: (p: string) => string };
 }
+
+/**
+ * Files the Board reads besides the matchup, when the build has them: the map's league baselines (league rate next to
+ * a habit) and the featured frozen brief of this exact matchup and side (track record). Loaded by extras.ts.
+ */
+export interface BoardExtras {
+  baselines?: Baselines | undefined;
+  featured?: FeaturedBacktest | undefined;
+}
+
+export const NO_EXTRAS: BoardExtras = {};
 
 export interface BoardBase {
   input: BoardInput;
@@ -64,12 +77,27 @@ export interface BoardBase {
   colourOf: (player: string) => string;
   /** The opponent's casts in scope sorted by time (windows are binary-search slices). */
   sorted: CastPoint[];
+  /** The other teams on this map and side (undefined without baselines in the build). */
+  league: LeagueView | undefined;
+  /** The featured backtest of this matchup scored on its target map (undefined for every other matchup). */
+  track: Track | undefined;
+  /** League note and backtest mark per Read tile (same order as read.tiles). */
+  tileNotes: (LeagueNote | undefined)[];
+  tileMarks: (TrackMark | undefined)[];
+  /** League note and backtest mark of a setup (memoised per setup). */
+  noteOf: (s: Setup) => LeagueNote | undefined;
+  markOf: (s: Setup) => TrackMark | undefined;
+  callMarkOf: (c: Call) => TrackMark | undefined;
   /** Window-independent scene parts (built once per scope). */
   stat: { contacts: ScenePoint[]; plants: ScenePoint[]; opKills: SceneLine[]; plantColour: string; collision?: Scene['collision'] };
 }
 
-export function deriveBase(input: BoardInput): BoardBase {
+export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): BoardBase {
   const { geometry: geo, home, opp } = input;
+  const league = extras.baselines ? leagueView(extras.baselines, opp, opp.team.circuit ?? '') : undefined;
+  const track = extras.featured && extras.featured.side === opp.side ? trackFrom(extras.featured, opp.shard) : undefined;
+  const notes = new Map<string, LeagueNote | undefined>();
+  const setupMemo = (s: Setup) => `${s.id}|${s.n}|${s.N}|${s.casts.length}|${s.casts[0]?.i ?? -1}`;
   const regions = clockRegions(geo);
   const ourContacts = contacts(home, geo.callouts);
   const theirFk = openingKills(opp, geo.callouts);
@@ -82,13 +110,14 @@ export function deriveBase(input: BoardInput): BoardBase {
   const oppRead = readCounts(opp);
   const homeRead = readCounts(home);
   const meeting = lastMeeting(opp.shard, home.team.id, opp.side);
+  const read = readView(oppRead, meeting, home.team.name);
   const order = opp.team.lineup.map((p) => p.name);
   const colourOf = opp.colorOf ?? ((p: string) => PLAYER_COLORS[order.indexOf(p)] ?? PLAYER_OTHER);
   return {
     input, ourContacts, theirFk, rows, collision, collisionSetup: cSetup,
     plantPts: plants(attack), plantsOurs, plantShard: attack.shard,
     ops: weaponKills(opp), oppRead, homeRead, meeting,
-    read: readView(oppRead, meeting, home.team.name),
+    read,
     calls: topCalls(counterCards({
       opp: { id: opp.team.id, name: opp.team.name, shard: opp.shard, rounds: opp.rounds },
       home: { id: home.team.id, name: home.team.name, shard: home.shard, rounds: home.rounds },
@@ -99,6 +128,16 @@ export function deriveBase(input: BoardInput): BoardBase {
     callSetups,
     colourOf,
     sorted: sortedCasts(opp),
+    league, track,
+    tileNotes: read.tiles.map((t) => metricNote(league, t.metric, [t.n, t.N])),
+    tileMarks: read.tiles.map((t) => metricMark(track, t.metric)),
+    noteOf: (s) => {
+      const k = setupMemo(s);
+      if (!notes.has(k)) notes.set(k, setupNote(league, s, opp));
+      return notes.get(k);
+    },
+    markOf: (s) => setupMark(track, s, opp.shard),
+    callMarkOf: (c) => callMark(track, c),
     stat: staticScene(collision, collisionText(collision, cSetup), ourContacts, plants(attack), weaponKills(opp), plantsOurs),
   };
 }
@@ -126,13 +165,20 @@ export function deriveWindow(base: BoardBase, w: ClockWindow): WindowUtil {
   const setups = pickSetups(findSetups(base.input.opp, casts, base.input.geometry.callouts));
   const members = new Set<number>();
   for (const s of setups) for (const c of s.casts) members.add(c.i);
-  const sceneSetups: SceneSetup[] = setups.map((s, i) => ({
+  const sceneSetups: SceneSetup[] = setups.map((s, i) => {
+    const note = base.noteOf(s);
+    const league = note && note.clear !== 'none' ? note.text : undefined;
+    const mark = base.markOf(s);
+    return {
     id: s.id, num: i + 1, colour: base.colourOf(s.player), x: s.x, y: s.y,
-    title: `${s.player} · ${s.name}`, sub: setupLine(s), subShort: `${s.n}/${s.N} · ${s.tMed < 0 ? 'buy phase' : fmtClock(s.tMed)}`, method: s.method,
+    title: `${s.player} · ${s.name}`, sub: setupLine(s, !!league), subShort: `${s.n}/${s.N} · ${s.tMed < 0 ? 'buy phase' : fmtClock(s.tMed)}`, method: s.method,
+    ...(league ? { league, leagueClear: note!.clear !== 'level' } : {}),
+    ...(mark ? { badge: { status: mark.status, text: mark.text, short: mark.short } } : {}),
     ...((s.method === 'calibrated' || s.method === 'borrowed') && s.r80 ? { halo: { r: s.r80, dashed: s.dashed } } : {}),
     ...(s.wall ? { wall: s.wall } : {}),
     casts: s.casts.map((k) => ({ cx: k.cx, cy: k.cy, lx: k.lx ?? k.cx, ly: k.ly ?? k.cy })),
-  }));
+    };
+  });
   const sceneCasts: SceneCast[] = [];
   for (const k of casts) {
     if (members.has(k.i) || k.method === 'none') continue;

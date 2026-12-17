@@ -245,7 +245,7 @@ async function main(): Promise<void> {
     const m = models.get(row.gameId);
     if (!m || !passed.has(gameKey(row)) || !isMapId(row.map)) continue;
     const f = facts.get(row.map) ?? mapFacts(row.map);
-    shards.addGame(row, m.model, corpus.rostersByGame.get(row.gameId) ?? [], row.map, { callouts: f.callouts, estimator, slotOf, hz: m.hz });
+    shards.addGame(row, m.model, corpus.rostersByGame.get(row.gameId) ?? [], row.map, { callouts: f.callouts, estimator, slotOf, hz: m.hz, circuit: circuitOf(eventOf.get(row.seriesId) ?? '') });
     gamesSharded++;
   }
   const baselines = new BaselineBuilder();

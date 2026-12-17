@@ -7,7 +7,9 @@ import { mapLabel, sideLabel } from '../../../shared/calls/text.ts';
 import { matchup, type MatchupLoad } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
 import { linkTo, setParam, useParam } from '../../app/store.ts';
-import { BarRow, Chip, ChipGroup, DataTable, Panel, Result, Tag, VodTime, fmtDateShort, type Column } from '../../ui/index.ts';
+import { BarRow, Chip, ChipGroup, DataTable, LeagueTag, Panel, Result, Tag, VodTime, fmtDateShort, type Column } from '../../ui/index.ts';
+import { baselines } from '../../app/data.ts';
+import { counterNotes, labelled, leagueView, type LeagueNote, type LeagueView } from '../board/league.ts';
 import { RichText } from './RichText.tsx';
 import { MiniMap } from './MiniMap.tsx';
 import './counters.css';
@@ -67,6 +69,8 @@ export function CountersScreen() {
   }
   const { home, opp, geometry, scope } = m.data;
   const side = sideLabel(scope.side);
+  const base = baselines(scope.map);
+  const lv = base.state === 'ready' ? leagueView(base.data, opp, opp.team.circuit) : undefined;
   const eraWord = scope.era === 'current' ? 'current roster' : scope.era === 'exact' ? 'exact five' : 'all rosters';
   const state = cards.length === 0 ? 'empty' : cards.every((c) => c.thin) ? 'thin' : 'ready';
   return (
@@ -83,7 +87,7 @@ export function CountersScreen() {
         </div>
       </div>
       <div class="ct-cards" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-        {cards.slice(0, 3).map((c, i) => <CounterView key={c.id} card={c} n={i + 1} geo={geometry} homeName={home.team.name} />)}
+        {cards.slice(0, 3).map((c, i) => <CounterView key={c.id} card={c} n={i + 1} geo={geometry} homeName={home.team.name} league={counterNotes(lv, c.id, opp)} lv={lv} />)}
         {absent.slice(0, Math.max(0, 3 - cards.length)).map((a) => (
           <Panel as="article" class="ct-card ct-absent" key={a.id} aria-labelledby={`ct-${a.id}`} data-qa="counter-card" data-empty="true">
             <h2 class="t" id={`ct-${a.id}`}>{a.title}</h2>
@@ -96,7 +100,21 @@ export function CountersScreen() {
   );
 }
 
-function CounterView({ card, n, geo, homeName }: { card: CounterCard; n: number; geo: Parameters<typeof MiniMap>[0]['geo']; homeName: string }) {
+/** "League · first kill 55% · won with no plant 72%" under a counter's evidence; the n/N in each tooltip. */
+export function LeagueLine({ items, lv }: { items: { label: string; note: LeagueNote }[]; lv: LeagueView | undefined }) {
+  if (!lv || items.length === 0) return null;
+  const usable = items.filter((x) => x.note.clear !== 'none');
+  return (
+    <p class="ct-league">
+      <span class="ct-league-k">League</span>
+      {usable.length === 0
+        ? <LeagueTag note={items[0]!.note} />
+        : usable.map((x, i) => <span key={x.label}><LeagueTag note={labelled(x.label, x.note)} />{i < usable.length - 1 && <span class="sep" aria-hidden="true">·</span>}</span>)}
+    </p>
+  );
+}
+
+function CounterView({ card, n, geo, homeName, league, lv }: { card: CounterCard; n: number; geo: Parameters<typeof MiniMap>[0]['geo']; homeName: string; league: { label: string; note: LeagueNote }[]; lv: LeagueView | undefined }) {
   return (
     <Panel as="article" class={['ct-card', card.thin ? 'thin' : ''].filter(Boolean).join(' ')} scroll aria-labelledby={`ct-${card.id}`} data-qa="counter-card">
       <div class="ch">
@@ -104,6 +122,7 @@ function CounterView({ card, n, geo, homeName }: { card: CounterCard; n: number;
         <div>
           <h2 class="t" id={`ct-${card.id}`}>{card.title}</h2>
           <p class="p"><RichText value={card.evidence} />{card.compare.lead && <> <Tag kind="lead" title="The two compared intervals overlap">lead, not proof</Tag></>}{card.thin && <> <Tag kind="thin">thin</Tag></>}</p>
+          <LeagueLine items={league} lv={lv} />
         </div>
       </div>
       <MiniMap geo={geo} spec={card.mini} label={`${card.title}: ${card.mini.lines.length || card.mini.points.length} events on the map`} />

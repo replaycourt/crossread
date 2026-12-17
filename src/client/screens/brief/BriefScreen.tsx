@@ -20,6 +20,10 @@ import { loadBacktest, type BacktestView } from '../backtest/model.ts';
 import { BoardCollisionClock, BoardMap } from '../board/parts.tsx';
 import { mapFontsLoaded, mapFontsReady } from '../../map/MapView.tsx';
 import { deriveBase, type BoardBase } from '../board/derive.ts';
+import { boardExtras } from '../board/extras.ts';
+import { MeetingLine, tileHint, tileParts } from '../board/panels.tsx';
+import { counterNotes, type LeagueNote, type LeagueView } from '../board/league.ts';
+import { LeagueLine } from '../counters/CountersScreen.tsx';
 import {
   BarRow, ChipGroup, DataTable, Glyph, KV, NN, NNPair, Result, StatTile, Tag, VodTime,
   fmtDate, fmtDateShort, fmtInt, fmtMetres, mapName, plural, sideWord, type Column,
@@ -116,12 +120,20 @@ function PageOne({ m, base, fonts, onBox }: { m: Matchup; base: BoardBase; fonts
         <div class="br-text">
           <div class="cap strong">The read · {m.opp.team.name}, {mapName(m.scope.map)} {sideWord(m.opp.side)}</div>
           <p class="brief-headline"><RichText parts={read.headline} /></p>
-          {read.meeting && <p class="brief-meeting"><Glyph kind="dot" color="var(--c9)" size={11} />{read.meeting}</p>}
+          <MeetingLine text={read.meeting} track={base.track} meetingDate={base.meeting?.date} class="brief-meeting" />
         </div>
         <div class="tiles">
-          {read.tiles.map((t) => (
-            <StatTile key={t.label} n={t.n} N={t.N} label={t.label} maps={m.opp.maps} opponents={m.opp.opponents} {...(t.sub ? { sub: t.sub } : {})} />
-          ))}
+          {read.tiles.map((t, i) => {
+            const note = base.tileNotes[i];
+            const mark = base.tileMarks[i];
+            const hint = tileHint(note, mark);
+            return (
+              <StatTile
+                key={t.label} n={t.n} N={t.N} label={t.label} maps={m.opp.maps} opponents={m.opp.opponents} {...(t.sub ? { sub: t.sub } : {})}
+                {...tileParts(note, mark)} {...(hint ? { hint } : {})}
+              />
+            );
+          })}
         </div>
       </div>
       <div class="p1-map brief-panel">
@@ -175,7 +187,7 @@ const RECEIPT_COLUMNS: readonly Column<Receipt>[] = [
   { key: 't', label: 'VOD', width: '40px', render: (r) => <VodTime t={r.t} /> },
 ];
 
-function CounterBlock({ card, n, homeName }: { card: CounterCard; n: number; homeName: string }) {
+function CounterBlock({ card, n, homeName, league, lv }: { card: CounterCard; n: number; homeName: string; league: { label: string; note: LeagueNote }[]; lv: LeagueView | undefined }) {
   return (
     <article class={['brief-panel', 'brief-counter', card.thin ? 'thin' : ''].filter(Boolean).join(' ')} data-fit="0">
       <div class="bc-head">
@@ -183,6 +195,7 @@ function CounterBlock({ card, n, homeName }: { card: CounterCard; n: number; hom
         <div>
           <h3>{card.title}</h3>
           <p class="bc-ev"><RichText parts={card.evidence} />{card.compare.lead && <> <Tag kind="lead" /></>}{card.thin && <> <Tag kind="thin" /></>}</p>
+          <LeagueLine items={league} lv={lv} />
         </div>
       </div>
       <div class="bc-bars">
@@ -262,12 +275,12 @@ function EvidenceBlock({ m }: { m: Matchup }) {
   );
 }
 
-function PageTwo({ m, counters, bt }: { m: Matchup; counters: CounterCard[]; bt: BacktestView | null }) {
+function PageTwo({ m, counters, bt, lv }: { m: Matchup; counters: CounterCard[]; bt: BacktestView | null; lv: LeagueView | undefined }) {
   return (
     <div class="p2">
       <div class="p2-counters" style={{ gridTemplateColumns: `repeat(${Math.max(1, counters.length)}, minmax(0, 1fr))` }}>
         {counters.length === 0 && <div class="brief-panel note">Fewer than 6 rounds behind every counter on this side in scope.</div>}
-        {counters.map((c, i) => <CounterBlock key={c.id} card={c} n={i + 1} homeName={m.home.team.name} />)}
+        {counters.map((c, i) => <CounterBlock key={c.id} card={c} n={i + 1} homeName={m.home.team.name} league={counterNotes(lv, c.id, m.opp)} lv={lv} />)}
       </div>
       <div class={['p2-bottom', bt ? '' : 'no-bt'].filter(Boolean).join(' ')}>
         {bt && <BacktestBlock view={bt} homeName={m.home.team.name} />}
@@ -279,7 +292,8 @@ function PageTwo({ m, counters, bt }: { m: Matchup; counters: CounterCard[]; bt:
 
 /** The two pages for a ready matchup; reports readiness (data, fonts, map drawn) through data-brief-ready. */
 function Pages({ m, paper, onReady }: { m: Matchup; paper: Paper; onReady?: (ready: boolean) => void }) {
-  const base = useMemo(() => deriveBase(m), [m]);
+  const extras = boardExtras(m);
+  const base = useMemo(() => deriveBase(m, extras), [m, extras.baselines, extras.featured]);
   const counters = useMemo(() => counterCards({
     opp: { id: m.opp.team.id, name: m.opp.team.name, shard: m.opp.shard, rounds: m.opp.rounds },
     home: { id: m.home.team.id, name: m.home.team.name, shard: m.home.shard, rounds: m.home.rounds },
@@ -295,7 +309,7 @@ function Pages({ m, paper, onReady }: { m: Matchup; paper: Paper; onReady?: (rea
     const featured = idx.state === 'ready' && idx.data.featured.some((f) => f.backtest === target.key);
     if (target.opp === m.scope.home || featured) bt = v;
   }
-  const settled = btLoad.state !== 'loading';
+  const settled = btLoad.state !== 'loading' && extras.settled;
   const fonts = useFontsReady();
   const [mapBox, setMapBox] = useState<{ w: number; h: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -315,7 +329,7 @@ function Pages({ m, paper, onReady }: { m: Matchup; paper: Paper; onReady?: (rea
       setReady(true);
     }));
     return () => { alive = false; };
-  }, [settled, fonts, mapBox?.w, mapBox?.h, m, paper, bt]);
+  }, [settled, fonts, mapBox?.w, mapBox?.h, m, paper, bt, base]);
   useEffect(() => {
     onReady?.(ready);
     if (ready) document.documentElement.dataset['briefReady'] = '1';
@@ -327,7 +341,7 @@ function Pages({ m, paper, onReady }: { m: Matchup; paper: Paper; onReady?: (rea
         <PageOne m={m} base={base} fonts={fonts} onBox={setMapBox} />
       </Sheet>
       <Sheet n={2} of={2} m={m} paper={paper} kind="counters and proof">
-        <PageTwo m={m} counters={counters} bt={bt} />
+        <PageTwo m={m} counters={counters} bt={bt} lv={base.league} />
       </Sheet>
     </div>
   );

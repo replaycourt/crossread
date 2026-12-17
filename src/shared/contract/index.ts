@@ -164,6 +164,12 @@ export interface ShardGame {
   flagged: boolean;
   /** Ability supplement sampling rate: 5 Hz (GC, Masters) or 1 Hz (VCT Americas 2025). */
   supplementHz: 1 | 5;
+  /**
+   * Circuit of the map's event (same rule as `IndexTeam.circuit`: event name before " - "), the group key of the
+   * league baselines together with the patch major. Added in 0.3.1; absent in older shards (fall back to the team's
+   * circuit).
+   */
+  circuit?: string;
 }
 
 export interface ShardFirstKill {
@@ -257,7 +263,8 @@ export interface ModelCard {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// data/baselines/<map>.json: league rates for distinctiveness (SPEC §5 M14), ranking only
+// data/baselines/<map>.json: league rates (SPEC §5 M14): ranking, and since 0.3.1 the league rate shown next to a habit
+// (other teams only: the client subtracts the team's own rounds, src/shared/metrics/league.ts)
 
 /** [n, N]. */
 export type Count = [number, number];
@@ -277,6 +284,15 @@ export interface BaselineSide {
   noPlantWins?: Count;
   /** M8: key "agent|ability|zone|phase" → rounds with such a cast over rounds that agent played on this side. */
   habits: Record<string, Count>;
+  // Added in 0.3.1 (league rate next to a habit, other teams only); absent in older baselines.
+  /** Rounds with a plant (either side's view: the attackers planted) over rounds on this side. */
+  planted?: Count;
+  /** Rounds this side won after a plant over rounds with a plant. */
+  plantWins?: Count;
+  /** Rounds each agent (GRID name) played on this side: the N of every habit of that agent. */
+  agents?: Record<string, number>;
+  /** Ids of the teams with rounds in this group on this side. */
+  teams?: string[];
 }
 
 export interface Baselines {
@@ -324,7 +340,7 @@ export interface Manifest {
   hashes: Record<string, string>;
 }
 
-export const CONTRACT_VERSION = '0.3.0-m1';
+export const CONTRACT_VERSION = '0.3.1-m1';
 
 /** Size budget per team-map shard, gzip bytes (SPEC §4.2). */
 export const SHARD_BUDGET_GZIP_BYTES = 400 * 1024;

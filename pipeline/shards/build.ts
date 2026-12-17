@@ -41,6 +41,8 @@ export interface ShardContext {
   /** Supplement slot (GRENADE, ABILITY_1, …) or ability id → contract slot. */
   slotOf: (ability: string, supplementSlot: string | undefined) => Slot | undefined;
   hz: 1 | 5;
+  /** Circuit of the series' event (league baselines group by it, SPEC §5 M14); omitted → no `circuit` on the game. */
+  circuit?: string;
 }
 
 interface Block {
@@ -103,6 +105,7 @@ export class ShardBuilder {
       startSide,
       flagged: !row.sessionValid,
       supplementHz: ctx.hz,
+      ...(ctx.circuit ? { circuit: ctx.circuit } : {}),
     };
     const block: Block = { game, rounds: [], casts: [], castRounds: [], kills: [], killRounds: [] };
     const zone = (p: Pos): Zone => zoneOf(ctx.callouts, p.x, p.y);

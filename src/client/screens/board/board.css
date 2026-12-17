@@ -92,6 +92,14 @@
 .rc-title { display: inline-flex; align-items: center; gap: 9px; }
 .rc-body { display: grid; gap: 14px; }
 .rc-sub { margin: 0; }
+.rc-note { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg-2); padding: 9px 12px; display: grid; gap: 3px; }
+.rc-note .cap { margin-bottom: 2px; }
+.rc-note .note { margin: 0; color: var(--ink-2); }
+.rc-note-held { border-color: rgba(59, 184, 98, .35); }
+.rc-note-miss { border-color: rgba(250, 178, 25, .35); }
+
+
+.b-call-d .trk { margin-left: 2px; transform: translateY(-1px); }
 .rc-what { color: var(--ink-3); }
 .rc-opp { color: var(--ink); }
 
@@ -113,17 +121,25 @@
      sit above the fold. */
   .b-headline { font-size: 19px; line-height: 1.12; margin-bottom: 8px; }
   .b-legend > span:not(.b-legend-us) { display: none; }
-  .b-read { padding: 12px 14px 10px; order: 0; }
+  .b-read { padding: 11px 14px 9px; order: 0; }
   .b-read .panel-head { margin-bottom: 6px; }
   .b-calls { order: 1; padding: 10px 14px 0; }
   .b-calls .section-head { margin-bottom: 4px; }
   .b-call { padding: 7px 0; }
   .b-clock { order: 2; }
   .b-tiles { gap: 8px; }
-  .b-tiles .tile { padding: 7px 9px; }
+  .b-tiles .tile { padding: 6px 9px; }
   .b-tiles .tile-l, .b-tiles .tile-s { line-height: 1.25; }
   .b-tiles .tile-v { font-size: 22px; }
-  .b-meeting { margin-top: 8px; font-size: 12px; line-height: 1.35; }
+  /* the backtest mark shrinks to its glyph next to the smaller tile value (date and verdict in the tooltip) */
+  .b-tiles .tile-corner { top: 6px; right: 6px; }
+  .b-tiles .tile-corner .trk-d { display: none; }
+  .b-meeting { margin-top: 6px; font-size: 12px; line-height: 1.35; }
+  /* on the meeting line the date is already said: "✓ 9 of 12 held →" */
+  .b-meeting:not(.track-alone) .b-track .trk-long { display: none; }
+  .b-meeting:not(.track-alone) .b-track { font-size: 11.5px; padding: 0 6px; gap: 4px; }
+  .b-meeting:not(.track-alone) .b-track .arr { display: none; }
+  .b-tiles .tile-f { margin-top: 2px; }
   .b-call-h { font-size: 14.5px; }
   .b-call-d { font-size: 12px; line-height: 1.33; }
   .b-call-n { width: 24px; height: 24px; font-size: 13px; }

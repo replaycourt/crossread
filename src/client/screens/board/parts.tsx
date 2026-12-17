@@ -7,6 +7,7 @@ import { MapView } from '../../map/MapView.tsx';
 import { mapName } from '../../ui/format.ts';
 import { CollisionClock } from './CollisionClock.tsx';
 import { buildScene, deriveBase, deriveWindow, DEFAULT_LAYERS, type Layers } from './derive.ts';
+import { boardExtras } from './extras.ts';
 
 export interface BoardPartProps {
   matchup: Matchup;
@@ -19,7 +20,8 @@ export interface BoardPartProps {
 
 /** The Board's map as a still (print) or interactive view of fixed size. */
 export function BoardMap({ matchup, window, width, height, print, layers }: BoardPartProps) {
-  const base = useMemo(() => deriveBase(matchup), [matchup]);
+  const extras = boardExtras(matchup);
+  const base = useMemo(() => deriveBase(matchup, extras), [matchup, extras.baselines, extras.featured]);
   const util = useMemo(() => deriveWindow(base, window), [base, window.from, window.to]);
   const scene = useMemo(() => buildScene(base, util, window, layers ?? DEFAULT_LAYERS), [base, util, layers]);
   return (

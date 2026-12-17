@@ -86,7 +86,7 @@ async function fixtureShards(): Promise<TeamMapShard[]> {
     const model = models.get(row.gameId)!;
     const map = row.map as 'haven' | 'lotus' | 'split' | 'ascent';
     builder.addGame(row, model, corpus.rostersByGame.get(row.gameId) ?? [], map, {
-      callouts: mapFacts(map).callouts, estimator: est, hz: 5,
+      callouts: mapFacts(map).callouts, estimator: est, hz: 5, circuit: row.seriesId === '9000003' ? 'Game Changers NA' : 'FX League',
       slotOf: (ability, sup) => (sup ? slotKey(sup) : undefined) ?? abilityInfo(ability)?.slot,
     });
   }
@@ -109,6 +109,7 @@ test('team-map shards: valid structure, nicknames only, no GRID ids, within budg
   assert.deepEqual(alphaHaven.games[0]!.lineup, ['ace', 'bolt', 'cairn', 'dune', 'echo']);
   assert.deepEqual(alphaHaven.games[0]!.agents, ['jett', 'sova', 'omen', 'killjoy', 'kayo']);
   assert.equal(alphaHaven.games[0]!.key, '9000001:1');
+  assert.equal(alphaHaven.games[0]!.circuit, 'FX League', 'games carry their circuit (0.3.1)');
   assert.deepEqual(alphaHaven.games[0]!.result, [13, 7]);
   assert.equal(alphaHaven.rounds.length, 20);
   assert.equal(alphaHaven.rounds.filter((r) => r.won).length, 13);
@@ -135,5 +136,16 @@ test('baselines from shards: side counts and habits', async () => {
   assert.equal(group.atk.firstKill[0] + group.def.firstKill[0], 20, 'exactly one side makes each first kill');
   assert.ok(group.atk.plants?.C, 'haven has a C site');
   assert.ok(Object.keys(group.atk.habits).length > 0);
-  for (const [n, N] of Object.values(group.atk.habits)) assert.ok(n >= 3 && n <= N);
+  // 0.3.1: every habit is kept (n ≥ 1, so a team's own rounds can be subtracted exactly), N = rounds of its agent
+  for (const [key, [n, N]] of Object.entries(group.atk.habits)) {
+    assert.ok(n >= 1 && n <= N, key);
+    assert.equal(N, group.atk.agents![key.split('|')[0]!], `${key}: N is the agent's rounds`);
+  }
+  for (const side of [group.atk, group.def]) {
+    assert.deepEqual([...side.teams!].sort(), ['9101', '9102'], 'both haven teams in the group');
+    assert.equal(side.planted![1], side.rounds);
+    assert.equal(side.plantWins![1], side.planted![0]);
+  }
+  assert.equal(group.atk.planted![0], group.def.planted![0], 'a plant is one round seen from both sides');
+  assert.equal(group.atk.plantWins![0] + group.def.plantWins![0], group.atk.planted![0], 'one side wins each planted round');
 });

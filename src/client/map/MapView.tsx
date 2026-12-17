@@ -286,7 +286,11 @@ export function MapView({ geo, scene, pinned, onPick, tip, label, width, height,
                 <g key={c.id} class={`chip-${c.kind}${active ? ' on' : ''}`} transform={`translate(${c.x} ${c.y})`}>
                   <rect width={c.w} height={c.h} rx={9 * overlay.ui.scale} stroke={c.kind === 'collision' ? undefined : alpha(c.colour, active ? 0.95 : 0.55)} class="chip-box" />
                   <text x={overlay.ui.padX} y={c.h * 0.43} class="chip-title" style={{ fontSize: `${overlay.ui.fsTitle}px` }}>{c.title}</text>
-                  <text x={overlay.ui.padX} y={c.h * 0.82} class="chip-sub" style={{ fontSize: `${overlay.ui.fsSub}px` }}>{c.sub}</text>
+                  {c.badge && <ChipBadge badge={c.badge} x={c.w - overlay.ui.padX * 0.7 - c.badge.w} y={c.h * 0.43} ui={overlay.ui} />}
+                  <text x={overlay.ui.padX} y={c.h * 0.82} class="chip-sub" style={{ fontSize: `${overlay.ui.fsSub}px` }}>
+                    {c.sub}
+                    {c.league && <tspan class={c.leagueClear ? 'chip-league clear' : 'chip-league'}> · {c.league}</tspan>}
+                  </text>
                 </g>
               );
             })}
@@ -338,10 +342,41 @@ interface Overlay {
   sites: { site: string; x: number; y: number; r: number; fs: number }[];
   labels: { name: string; text: string; x: number; y: number }[];
   markers: { id: string; num: number; x: number; y: number; colour: string }[];
-  chips: { id: string; kind: 'setup' | 'collision'; x: number; y: number; w: number; h: number; lx: number; ly: number; ax: number; ay: number; title: string; sub: string; colour: string }[];
+  chips: (ChipReq & { x: number; y: number; w: number; h: number; lx: number; ly: number })[];
   collision?: { x: number; y: number; rx: number; ry: number };
   scale: { meters: number; px: number };
   ui: { scale: number; markerR: number; fsTitle: number; fsSub: number; fsLabel: number; padX: number; chipH: number };
+}
+
+interface ChipReq {
+  id: string; kind: 'setup' | 'collision'; ax: number; ay: number; w: number; h: number; title: string; sub: string; colour: string;
+  league?: string; leagueClear?: boolean;
+  /** Track-record pill on the title line; `w` measured. */
+  badge?: { status: 'held' | 'more' | 'less'; text: string; w: number };
+}
+
+/** Badge type size relative to the chip's second line. */
+const BADGE_FS = 0.86;
+
+/** The track-record pill on a setup chip: glyph (✓ held, ▲▼ missed) and "held 20 Jul". */
+function ChipBadge({ badge, x, y, ui }: { badge: NonNullable<ChipReq['badge']>; x: number; y: number; ui: Overlay['ui'] }) {
+  const fs = ui.fsSub * BADGE_FS;
+  const h = fs * 1.45;
+  const g = fs * 0.62;
+  const gx = fs * 0.55;
+  const cy = h / 2;
+  const path = badge.status === 'held'
+    ? `M${gx} ${cy} l${g * 0.36} ${g * 0.36} l${g * 0.64} ${-g * 0.72}`
+    : badge.status === 'more'
+      ? `M${gx + g / 2} ${cy - g * 0.45} L${gx + g} ${cy + g * 0.4} L${gx} ${cy + g * 0.4} Z`
+      : `M${gx + g / 2} ${cy + g * 0.45} L${gx + g} ${cy - g * 0.4} L${gx} ${cy - g * 0.4} Z`;
+  return (
+    <g class={`chip-badge ${badge.status === 'held' ? 'held' : 'miss'}`} transform={`translate(${x} ${y - h * 0.78})`}>
+      <rect width={badge.w} height={h} rx={4 * ui.scale} />
+      <path d={path} class={badge.status === 'held' ? 'tick' : 'tri'} />
+      <text x={gx + g + fs * 0.4} y={h * 0.72} style={{ fontSize: `${fs}px` }}>{badge.text}</text>
+    </g>
+  );
 }
 
 function layoutOverlay(geo: MapGeometry, scene: Scene, p: Projection, w: number, h: number): Overlay {
@@ -370,7 +405,8 @@ function layoutOverlay(geo: MapGeometry, scene: Scene, p: Projection, w: number,
     : [];
   const obstacles: Box[] = markers.map((m) => ({ x: m.x - markerR - 2, y: m.y - markerR - 2, w: 2 * markerR + 4, h: 2 * markerR + 4 }));
   let collision: Overlay['collision'];
-  const reqs: { id: string; kind: 'setup' | 'collision'; ax: number; ay: number; w: number; h: number; title: string; sub: string; colour: string }[] = [];
+  const reqs: ChipReq[] = [];
+  const fontBadge = `600 ${fsSub * BADGE_FS}px ${MAP.display}`;
   if (scene.collision && scene.layers.contacts) {
     const c = scene.collision;
     const [x, y] = worldToScreen(p, c.x, c.y);
@@ -384,8 +420,16 @@ function layoutOverlay(geo: MapGeometry, scene: Scene, p: Projection, w: number,
   for (const s of scene.layers.utility ? scene.setups : []) {
     const m = markers.find((k) => k.id === s.id)!;
     const sub = compact ? s.subShort : s.sub;
-    const cw = Math.max(textWidth(s.title, fontTitle), textWidth(sub, fontSub)) + 2 * padX + 2;
-    reqs.push({ id: s.id, kind: 'setup', ax: m.x, ay: m.y, w: cw, h: chipH, title: s.title, sub, colour: s.colour });
+    const subText = s.league ? `${sub} · ${s.league}` : sub;
+    // small maps (the Brief's print map) carry the date only; the glyph (✓ held, ▲▼ missed) and the tooltip say the rest
+    const badgeText = s.badge ? (w < 540 ? s.badge.short : s.badge.text) : '';
+    const badge = s.badge ? { status: s.badge.status, text: badgeText, w: textWidth(badgeText, fontBadge) + fsSub * BADGE_FS * 1.75 } : undefined;
+    const titleW = textWidth(s.title, fontTitle) + (badge ? badge.w + 10 * ui : 0);
+    const cw = Math.max(titleW, textWidth(subText, fontSub)) + 2 * padX + 2;
+    reqs.push({
+      id: s.id, kind: 'setup', ax: m.x, ay: m.y, w: cw, h: chipH, title: s.title, sub, colour: s.colour,
+      ...(s.league ? { league: s.league, leagueClear: !!s.leagueClear } : {}), ...(badge ? { badge } : {}),
+    });
   }
   const panel: Box = { x: 6, y: 6, w: w - 12, h: h - 44 };
   const placed = placeChips(reqs, obstacles, panel, 24 * ui);

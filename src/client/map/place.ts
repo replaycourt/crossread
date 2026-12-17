@@ -68,7 +68,15 @@ export function placeChips(reqs: readonly ChipRequest[], obstacles: readonly Box
         }
       }
     }
-    if (best) placed.push(best);
+    if (best) {
+      // never cut a chip at the map's edge: when no spot inside was free, slide the chosen one back in
+      const x = Math.max(panel.x, Math.min(best.x, panel.x + panel.w - best.w));
+      const y = Math.max(panel.y, Math.min(best.y, panel.y + panel.h - best.h));
+      if (x !== best.x || y !== best.y) {
+        best = { ...best, x, y, lx: Math.min(x + best.w, Math.max(x, r.ax)), ly: Math.min(y + best.h, Math.max(y, r.ay)) };
+      }
+      placed.push(best);
+    }
   }
   return placed;
 }

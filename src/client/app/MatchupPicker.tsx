@@ -1,10 +1,13 @@
-// Matchup picker (SPEC §2.1), a drawer from the matchup line: home team, side, map, featured matchups and the
-// opponent list grouped by circuit, "faced <home> most recently" first, each with its data depth per map.
+// Matchup picker (SPEC §2.1), a drawer from the matchup line: the featured matchups first (one click each, with a hook
+// from the index), then home team, side, map and the opponent list grouped by circuit, "faced <home> most recently"
+// first, each with its data depth per map.
 import { computed, signal } from '@preact/signals';
 import { useMemo, useState } from 'preact/hooks';
 import { MAP_IDS, type IndexTeam, type MapId } from '../../shared/contract/index.ts';
-import { Chip, ChipGroup, Drawer, Glyph, Tag, fmtDate, mapName, type ChipOption } from '../ui/index.ts';
+import { ChipGroup, Drawer, Glyph, Tag, fmtDate, mapName, type ChipOption } from '../ui/index.ts';
 import { HOME_TEAMS, index, teamById } from './data.ts';
+import { featuredItems, isCurrent } from './featured.ts';
+import { applyFeatured } from './Help.tsx';
 import { deepestMap } from './matchup.ts';
 import { scope, setScope } from './store.ts';
 import type { Scope } from './route.ts';
@@ -141,12 +144,40 @@ export function MatchupPicker() {
     };
   });
 
-  const featured = idx.state === 'ready' ? idx.data.featured : [];
+  const featured = idx.state === 'ready' ? featuredItems(idx.data) : [];
   const first = groups[0]?.[1][0];
 
   return (
     <Drawer open onClose={close} side="top" cap="Matchup" title={<>Who are we preparing for?</>} width={1040} qa="picker">
       <div class="picker">
+        {featured.length > 0 && (
+          <section class="picker-featured" aria-labelledby="picker-featured-title" data-qa="featured">
+            <div class="cap" id="picker-featured-title">Featured <span class="muted">prepared matchups, one click each</span></div>
+            <div class="featured-list">
+              {featured.map((f) => {
+                const on = isCurrent(f, s);
+                return (
+                  <button
+                    key={f.id} type="button" class={['featured-item', on ? 'on' : ''].filter(Boolean).join(' ')} data-qa="featured-item"
+                    aria-current={on ? 'true' : undefined} onClick={() => { applyFeatured(f); close(); }}
+                    title={`${f.homeName} × ${f.oppName} on ${f.mapLabel}`}
+                  >
+                    <span class="fi-teams">
+                      <span class="dot c9" aria-hidden="true" />
+                      <span class="fi-home">{f.homeName}</span>
+                      <span class="fi-x" aria-hidden="true">×</span>
+                      <b>{f.oppName}</b>
+                      <span class="dot opp" aria-hidden="true" />
+                    </span>
+                    <span class="fi-map">{f.mapLabel}</span>
+                    <span class="fi-hook">{f.hook}</span>
+                    <span class="fi-now">{on ? 'In view' : ''}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <div class="picker-row">
           <span class="cap">Home</span>
           <ChipGroup label="Home team" value={s.home} options={homeOptions} onChange={(v) => setScope({ home: v })} />
@@ -167,23 +198,6 @@ export function MatchupPicker() {
           <span class="cap">Map</span>
           <ChipGroup label="Map (maps with their current five)" value={s.map} options={mapOptions} onChange={(v) => setScope({ map: v })} />
         </div>
-        {featured.length > 0 && (
-          <div class="picker-row">
-            <span class="cap">Featured</span>
-            <div class="featured-row">
-              {featured.map((f) => {
-                const h = teamById(f.home);
-                const o = teamById(f.opp);
-                if (!h || !o) return null;
-                const on = f.home === s.home && f.opp === s.opp && f.map === s.map;
-                return (
-                  <Chip key={`${f.home}-${f.opp}-${f.map}`} size="sm" on={on} dot="var(--opp)" label={h.name === 'Cloud9 GC' ? 'GC' : 'VCT'} value={`${o.name} · ${mapName(f.map)}`}
-                    onClick={() => { setScope({ home: f.home, opp: f.opp, map: f.map, ...(f.side ? { side: f.side } : {}) }); close(); }} />
-                );
-              })}
-            </div>
-          </div>
-        )}
         <div class="picker-search">
           <Glyph kind="search" size={16} />
           <input

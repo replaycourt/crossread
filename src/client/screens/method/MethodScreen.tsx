@@ -41,6 +41,7 @@ const METRICS: [string, string, string, string, string][] = [
   ['M12', 'Answer to the Operator', 'Operator holders (at barrier drop) killed by weapon class c', 'Operator holders killed', 'Counters'],
   ['M13', 'Conditional round win', 'rounds won by the team given a condition (e.g. "won the A duel", "planted A")', 'rounds meeting the condition', 'Counters bars, calls'],
   ['M14', 'Distinctiveness', 'lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N)', '—', 'ranking only (never displayed as a claim)'],
+  ['M15', 'League rate', "the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (the league baselines minus the team's own rounds); setups are compared on the M8 key most of their casts share", "the other teams' rounds (M8: rounds they played that agent)", 'Read tiles, setup chips, Counters, Brief: "league x %", both n/N in the tooltip; called apart only when the two 95 % intervals do not overlap'],
 ];
 
 function Section({ id, cap, title, children }: { id: string; cap: string; title: string; children: ComponentChildren }) {

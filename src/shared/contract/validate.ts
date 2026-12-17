@@ -50,6 +50,7 @@ export function validateShard(shard: TeamMapShard): ContractProblem[] {
     if (g.lineup.length !== g.agents.length) bad(`$.games[${i}]`, 'lineup and agents differ in length');
     if (!SIDES.has(g.startSide)) bad(`$.games[${i}].startSide`, 'bad side');
     if (i > 0 && g.date < shard.games[i - 1]!.date) bad(`$.games[${i}].date`, 'games not in date order');
+    if (g.circuit !== undefined && (typeof g.circuit !== 'string' || g.circuit === '')) bad(`$.games[${i}].circuit`, 'empty circuit');
   });
   shard.rounds.forEach((r, i) => {
     if (!shard.games[r.g]) bad(`$.rounds[${i}].g`, 'no such game');

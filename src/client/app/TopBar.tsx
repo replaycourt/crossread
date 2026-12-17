@@ -1,6 +1,8 @@
-// Top bar (mockups): CROSSREAD mark, the matchup line (opens the picker), map chip, mode chip, the four tabs.
+// Top bar (mockups): CROSSREAD mark, the matchup line (opens the picker), map chip, mode chip, the four tabs and the
+// "?" that opens "How to read this board" (Help.tsx).
 import { Chip, Glyph, fmtDate, mapName, sideWord, otherSide } from '../ui/index.ts';
 import { index, shard, teamById } from './data.ts';
+import { helpOpen, toggleHelp } from './Help.tsx';
 import { matchup } from './matchup.ts';
 import { openPicker, pickerOpen } from './MatchupPicker.tsx';
 import { TABS } from './route.ts';
@@ -70,16 +72,24 @@ export function TopBar() {
           <span class="long">{mode.text}</span><span class="short">{mode.short}</span>
         </Chip>
       </div>
-      <nav class="tabs" aria-label="Screens">
-        {TABS.map((tab, i) => {
-          const on = tab.id === cur;
-          return (
-            <a key={tab.id} href={linkTo(tab.id)} class={on ? 'tab on' : 'tab'} aria-current={on ? 'page' : undefined} aria-keyshortcuts={String(i + 1)} title={`${tab.label} (${i + 1})`}>
-              {tab.label}
-            </a>
-          );
-        })}
-      </nav>
+      <div class="topbar-end">
+        <nav class="tabs" aria-label="Screens">
+          {TABS.map((tab, i) => {
+            const on = tab.id === cur;
+            return (
+              <a key={tab.id} href={linkTo(tab.id)} class={on ? 'tab on' : 'tab'} aria-current={on ? 'page' : undefined} aria-keyshortcuts={String(i + 1)} title={`${tab.label} (${i + 1})`}>
+                {tab.label}
+              </a>
+            );
+          })}
+        </nav>
+        <button
+          type="button" class="icon-btn help-btn" data-qa="help-button" onClick={toggleHelp}
+          aria-label="How to read this board" title="How to read this board (?)" aria-haspopup="dialog" aria-expanded={helpOpen.value} aria-keyshortcuts="?"
+        >
+          <Glyph kind="help" size={18} />
+        </button>
+      </div>
     </header>
   );
 }

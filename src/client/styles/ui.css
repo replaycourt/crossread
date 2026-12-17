@@ -79,6 +79,22 @@ button.chip:hover, a.chip:hover { border-color: var(--line-3); color: var(--ink)
 .tile-s { font-size: var(--fs-note); color: var(--ink-4); line-height: var(--lh-snug); margin-top: 1px; }
 .tile-thin { background-image: var(--hatch); border-style: dashed; }
 .tile-hidden .tile-l, .tile-hidden .tile-s { color: var(--ink-4); }
+.tile { position: relative; }
+.tile-f { margin-top: 3px; line-height: var(--lh-snug); }
+.tile-corner { position: absolute; top: 8px; right: 8px; }
+
+/* ---------- League rate and track-record marks (Marks.tsx) */
+.lg { font-size: var(--fs-note); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 4px; outline-offset: 2px; }
+.lg-above, .lg-below { color: var(--ink-2); }
+.lg-none { color: var(--ink-4); font-style: italic; }
+.trk {
+  display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  padding: 0 6px; border-radius: var(--r-tag); border: 1px solid; line-height: 1.5; white-space: nowrap; text-decoration: none; vertical-align: middle;
+}
+a.trk:hover { text-decoration: none; filter: brightness(1.15); }
+.trk-held { color: var(--good); border-color: rgba(59, 184, 98, .45); background: rgba(59, 184, 98, .08); }
+.trk-miss { color: var(--warn); border-color: rgba(250, 178, 25, .45); background: var(--warn-soft); }
+.trk-compact { font-size: 11px; padding: 0 5px; gap: 3px; }
 
 /* ---------- Bars */
 .ibar { display: block; overflow: visible; }
@@ -122,6 +138,7 @@ button.vod:hover { border-color: var(--line-3); color: var(--ink); }
 .tip-body { display: grid; gap: 2px; }
 .tip-title { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--ink); }
 .tip-title .nn b { color: var(--ink); }
+.tip-sec { margin-top: 5px; color: var(--ink-2); }
 
 /* ---------- Switch */
 .switch { display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-ui); color: var(--ink-2); padding: 4px 0; width: 100%; text-align: left; border-radius: 6px; }
@@ -171,3 +188,18 @@ button.vod:hover { border-color: var(--line-3); color: var(--ink); }
 
 /* Hatch utility for any element (thin samples) */
 .hatch { background-image: var(--hatch); }
+
+/* Shared by Board, Counters and the Brief (screens load their own CSS lazily; the Brief prints without the Board's) */
+/* The Read: the featured backtest's score as a pill after the last-meeting line (a link to the Backtest) */
+.b-track {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; vertical-align: 1px; padding: 0 8px; border-radius: var(--r-pill);
+  border: 1px solid rgba(59, 184, 98, .45); background: rgba(59, 184, 98, .08); color: var(--ink-2); font-size: var(--fs-note); line-height: 1.55;
+  text-decoration: none;
+}
+.b-track svg { color: var(--good); }
+.b-track b { color: var(--ink); font-weight: 600; }
+a.b-track:hover { text-decoration: none; border-color: rgba(59, 184, 98, .8); color: var(--ink); }
+/* League rate of the same numbers (other teams, same map and side): one quiet line under the evidence */
+.ct-league { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 5px 0 0; }
+.ct-league .sep { color: var(--ink-5); margin-left: 6px; }
+.ct-league-k { font-family: var(--display); font-size: var(--fs-micro); font-weight: 600; letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--ink-4); margin-right: 2px; }

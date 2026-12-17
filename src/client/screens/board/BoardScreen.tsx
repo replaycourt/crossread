@@ -22,6 +22,7 @@ import { hitKey, type Hit } from '../../map/scene.ts';
 import { median } from './stats.ts';
 import { agentName, setupDetail } from './read.ts';
 import { buildScene, clockCaption, deriveBase, formatLayers, parseLayers, windowCache, type BoardBase, type Layers, type WindowUtil } from './derive.ts';
+import { boardExtras } from './extras.ts';
 import { CallsPanel, CollisionPanel, ReadPanel } from './panels.tsx';
 import { Receipts, sortRows, type ReceiptGroup, type ReceiptsView } from './Receipts.tsx';
 import './board.css';
@@ -95,7 +96,8 @@ function Board({ m }: { m: Matchup }) {
     return () => cancelAnimationFrame(r);
   }, []);
 
-  const base = useMemo(() => deriveBase(m), [m]);
+  const extras = boardExtras(m);
+  const base = useMemo(() => deriveBase(m, extras), [m, extras.baselines, extras.featured]);
   const cache = useMemo(() => windowCache(base), [base]);
 
   const setLayer = (k: keyof Layers, v: boolean) => setParam('layers', formatLayers({ ...layers, [k]: v }), { replace: true });
@@ -138,9 +140,9 @@ function Board({ m }: { m: Matchup }) {
         </div>
       </section>
       <div class="b-right">
-        <ReadPanel view={base.read} cap={`The read · ${oppName}, ${map} ${sideWord(m.opp.side)}`} maps={m.opp.maps} opponents={m.opp.opponents} />
+        <ReadPanel view={base.read} cap={`The read · ${oppName}, ${map} ${sideWord(m.opp.side)}`} maps={m.opp.maps} opponents={m.opp.opponents} extras={{ notes: base.tileNotes, marks: base.tileMarks, track: base.track, meetingDate: base.meeting?.date }} />
         <CollisionPanel rows={base.rows} hot={base.collision?.region} onRow={() => pin({ kind: 'collision', id: 'collision' })} />
-        <CallsPanel calls={base.calls} title={base.meeting ? 'Three calls for the rematch' : 'Three calls for the match'} />
+        <CallsPanel calls={base.calls} title={base.meeting ? 'Three calls for the rematch' : 'Three calls for the match'} markOf={base.callMarkOf} />
       </div>
       <LiveReceipts m={m} base={base} cache={cache} win={win} pinned={pinned} homeShort={homeShort} onClose={() => pin(undefined)} />
       <span class="sr-only" aria-live="polite">{playing ? 'Round clock playing' : ''}</span>
@@ -218,7 +220,12 @@ function tipFor(h: Hit, base: BoardBase, util: WindowUtil, m: Matchup): TipConte
   if (h.kind === 'setup') {
     const s = findSetup(base, util, h.id);
     if (!s) return undefined;
-    return { title: `${s.player} · ${s.name}`, colour: base.colourOf(s.player), lines: [...setupDetail(s), 'Click to pin and list the rounds'] };
+    const note = base.noteOf(s);
+    const mark = base.markOf(s);
+    return {
+      title: `${s.player} · ${s.name}`, colour: base.colourOf(s.player),
+      lines: [...setupDetail(s), ...(note ? note.lines.slice(0, 2) : []), ...(mark ? [mark.line] : []), 'Click to pin and list the rounds'],
+    };
   }
   if (h.kind === 'contact') {
     const k = base.ourContacts.find((c) => String(c.round) === h.id);
@@ -259,6 +266,10 @@ function receiptsFor(pinned: Hit, base: BoardBase, util: WindowUtil, m: Matchup)
     return {
       title: `${s.player} · ${s.name}`, colour: base.colourOf(s.player),
       sub: `${s.n} of ${s.N} ${sideWord(m.opp.side)} rounds in which ${s.player} played ${agentName(s.agent)}; median ${s.tMed < 0 ? 'in the buy phase' : fmtClock(s.tMed)}.`,
+      notes: [
+        ...(base.noteOf(s) ? [{ kind: 'league' as const, lines: base.noteOf(s)!.lines }] : []),
+        ...(base.markOf(s) ? [{ kind: base.markOf(s)!.status === 'held' ? 'held' as const : 'miss' as const, lines: base.markOf(s)!.lines }] : []),
+      ],
       groups: [{ title: 'Their rounds', rows }],
     };
   }

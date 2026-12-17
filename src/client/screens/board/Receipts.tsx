@@ -22,6 +22,8 @@ export interface ReceiptGroup {
 export interface ReceiptsView {
   title: string;
   sub: string;
+  /** The league rate and the backtest verdict of a pinned setup, each a short block under `sub`. */
+  notes?: { kind: 'league' | 'held' | 'miss'; lines: string[] }[];
   colour?: string | undefined;
   groups: ReceiptGroup[];
 }
@@ -64,6 +66,12 @@ export function Receipts({ view, homeId, homeShort, onClose }: { view: ReceiptsV
       {view && (
         <div class="rc-body">
           <p class="note rc-sub">{view.sub}</p>
+          {view.notes?.map((n, i) => (
+            <div key={i} class={`rc-note rc-note-${n.kind}`} data-qa={n.kind === 'league' ? 'receipts-league' : 'receipts-track'}>
+              <div class="cap">{n.kind === 'league' ? 'Against the league' : 'Track record · frozen-brief backtest'}</div>
+              {n.lines.map((l, k) => <p key={k} class="note">{l}</p>)}
+            </div>
+          ))}
           {view.groups.map((g) => (
             <DataTable
               key={g.title}

@@ -11,6 +11,7 @@ export const REGIONS = {
     ['matchup', 1, 'D', 'matchup line (opens the picker)'],
     ['map-chip', 1, 'D', 'map chip'],
     ['mode-chip', 1, 'D', 'mode chip (Rematch prep / Backtest · date)'],
+    ['help-button', 1, 'D', '"?" button that opens How to read this board'],
   ],
   board: [
     ['scope', 1, 'D', 'Scope card (opponent, map, sides)'],
@@ -27,12 +28,15 @@ export const REGIONS = {
     ['kpi-tile', 3, 'B', 'three KPI tiles with n/N and interval'],
     ['collision-clock', 1, 'B', 'Collision clock per site'],
     ['calls', 1, 'C', 'Three calls for the rematch'],
+    ['league', 3, 'B', 'league rate of the other teams next to the Read tiles (or why there is none)'],
+    ['track-record', 0, 'B', 'featured backtest line "k of K forecasts held" (featured matchups with a backtest only)'],
   ],
   counters: [
     ['counter-card', 3, 'C', '3–5 counter cards'],
     ['outcome-bar', 2, 'C', 'outcome bars with Wilson intervals'],
     ['receipts', 1, 'C', 'receipts table per card'],
     ['your-call', 1, 'C', '"Your call · Cloud9 GC" box'],
+    ['league', 1, 'C', 'league line under each counter\'s evidence (or why there is none)'],
   ],
   backtest: [
     ['forecast-table', 1, 'C', 'forecast table'],

@@ -220,7 +220,8 @@ are one hover away. "Rounds on side s" = usable rounds of the team on side s und
 | M11 | Operator opening kills | first kills with weapon `operator` | rounds with an Operator holder | Counters |
 | M12 | Answer to the Operator | Operator holders (at barrier drop) killed by weapon class c | Operator holders killed | Counters ("a rifle did it: 18 of 20") |
 | M13 | Conditional round win | rounds won by the team given a condition (e.g. "won the A duel", "planted A") | rounds meeting the condition | Counters bars, calls |
-| M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N) | — | ranking only (never displayed as a claim) |
+| M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N) | — | ranking (the lift itself is never displayed as a claim; the league rate is shown as M15) |
+| M15 | League rate | the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (league baselines minus the team's own rounds); setups compared on the M8 key most of their casts share; added in contract 0.3.1 (optional `ShardGame.circuit`, `BaselineSide.planted/plantWins/agents/teams`) | the other teams' rounds (M8: rounds they played that agent) | Read tiles, setup chips, Counters, Brief ("league x %", both n/N in the tooltip; "clearly different" only when the two 95 % intervals do not overlap; "no league rate" under 2 other teams or 30 rounds) |
 
 Phases φ: buy phase (t < 0), 0–15 s, 15–30 s, 30–60 s, 60 s+; "post-plant" is a flag on any t after the plant.
 

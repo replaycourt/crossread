@@ -1,5 +1,5 @@
 {
- "when": "2026-12-17 16:56",
+ "when": "2026-12-17 19:53",
  "data": "real",
  "matchup": {
   "home": "3429",
@@ -51,16 +51,16 @@
  },
  "compare": {
   "board-1920x1080": {
-   "palette": 92,
-   "layout": 33,
+   "palette": 90,
+   "layout": 34,
    "buildSize": [
     1920,
     1080
    ]
   },
   "counters-1920x1080": {
-   "palette": 96,
-   "layout": 16,
+   "palette": 94,
+   "layout": 15,
    "buildSize": [
     1920,
     1080
@@ -75,8 +75,8 @@
    ]
   },
   "board-1366x768": {
-   "palette": 88,
-   "layout": 24,
+   "palette": 87,
+   "layout": 23,
    "buildSize": [
     1366,
     768
@@ -84,7 +84,7 @@
   },
   "counters-1366x768": {
    "palette": 90,
-   "layout": 10,
+   "layout": 9,
    "buildSize": [
     1366,
     768
@@ -92,7 +92,7 @@
   },
   "backtest-1366x768": {
    "palette": 89,
-   "layout": 5,
+   "layout": 4,
    "buildSize": [
     1366,
     768

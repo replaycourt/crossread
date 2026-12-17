@@ -20,6 +20,7 @@
 }
 .ct-card .ch .t { font-family: var(--display); font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-tight); }
 .ct-card .ch .p { font-size: var(--fs-ui); color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
+
 .ct-card .fig { color: var(--ink-2); font-weight: 600; }
 
 .ct-card .mini {

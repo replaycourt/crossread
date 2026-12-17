@@ -70,7 +70,8 @@ resource<T>(path) / geometry(map) / shard(team, map) / index / modelCard / teamB
 | `Tag`, `ThinTag` | ESTIMATED, thin, flagged, lead not proof, borrowed | `kind: 'est'/'thin'/'flagged'/'lead'/'borrowed'/'c9'/'opp'/'good'`; `ThinTag {maps}` |
 | `Glyph` | ● ✕ ▶ ✓ ▲ ▼ ◆ as SVG | `kind: 'contact'/'kill'/'dot'/'ring'/'play'/'pause'/'held'/'more'/'less'/'plant'/…`, `color`, `size`, `title` |
 | `NN`, `Ci`, `NNPair` | "31/32", "95% CI 84–99%", "27/43 · 56/100" (+ lead tag) | `n`, `N`, `of`, `ci` |
-| `StatTile` | Read KPI tile | `n`, `N`, `label`, `ci` (default Wilson) or `sub`, `maps`, `opponents`, `tone`, `level` |
+| `StatTile` | Read KPI tile | `n`, `N`, `label`, `ci` (default Wilson) or `sub`, `maps`, `opponents`, `tone`, `level`, `hint`, `foot` (league line), `corner` (backtest mark) |
+| `LeagueTag`, `TrackTag` | "league 6%" (other teams, n/N in its tooltip); "✓ held 20 Jul" / "▲ missed 20 Jul" (featured backtest) | `note` / `mark` from `screens/board/league.ts` / `track.ts`, `tip`, `href`, `compact` |
 | `IntervalBar`, `BarRow` | proportion bar with interval line; label · bar · n/N | `n`, `N`, `tone: 'c9'/'opp'/'neutral'`, `ci`, `thin`, `maps` |
 | `BandScale` | backtest 0–N axis, band, expected, actual | `N`, `lo`, `hi`, `expected`, `actual` |
 | `DataTable`, `Result`, `VodTime` | receipts | `columns: [{key, label, render, num, width}]`, `rows`, `rowKey`, `initial` (5), `mark` (our rounds), `caption`; `Result {good}`; `VodTime {t}` |

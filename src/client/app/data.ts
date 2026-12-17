@@ -1,7 +1,7 @@
 // Loading the static files `npm run prep` writes to public/data/ (SPEC §4.2). Each file is one cached signal of a
 // Load state; components read `.value` and re-render when it arrives. No other requests are made at runtime.
 import { computed, effect, signal, type ReadonlySignal, type Signal } from '@preact/signals';
-import type { Index, IndexTeam, Manifest, MapGeometry, MapId, ModelCard, TeamMapShard } from '../../shared/contract/index.ts';
+import type { Baselines, Index, IndexTeam, Manifest, MapGeometry, MapId, ModelCard, TeamMapShard } from '../../shared/contract/index.ts';
 import { scopeDefaults } from './store.ts';
 
 export type Load<T> =
@@ -20,6 +20,7 @@ export const paths = {
   modelCard: 'model-card.json',
   geometry: (map: MapId) => `maps/${map}.json`,
   shard: (team: string, map: MapId) => `t/${team}/${map}.json`,
+  baselines: (map: MapId) => `baselines/${map}.json`,
 } as const;
 
 const cache = new Map<string, Signal<Load<unknown>>>();
@@ -64,6 +65,21 @@ export function geometry(map: MapId): Load<MapGeometry> {
 
 export function shard(team: string, map: MapId): Load<TeamMapShard> {
   return resource<TeamMapShard>(paths.shard(team, map)).value;
+}
+
+/** A prep output this build may not have: 'absent' when manifest.json does not list it (then it is never requested). */
+export type Optional<T> = Load<T> | { state: 'absent'; path: string };
+
+export function optional<T>(path: string): Optional<T> {
+  const m = manifest.value;
+  if (m.state === 'loading') return { state: 'loading' };
+  if (m.state !== 'ready' || !Object.hasOwn(m.data.hashes ?? {}, path)) return { state: 'absent', path };
+  return resource<T>(path).value;
+}
+
+/** League baselines of a map (SPEC §5 M14; the league rate next to a habit), when the build has them. */
+export function baselines(map: MapId): Optional<Baselines> {
+  return optional<Baselines>(paths.baselines(map));
 }
 
 const teamsById = computed(() => {

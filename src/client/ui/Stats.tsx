@@ -41,6 +41,10 @@ export interface StatTileProps {
   tone?: 'neutral' | 'opp' | 'c9';
   /** Extra hover text. */
   hint?: ComponentChildren;
+  /** A last line under the interval (the league rate). */
+  foot?: ComponentChildren;
+  /** A small mark in the top-right corner (the backtest verdict). */
+  corner?: ComponentChildren;
 }
 
 /** KPI tile of The Read (mockup .tile): big n/N, label, interval; hatched with a "thin" tag when thin. */
@@ -67,6 +71,8 @@ export function StatTile(p: StatTileProps) {
           {level === 'hidden' ? 'fewer than 3 rounds' : p.sub ?? (ci ? ciText(ci[0], ci[1]) : null)}
           {level === 'thin' && <> <ThinTag maps={p.maps} /></>}
         </div>
+        {p.foot && <div class="tile-f">{p.foot}</div>}
+        {p.corner && <div class="tile-corner">{p.corner}</div>}
       </div>
     </Tip>
   );
