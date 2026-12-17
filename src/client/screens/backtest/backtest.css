@@ -68,8 +68,6 @@
 .model-check { border-top: 1px solid var(--line); padding-top: 10px; }
 .model-check.with-fig { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: center; }
 .model-check .note { margin-top: 4px; }
-.calib { display: block; }
-.calib-t { font-family: var(--display); font-size: 10.5px; fill: var(--ink-4); }
 .model-check p { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.45; margin-top: 3px; }
 .model-check .fig, .bt .fig { color: var(--ink); font-weight: 600; }
 

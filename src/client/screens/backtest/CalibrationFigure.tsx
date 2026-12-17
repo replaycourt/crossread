@@ -2,6 +2,7 @@
 // inside it (randomised PIT coverage, so discreteness does not flatter the model). On the diagonal = calibrated;
 // below = bands too narrow. Compact on the Backtest screen; D's Method page can render it larger.
 import type { CalibrationSummary } from '../../../shared/backtest/calibration.ts';
+import './calibration.css';
 
 export function CalibrationFigure({ summary, width = 230, height = 136 }: { summary: CalibrationSummary; width?: number; height?: number }) {
   const pad = { l: 30, r: 10, t: 10, b: 24 };
