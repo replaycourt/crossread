@@ -18,6 +18,7 @@ import { linkTo, printMode, scope, setParam, useParam } from '../../app/store.ts
 import { Logo } from '../../app/TopBar.tsx';
 import { loadBacktest, type BacktestView } from '../backtest/model.ts';
 import { BoardCollisionClock, BoardMap } from '../board/parts.tsx';
+import { mapFontsLoaded, mapFontsReady } from '../../map/MapView.tsx';
 import { deriveBase, type BoardBase } from '../board/derive.ts';
 import {
   BarRow, ChipGroup, DataTable, Glyph, KV, NN, NNPair, Result, StatTile, Tag, VodTime,
@@ -332,12 +333,12 @@ function Pages({ m, paper, onReady }: { m: Matchup; paper: Paper; onReady?: (rea
   );
 }
 
-/** True once the web fonts have loaded (layout is final). */
+/** True once the web fonts have loaded, including the faces the map measures on its canvas (layout is final). */
 function useFontsReady(): boolean {
-  const [ok, setOk] = useState(document.fonts.status === 'loaded');
+  const [ok, setOk] = useState(() => document.fonts.status === 'loaded' && mapFontsLoaded());
   useEffect(() => {
     let alive = true;
-    document.fonts.ready.then(() => alive && setOk(true));
+    void Promise.all([document.fonts.ready, mapFontsReady()]).then(() => alive && setOk(true));
     return () => { alive = false; };
   }, []);
   return ok;

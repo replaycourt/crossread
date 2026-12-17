@@ -1,5 +1,5 @@
 {
- "when": "2026-12-17 14:12",
+ "when": "2026-12-17 16:56",
  "data": "real",
  "matchup": {
   "home": "3429",
@@ -10,91 +10,81 @@
  "shots": {
   "board-1920x1080": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "counters-1920x1080": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "backtest-1920x1080": {
-   "errors": [
-    "http.404: http://127.0.0.1:54170/data/backtests/2972883-1.json",
-    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/backtests/2972883-1.json",
-    "http.404: http://127.0.0.1:54170/data/calibration.json",
-    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/calibration.json"
-   ],
-   "state": "no-hook"
+   "errors": [],
+   "state": "ready"
   },
   "brief-1920x1080": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "method-1920x1080": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "board-1366x768": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "counters-1366x768": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "backtest-1366x768": {
-   "errors": [
-    "http.404: http://127.0.0.1:54170/data/backtests/2972883-1.json",
-    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/backtests/2972883-1.json",
-    "http.404: http://127.0.0.1:54170/data/calibration.json",
-    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:54170/data/calibration.json"
-   ],
-   "state": "no-hook"
+   "errors": [],
+   "state": "ready"
   },
   "brief-1366x768": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   },
   "method-1366x768": {
    "errors": [],
-   "state": "no-hook"
+   "state": "ready"
   }
  },
  "compare": {
   "board-1920x1080": {
    "palette": 92,
-   "layout": 36,
+   "layout": 33,
    "buildSize": [
     1920,
     1080
    ]
   },
   "counters-1920x1080": {
-   "palette": 95,
-   "layout": 30,
+   "palette": 96,
+   "layout": 16,
    "buildSize": [
     1920,
     1080
    ]
   },
   "backtest-1920x1080": {
-   "palette": 94,
-   "layout": 17,
+   "palette": 92,
+   "layout": 13,
    "buildSize": [
     1920,
     1080
    ]
   },
   "board-1366x768": {
-   "palette": 89,
-   "layout": 8,
+   "palette": 88,
+   "layout": 24,
    "buildSize": [
     1366,
     768
    ]
   },
   "counters-1366x768": {
-   "palette": 91,
-   "layout": 9,
+   "palette": 90,
+   "layout": 10,
    "buildSize": [
     1366,
     768
@@ -102,7 +92,7 @@
   },
   "backtest-1366x768": {
    "palette": 89,
-   "layout": 6,
+   "layout": 5,
    "buildSize": [
     1366,
     768

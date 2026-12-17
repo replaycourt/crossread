@@ -46,6 +46,23 @@ function textWidth(text: string, font: string): number {
   return measureCtx.measureText(text).width;
 }
 
+// Canvas text never makes the browser fetch a web font, so the faces the overlay measures (chip titles, chip subs,
+// callout names) are requested explicitly; until they arrive, widths come from a fallback and labels land elsewhere.
+const MEASURED_FACES = [600, 400, 500].map((weight) => `${weight} 16px ${MAP.display}`);
+let measuredFaces: Promise<void> | undefined;
+
+/** Resolves once every face the map measures has loaded (or failed: then the fallback widths are final). */
+export function mapFontsReady(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
+  measuredFaces ??= Promise.all(MEASURED_FACES.map((f) => document.fonts.load(f).catch(() => []))).then(() => undefined);
+  return measuredFaces;
+}
+
+/** True when the measured faces are already loaded (no extra layout pass needed). */
+export function mapFontsLoaded(): boolean {
+  return typeof document === 'undefined' || !document.fonts || MEASURED_FACES.every((f) => document.fonts.check(f));
+}
+
 function calloutText(name: string): string {
   return name.replace(' Side Spawn', ' spawn');
 }
@@ -80,8 +97,17 @@ export function MapView({ geo, scene, pinned, onPick, tip, label, width, height,
     return { t: geo.transform, fit: fitBox(box, size.w, size.h, PAD), view };
   }, [box, size.w, size.h, view, geo.transform]);
 
+  // label widths are measured in the real web font: lay out again once its faces have loaded
+  const [facesReady, setFacesReady] = useState(mapFontsLoaded);
+  useEffect(() => {
+    if (facesReady) return;
+    let alive = true;
+    void mapFontsReady().then(() => alive && setFacesReady(true));
+    return () => { alive = false; };
+  }, [facesReady]);
+
   // the overlay (markers, chips, names) changes with the setups, not with every playback frame
-  const overlay = useMemo(() => (proj ? layoutOverlay(geo, scene, proj, size.w, size.h) : undefined), [geo, scene.setups, scene.collision, scene.layers, proj, size.w, size.h]);
+  const overlay = useMemo(() => (proj ? layoutOverlay(geo, scene, proj, size.w, size.h) : undefined), [geo, scene.setups, scene.collision, scene.layers, proj, size.w, size.h, facesReady]);
   const activeKey = hitKey(pinned) || hitKey(hover);
 
   // ---------------------------------------------------------------- canvas
