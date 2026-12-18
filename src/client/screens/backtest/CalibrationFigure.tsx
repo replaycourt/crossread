@@ -1,6 +1,10 @@
 // The calibration figure (SPEC §7.3): for each band level, the share of the corpus forecasts whose outcome fell
 // inside it (randomised PIT coverage, so discreteness does not flatter the model). On the diagonal = calibrated;
 // below = bands too narrow. Compact on the Backtest screen; D's Method page can render it larger.
+// The curve's 80 % point is not the "x % landed inside their 80 % band" of the text next to it: that one counts the
+// forecasts whose count fell inside its discrete band (which carries a little more than 80 %); the curve counts a count
+// on the band's edge only with the probability the edge carries. The label names both, so a reader never sees two
+// different numbers for "80 %" without the reason.
 import type { CalibrationSummary } from '../../../shared/backtest/calibration.ts';
 import './calibration.css';
 
@@ -12,7 +16,10 @@ export function CalibrationFigure({ summary, width = 230, height = 136 }: { summ
   const y = (v: number) => pad.t + (1 - v) * h;
   const pts = summary.coverage.map((c) => [x(c.level), y(c.observed)] as const);
   const at80 = summary.coverage.find((c) => Math.abs(c.level - 0.8) < 1e-9);
-  const label = `Calibration: at the 80% level ${at80 ? Math.round(at80.observed * 1000) / 10 : '–'}% of ${summary.forecasts} forecasts fell inside; the diagonal is perfect calibration.`;
+  const pct1 = (v: number) => `${Math.round(v * 1000) / 10}%`;
+  const label = `Calibration curve: randomised coverage at each band level, ${at80 ? pct1(at80.observed) : '–'} at the 80% level over ${summary.forecasts.toLocaleString('en-US')} forecasts; `
+    + `the dashed diagonal is perfect calibration. Counted without randomising, ${pct1(summary.share80)} of the forecasts (${summary.inside80.toLocaleString('en-US')}) landed inside their discrete 80% band, `
+    + `which carries ${pct1(summary.expected80)} of the probability on average.`;
   return (
     <svg class="calib" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
       <title>{label}</title>

@@ -317,6 +317,17 @@ export interface TeamHistory {
 export type { CalibrationSummary, CoveragePoint, CalibrationGroup } from '../backtest/calibration.ts';
 export type { FrozenBrief } from '../backtest/brief.ts';
 
+// ---------------------------------------------------------------------------------------------------------------
+// data/readability.json and data/t/<teamId>/readability.json (SPEC §5 M16, §7.6; added in 0.3.2, optional): the
+// self-scout readability of every team (the frozen-brief backtest run over the team's own maps) and the corpus
+// stability check. Defined next to the code that computes them (src/shared/backtest/readability.ts). A build without
+// them still works: the app requests a file only when manifest.json lists it.
+
+export type {
+  ReadabilityIndex, ReadabilitySummary, TeamReadability, SideReadability, SelfTarget, SelfRow, PatternRef, StabilityCheck,
+  TrainingBucket,
+} from '../backtest/readability.ts';
+
 /** A featured frozen brief built at prep time; the Backtest screen re-computes it and compares the hash. */
 export interface FeaturedBacktest {
   key: string;
@@ -340,7 +351,7 @@ export interface Manifest {
   hashes: Record<string, string>;
 }
 
-export const CONTRACT_VERSION = '0.3.1-m1';
+export const CONTRACT_VERSION = '0.3.2-m1';
 
 /** Size budget per team-map shard, gzip bytes (SPEC §4.2). */
 export const SHARD_BUDGET_GZIP_BYTES = 400 * 1024;

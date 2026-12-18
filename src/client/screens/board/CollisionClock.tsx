@@ -14,11 +14,13 @@ export interface CollisionClockProps {
   onRow?: (region: string) => void;
   /** Fixed width (print); default: the container width. */
   width?: number;
+  /** "Scout yourself": the dots are the opponent's (orange) and the crosses Cloud9's (blue). */
+  swap?: boolean;
 }
 
 const AXIS: [number, string][] = [[0, '0:00'], [20, '0:20'], [40, '0:40'], [60, '1:00'], [80, '1:20'], [100, '1:40+']];
 
-export function CollisionClock({ rows, hot, ourLabel, theirLabel, onRow, width }: CollisionClockProps) {
+export function CollisionClock({ rows, hot, ourLabel, theirLabel, onRow, width, swap }: CollisionClockProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const [measured, setW] = useState(560);
   useLayoutEffect(() => {
@@ -40,7 +42,7 @@ export function CollisionClock({ rows, hot, ourLabel, theirLabel, onRow, width }
   const H = top + rows.length * rowH + 18;
   const med = (t: number | undefined) => (t === undefined ? '–' : fmtClock(t));
   return (
-    <div ref={wrap} class={compact ? 'cclock compact' : 'cclock'}>
+    <div ref={wrap} class={['cclock', compact ? 'compact' : '', swap ? 'swap' : ''].filter(Boolean).join(' ')}>
       <svg width={w} height={H} role="img" aria-label={`Collision clock: ${rows.map((r) => `${r.region}: ${ourLabel} ${r.ours.length} (median ${med(r.ourMed)}), ${theirLabel} ${r.theirs.length} (median ${med(r.theirMed)})`).join('; ')}`}>
         {AXIS.map(([t, s]) => (
           <g key={s}>

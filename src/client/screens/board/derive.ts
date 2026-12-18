@@ -14,8 +14,12 @@ import {
 import { collisionSetup, readView, setupLine, type ReadView } from './read.ts';
 import { counterCards, topCalls, type Call } from '../../../shared/calls/counters.ts';
 import { fmtClock } from '../../ui/format.ts';
-import { leagueView, metricNote, setupNote, type LeagueNote, type LeagueView } from './league.ts';
+import { leagueView, metricNote, setupKey, setupNote, type LeagueNote, type LeagueView } from './league.ts';
 import { callMark, metricMark, setupMark, trackFrom, type Track, type TrackMark } from './track.ts';
+import type { SideReadability } from '../../../shared/backtest/readability.ts';
+import { THEM_VIEW, recordMark, setupRecord, type Voice } from './self.ts';
+import { abilityLabel, phaseLabel, zonePreposition } from '../../../shared/calls/text.ts';
+import { abilityInfo } from '../../../shared/abilities/catalogue.ts';
 
 export const DEFAULT_LAYERS = { utility: true, contacts: true, plants: true, operator: false };
 export type Layers = typeof DEFAULT_LAYERS;
@@ -50,6 +54,10 @@ export interface BoardInput {
 export interface BoardExtras {
   baselines?: Baselines | undefined;
   featured?: FeaturedBacktest | undefined;
+  /** "Scout yourself" (self.ts): the scouted team is the home team, and its own frozen briefs give the setup records. */
+  voice?: Voice | undefined;
+  /** The scouted team's readability on this map and side (data/t/<team>/readability.json), in the self view. */
+  self?: SideReadability | undefined;
 }
 
 export const NO_EXTRAS: BoardExtras = {};
@@ -89,13 +97,17 @@ export interface BoardBase {
   markOf: (s: Setup) => TrackMark | undefined;
   callMarkOf: (c: Call) => TrackMark | undefined;
   /** Window-independent scene parts (built once per scope). */
-  stat: { contacts: ScenePoint[]; plants: ScenePoint[]; opKills: SceneLine[]; plantColour: string; collision?: Scene['collision'] };
+  stat: { contacts: ScenePoint[]; plants: ScenePoint[]; opKills: SceneLine[]; plantColour: string; contactColour: string; collision?: Scene['collision'] };
+  /** Who "they" and "you" are in the sentences (the self view swaps them). */
+  voice: Voice;
 }
 
 export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): BoardBase {
   const { geometry: geo, home, opp } = input;
+  const voice = extras.voice ?? THEM_VIEW;
   const league = extras.baselines ? leagueView(extras.baselines, opp, opp.team.circuit ?? '') : undefined;
-  const track = extras.featured && extras.featured.side === opp.side ? trackFrom(extras.featured, opp.shard) : undefined;
+  const track = !voice.self && extras.featured && extras.featured.side === opp.side ? trackFrom(extras.featured, opp.shard) : undefined;
+  const marks = new Map<string, TrackMark | undefined>();
   const notes = new Map<string, LeagueNote | undefined>();
   const setupMemo = (s: Setup) => `${s.id}|${s.n}|${s.N}|${s.casts.length}|${s.casts[0]?.i ?? -1}`;
   const regions = clockRegions(geo);
@@ -110,7 +122,7 @@ export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): 
   const oppRead = readCounts(opp);
   const homeRead = readCounts(home);
   const meeting = lastMeeting(opp.shard, home.team.id, opp.side);
-  const read = readView(oppRead, meeting, home.team.name);
+  const read = readView(oppRead, meeting, home.team.name, voice);
   const order = opp.team.lineup.map((p) => p.name);
   const colourOf = opp.colorOf ?? ((p: string) => PLAYER_COLORS[order.indexOf(p)] ?? PLAYER_OTHER);
   return {
@@ -118,7 +130,8 @@ export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): 
     plantPts: plants(attack), plantsOurs, plantShard: attack.shard,
     ops: weaponKills(opp), oppRead, homeRead, meeting,
     read,
-    calls: topCalls(counterCards({
+    // the calls are the home team's against the opponent: the self view shows the scouted team's own habits instead
+    calls: voice.self ? [] : topCalls(counterCards({
       opp: { id: opp.team.id, name: opp.team.name, shard: opp.shard, rounds: opp.rounds },
       home: { id: home.team.id, name: home.team.name, shard: home.shard, rounds: home.rounds },
       side: opp.side,
@@ -136,18 +149,33 @@ export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): 
       if (!notes.has(k)) notes.set(k, setupNote(league, s, opp));
       return notes.get(k);
     },
-    markOf: (s) => setupMark(track, s, opp.shard),
+    markOf: (s) => {
+      if (!voice.self) return setupMark(track, s, opp.shard);
+      const k = setupMemo(s);
+      if (!marks.has(k)) marks.set(k, recordMark(setupRecord(extras.self, s, opp.shard), habitWords(s, opp.shard)));
+      return marks.get(k);
+    },
     callMarkOf: (c) => callMark(track, c),
-    stat: staticScene(collision, collisionText(collision, cSetup), ourContacts, plants(attack), weaponKills(opp), plantsOurs),
+    stat: staticScene(collision, collisionText(collision, cSetup, voice), ourContacts, plants(attack), weaponKills(opp), plantsOurs, voice),
+    voice,
   };
 }
 
-function staticScene(c: Collision | undefined, ct: { title: string; sub: string } | undefined, ours: readonly ContactPoint[], plantPts: readonly PlantPoint[], ops: readonly KillPoint[], plantsOurs: boolean): BoardBase['stat'] {
+/** "Toxic Screen across A Sewer, buy phase": the habit a setup stands for (its most common zone and phase). */
+export function habitWords(s: Setup, shard: TeamMapShard): string {
+  const { zone, phase } = setupKey(s, shard);
+  return `${abilityLabel(s.ability)} ${zonePreposition(abilityInfo(s.ability)?.kind)} ${zone}, ${phaseLabel(phase)}`;
+}
+
+function staticScene(c: Collision | undefined, ct: { title: string; sub: string } | undefined, ours: readonly ContactPoint[], plantPts: readonly PlantPoint[], ops: readonly KillPoint[], plantsOurs: boolean, v: Voice): BoardBase['stat'] {
+  // blue stays Cloud9's: in the self view the first contacts are the opponent's (orange) and the plants follow
+  // whoever attacks
   return {
     contacts: ours.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
     plants: plantPts.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
     opKills: ops.map((k, i) => ({ id: String(i), x0: k.kx!, y0: k.ky!, x1: k.vx!, y1: k.vy!, t: k.t })),
-    plantColour: plantsOurs ? COLOR.c9Ink : COLOR.oppInk,
+    plantColour: plantsOurs !== v.self ? COLOR.c9Ink : COLOR.oppInk,
+    contactColour: v.self ? COLOR.opp : COLOR.c9,
     ...(c && ct ? { collision: { x: c.cx, y: c.cy, rx: c.rx, ry: c.ry, ...ct } } : {}),
   };
 }
@@ -210,10 +238,10 @@ export function windowCache(base: BoardBase, size = 48): (w: ClockWindow) => Win
   };
 }
 
-export function collisionText(c: Collision | undefined, s: Setup | undefined): { title: string; sub: string } | undefined {
+export function collisionText(c: Collision | undefined, s: Setup | undefined, v: Voice = THEM_VIEW): { title: string; sub: string } | undefined {
   if (!c) return undefined;
-  const theirs = s ? `their ${s.name} ${s.tMed < 0 ? 'in buy phase' : fmtClock(s.tMed)}` : `their first kill ${fmtClock(c.theirMed)}`;
-  return { title: `Collision · ${c.zones.join(' to ')}`, sub: `${theirs} · your contact ${fmtClock(c.ourMed)}` };
+  const theirs = s ? `${v.s.poss} ${s.name} ${s.tMed < 0 ? 'in buy phase' : fmtClock(s.tMed)}` : `${v.s.poss} first kill ${fmtClock(c.theirMed)}`;
+  return { title: `Collision · ${c.zones.join(' to ')}`, sub: `${theirs} · ${v.o.poss} contact ${fmtClock(c.ourMed)}` };
 }
 
 /** The map scene for a window: static parts by reference, the window's setups, the window itself. */
@@ -231,5 +259,5 @@ export function windowWords(w: ClockWindow): string {
 
 /** Caption of the round clock. */
 export function clockCaption(base: BoardBase, util: WindowUtil, w: ClockWindow): string {
-  return `Showing their ${windowWords(w)} utility · ${util.casts.length.toLocaleString('en-US')} casts in ${base.input.opp.rounds.length} rounds, binned by 5 s`;
+  return `Showing ${base.voice.s.poss} ${windowWords(w)} utility · ${util.casts.length.toLocaleString('en-US')} casts in ${base.input.opp.rounds.length} rounds, binned by 5 s`;
 }

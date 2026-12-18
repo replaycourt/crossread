@@ -43,6 +43,10 @@ export interface Bar {
 export interface Receipt {
   /** Game key and round number (stable row key). */
   id: string;
+  /** The shard the round comes from (team, map) and its game key: what the round replay opens. */
+  team: string;
+  map: MapGeometry['map'];
+  key: string;
   date: string;
   oppName: string;
   /** Round number in the map. */
@@ -149,7 +153,7 @@ function receipt(c: Ctx, ri: number, homeId: string, oppSide: Side, t: number, w
   const homeSide = flip(oppSide);
   const winner = homeSideWon ? homeSide : oppSide;
   return {
-    id: `${g.key}#${r.r}`, date: g.date, oppName: g.oppName, r: r.r, t, what, homeSideWon,
+    id: `${g.key}#${r.r}`, team: c.shard.team, map: c.shard.map, key: g.key, date: g.date, oppName: g.oppName, r: r.r, t, what, homeSideWon,
     result: `${winner === 'atk' ? 'ATK' : 'DEF'} WIN`, ours: g.opp === homeId, flagged: g.flagged,
   };
 }

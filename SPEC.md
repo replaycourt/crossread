@@ -39,7 +39,8 @@ Global frame (all screens, from the mockups): top bar with the CROSSREAD mark, t
 and the tabs **Board · Counters · Backtest · Brief·PDF**; a one-line disclosure footer (§8.4). Hash routes carry the
 whole state so any view is a shareable link:
 `#/board?home=3429&opp=52324&map=haven&side=def&era=current&buy=all&patch=all&t=0-15`.
-Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it, Esc closes drawers.
+Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it, Esc closes drawers (in the round replay,
+§2.8, Space plays and ←/→ step from event to event).
 
 ### 2.1 Matchup picker (drawer from the matchup line)
 
@@ -67,6 +68,18 @@ Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it
   n/N and a 95 % interval, one line about the last meeting with Cloud9); **Collision clock** (per site: our first
   contacts ● vs their opening kills ✕ on a 0:00–1:40 axis, with counts and medians per row); **Three calls for the
   rematch** (from §5.3, each with its two n/N numbers top right).
+- **Scout yourself** (a switch next to the map title, screen param `self=1`; added 18 Dec): the roles swap without
+  changing the matchup. The numbered setups, The Read, the round clock and the rail's roster and rounds become the
+  home team's own ("Your default × their first contact"); the dots are the opponent's first contacts (orange; blue stays
+  Cloud9's, so the home team's first player takes blue instead of the first player colour). Every setup keeps its league
+  rate (M15) and gets its record over the home team's own frozen briefs (M16, §7.6: "called 2/3" with one line per map
+  in the tooltip and the receipts; matched as in the featured track record: same player, agent and ability, a quarter
+  of the setup's casts in the forecast's zone and phase). The Read gets a **readability tile**: "k/K of your patterns
+  called on your last M <map side> maps", the cluster-bootstrap interval, the band mass, the league gain and the
+  team-wide number; thin per §5.1. In place of the three calls: **Three habits a scout would call** (the brief an
+  opponent would freeze from these maps today, most forecastable first, each with its training n/N and its record n/N),
+  linking to Counters.
+- **Receipts drawer:** every row's ▶ time opens the round replay (§2.8) at that moment.
 
 ### 2.3 Counters (mockup `concept-1-counters.png`)
 
@@ -77,7 +90,13 @@ Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it
   what happened, result, round time "▶ 0:28"), and a **"Your call · Cloud9 GC"** box that joins the counter with Cloud9's
   own numbers. A card whose two compared intervals overlap is labelled "lead, not proof".
 - Receipts list every supporting round (scroll), the first five shown; Cloud9's own rounds against this opponent are
-  marked.
+  marked. The ▶ time of every receipt opens the round replay (§2.8).
+- **Break your own habit** (added 18 Dec): one card for the home team's most forecastable habit on this map and side
+  (§7.6: the habit of the brief an opponent would freeze today whose forecasts held on the most of the team's earlier
+  maps; ties: fewer misses, then the brief's own order), with its n/N, its record (✓/▲/▼ per map), a mini-map of its
+  casts and the receipts of the rounds in scope where it repeated (▶ opens the replay). From 1,800 px wide it is a fourth
+  card next to the counters; below, a strip under them, folded to one line until opened (screen param `own=1`). No
+  habit that passes the ranked rule on 2 maps: the card says so.
 
 ### 2.4 Backtest (mockup `concept-1-backtest.png`)
 
@@ -88,7 +107,7 @@ Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it
 - **What changed against Cloud9 GC:** the patterns outside their bands, biggest surprise first.
 - **Between-maps alert** card (§7.4) replayed at the round where it would have fired.
 - **The rounds strip:** each target round as a card (round, result, first kill by whom and where, plant, flags
-  "dart 0:01", "their pick", "your pick").
+  "dart 0:01", "their pick", "your pick"); its ▶ opens the round replay (§2.8) at the first kill.
 - **Model check** line: "Across N forecasts on M maps in the data, x % landed inside their 80 % band" (§7.3).
 - Controls: band 80 % / 90 %, hold-out by series, choose target match (list of eligible matches with depth).
 
@@ -111,6 +130,30 @@ figure (§7), data sources and licences (§8.4). Judges with a data background r
 Loading skeletons in the final layout; thin data = hatched fill + "thin: 2 maps" tag + not ranked; no data = an
 explanation ("The Spiders have no earlier maps in the data") with the nearest useful alternative; missing shard in
 the hosted demo = "this team is outside the hosted scope; run locally" with the two commands.
+
+### 2.8 Round replay (added 18 Dec, level 1 of proposals/P2)
+
+- Opened from any receipt's ▶ (Board receipts drawer, Counters receipts and the own-habit card, Backtest rounds strip):
+  a wide right drawer over the current screen, deep-linkable (`replay=<team>.<map>.<seriesId>.<gameNumber>.<round>`
+  and `at=<s>` in the hash of any screen; the position is written when the replay rests).
+- **Events only, no movement:** GRID has no movement track (DATA §4), so players are never drawn between events and the
+  panel says "Events only · positions between events are not shown". On the same true-to-scale map renderer: casts
+  appear at their time with the Board's glyphs (cast spot → estimated landing with its P80 halo, dashed when borrowed
+  or 1 Hz; wall lines; placed points; a ring at the cast spot for map-targeted, self and travelling abilities, never a
+  fake point), kills as killer → victim lines with ✕ at the victim (the first kill larger), each team's first contact
+  ●, the plant ◆; new events are ringed and fade into the picture over a few seconds. Hover = the event's player,
+  ability or weapon, time, zone and method; click = jump to it.
+- Data: the round from the receipt's team shard (its casts and first contact, the plant, every kill) plus, when the
+  build lists the other team on that map, the other team's shard (its casts and first contact); otherwise the panel
+  says that team's utility is not in the build. Positions as published (0.5 m); no new data.
+- Panel: the map's round strip (one cell per round in the winner's colour, the score after the round, "won by … ·
+  elimination / spike detonated / defused / time ran out", flagged and 1 Hz tags; cells and ‹ › switch rounds), the
+  clock and players alive (5 minus the deaths so far), the kill feed (kills, contacts, plant; the latest highlighted,
+  click to jump), and the transport: play / pause, the time, a track with every event as a tick (casts above or below
+  by team, ✕, ●, ◆; the buy phase compressed to at most a fifth), speed 1× / 2× / 4×. Keys: Space, ←/→ previous /
+  next event, Home / End, Esc closes. Colours: blue = Cloud9 (the matchup's home team), orange = the other team of the
+  round; a round between two other teams shows the receipt's team orange and the other neutral.
+- Code: `src/client/replay/` (pure model and route param with tests, the drawer as its own chunk).
 
 ## 3. Game Changers handling and the roster-era filter
 
@@ -190,6 +233,12 @@ states never appear in a shard. Budget: ≤ 400 KB gzip per team-map shard.
 optional aim fields for casts without supplement (`cz`, `heading`, `pitch`) and kills/first kills without positions;
 `MapGeometry.outlineSeries`; `data/model-card.json` (`ModelCard`) and `data/baselines/<map>.json` (`Baselines`).
 Structural check: `validateShard` in `src/shared/contract/validate.ts`.
+**0.3.2-m1 (18 Dec), optional, backwards compatible:** `data/readability.json` (`ReadabilityIndex`: every team's
+in-era readability summary, the corpus stability check and the calibration by training size, ≈ 3 KB gzip) and
+`data/t/<teamId>/readability.json` (`TeamReadability`: per map and side the summary, the in-era self-scout targets with
+their scored forecasts, the patterns they used and the brief an opponent would freeze today; ≤ 25 KB gzip on the Cloud9
+scope). Shapes in `src/shared/backtest/readability.ts`, re-exported by the contract; no shard changed. The app requests
+them only when `manifest.json` lists them.
 
 ### 4.3 Derived fields
 
@@ -231,6 +280,7 @@ side s" = usable rounds of the team on side s under the active filters (era, buy
 | M13 | Conditional round win | rounds won by the team given a condition (e.g. "won the A duel", "planted A") | rounds meeting the condition | Counters bars, calls |
 | M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N), p = the team's rate, p₀ = the league rate, N = the team's rounds | — | not computed in this build (no code computes z): setups rank by level, then Wilson lower bound, then n (`src/client/screens/board/model.ts`); the league rate is shown as M15 |
 | M15 | League rate | the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (league baselines minus the team's own rounds); setups compared on the M8 key most of their casts share; added in contract 0.3.1 (optional `ShardGame.circuit`, `BaselineSide.planted/plantWins/agents/teams`) | the other teams' rounds (M8: rounds they played that agent) | Read tiles, setup chips, Counters, Brief ("league x %", both n/N in the tooltip; "clearly different" only when the two 95 % intervals do not overlap; "no league rate" under 2 other teams or 30 rounds) |
+| M16 | Readability (self-scout, §7.6) | forecasts of the team's own frozen briefs whose count landed inside the 80 % band ("called"), over its maps in the current roster era that had a brief (≥ 10 earlier rounds on the side from ≥ 2 maps) | scored forecasts of those briefs (K); the target maps behind them (M) | Board "Scout yourself" (readability tile, setup records, three habits), Counters "Break your own habit", Method §8; added in contract 0.3.2 |
 
 Phases φ: buy phase (t < 0), 0–15 s, 15–30 s, 30–60 s, 60 s+; "post-plant" is a flag on any t after the plant.
 
@@ -362,7 +412,11 @@ league-baseline forecaster: the same patterns as Binomial(N, p₀), p₀ = (k + 
 side (habits without the player: agent, ability, zone, phase over rounds that agent was played). The league rate is
 static and corpus-wide (`LeagueRates` in `src/shared/backtest/calibration.ts`): all teams and all dates of the build,
 including the target team and the target map, **not** cut at t₀. That favours the baseline, so the model's gain can
-only be understated; the calibration share does not use it. The share is shown whatever it is: the Method page says
+only be understated; the calibration share does not use it. The calibration figure plots **randomised** coverage per
+level (a count on a band's edge counts as inside only with the probability that edge carries, so discrete bands
+cannot flatter the model); its 80 % point (78.7 % on the Cloud9 scope) is therefore not the share of forecasts inside
+their discrete 80 % band (80.7 %, 3,132 of 3,881; the bands carry 82.4 % on average). Both are shown with this reason on
+the Backtest screen and the Method page. The share is shown whatever it is: the Method page says
 whether it is inside 75–85 % (`withinTarget`) and, outside, that the bands are miscalibrated on that build. The model
 was changed once for this (C-2, §7.2). Expected size: several hundred targets, a few thousand forecasts.
 
@@ -384,6 +438,35 @@ the hero. Also offered: :3 split 4 Aug 2026, SEN Otters split 17 Aug 2026, and V
 concept phase's 6 of 11 was a placeholder); the 3 misses: Viper Poison Cloud into C Window 0 of 12 (expected 8.5),
 Operator bought 0 of 12 (expected 4.9), first kill 10 of 12 (expected 7.2); alert after round 6. The screen copy is
 generated from whatever the frozen brief scores.
+
+### 7.6 Self-scout readability (M16, added 18 Dec, option 1 of proposals/P2)
+
+- **Definition.** §7.1–7.2 with a team as the forecast team over its own maps: every map of the team that has a brief
+  (≥ 10 training rounds on the side from ≥ 2 maps, the brief's own sample rule; §7.3 keeps ≥ 40), not GRID-flagged,
+  regulation rounds; brief frozen from the earlier maps only, scored on the map. Counted: the targets whose map is in
+  the team's current roster era (≥ 4 of the latest five). "An opponent with this tool would have called k of K of your
+  patterns on your last M maps" (k = forecasts inside the 80 % band, K = scored forecasts, M = target maps); per map and
+  side on the Board, team-wide on Method and in the tile's last line. Thin and hidden per §5.1 on (k, K, M).
+- **Interval:** cluster bootstrap over the target maps (2,000 resamples, percentile 95 %), seeded per team, map and side,
+  so every build writes the same numbers (`src/shared/stats/bootstrap.ts`).
+- **League gain:** mean per forecast of ln P(actual) under the brief minus under the §7.3 league baseline (same static
+  league rates), with the same bootstrap. The share called alone does not measure readability: a calibrated forecaster
+  lands about 80 % inside its 80 % bands for every team, readable or not; the gain says how much better the team's own
+  earlier maps predicted it than the league did.
+- **Computed in prep** (`readabilityFiles` in `src/shared/backtest/readability.ts`, 11 s on the Cloud9 scope) into the
+  0.3.2 files (§4.2): measured, the self-scout backtests of one team on one map take 50–240 ms in Node (Cloud9 on Lotus:
+  17 targets), too slow for a < 100 ms view switch, and the league gain and the corpus check need every team's shards.
+- **Corpus check (Method §8):** each team's §7.3 targets (≥ 40 training rounds) in date order, split at the middle map
+  into an earlier and a later half of its season; Spearman ρ of the team scores between the halves across the teams
+  with ≥ 2 maps in each half, 95 % interval by resampling teams. Cloud9 scope, 18 Dec: **18 teams; share called ρ = 0.07
+  (95 % CI −0.48 to 0.57), league gain ρ = 0.04 (−0.47 to 0.49)**: neither ranking holds between halves, so a team's
+  readability is reported as the record of its past maps, not as a fixed trait. Calibration by training size (all
+  teams' self-scout forecasts): 10–19 rounds 77.1 % inside (bands carry 83.4 %, 1,120 forecasts), 20–39 rounds 79.2 %
+  (82.5 %, 5,153), ≥ 40 rounds 80.7 % (82.4 %, 3,881): briefs from few rounds are a little too narrow.
+- **Cloud9 GC (Cloud9 scope, 18 Dec):** 107 of 142 forecasts called on 8 maps (75.4 %, 95 % CI 66.9–83.7 %; the bands
+  expected 82.9 %), league gain +0.88 nats a forecast (0.33 to 1.37). Cloud9 (VCT 2025): 316 of 414 on 26 maps (76.3 %,
+  70.9–81.3 %), +0.27 nats (0.10 to 0.44). The featured briefs' hashes and the §7.3 calibration (share80 0.8070) are
+  unchanged by this addition.
 
 ## 8. Public demo, repository and the GRID licence
 
@@ -507,7 +590,7 @@ this way.
 |---|---|
 | **Lead** | `package.json`, lockfile, `tsconfig*.json`, `vite.config.ts`, `.gitignore`, `.github/**`, `.idea/**`, `.run/**`, `.junie/**`, `src/shared/contract/**`, `README.md`, `LICENSE`, `SPEC.md`, `DATA.md`, `JETBRAINS.md`, `PLAN.md`, `docs/AI_WORKFLOW.md`, `docs/jetbrains/**` except inspections, `proposals/` merges |
 | **A** pipeline and metrics | `pipeline/**`, `src/shared/metrics/**`, `src/shared/stats/**`, `src/shared/abilities/**`, `tools/prep.mjs`, `tools/make-fixtures.ts`, `tests/fixtures/**`, `http/**` (WebStorm HTTP checks of the shards) |
-| **B** map and Board | `src/client/map/**`, `src/client/screens/board/**`, `src/client/styles/map.css` |
+| **B** map and Board | `src/client/map/**`, `src/client/screens/board/**`, `src/client/replay/**` (round replay, §2.8), `src/client/styles/map.css` |
 | **C** counters and backtest | `src/shared/backtest/**`, `src/shared/calls/**`, `src/client/screens/counters/**`, `src/client/screens/backtest/**` |
 | **D** app shell, brief and PDF | `index.html`, `src/client/main.tsx`, `src/client/app/**` (router, store, top bar, picker, scope panel), `src/client/ui/**` (shared components), `src/client/styles/**` except `map.css`, `src/client/screens/brief/**`, `src/client/screens/method/**`, `public/fonts/**`, `tools/pdf.mjs` |
 | **E** QA | `tools/qa/**`, `tools/lib/browser.mjs`, `tools/check-no-data.mjs`, `tests/e2e/**`, `docs/qa/**`, `docs/jetbrains/inspections/**`, `shots/**` |

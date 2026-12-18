@@ -1,7 +1,9 @@
 // Receipts drawer (SPEC §2.2): the rounds behind a pinned marker, dot or the collision box, in D's Drawer and
 // DataTable. Rows against the home team are marked; GRID-flagged sessions carry their tag. Esc or × closes it.
+// Every row's ▶ time opens the round replay at that moment (src/client/replay/).
 import type { TeamMapShard } from '../../../shared/contract/index.ts';
-import { DataTable, Drawer, Glyph, Result, Tag, VodTime, fmtDate, type Column } from '../../ui/index.ts';
+import { DataTable, Drawer, Glyph, Result, Tag, VodTime, fmtDate, fmtRoundTime, type Column, type TagKind } from '../../ui/index.ts';
+import { openReplay } from '../../replay/open.ts';
 
 export interface ReceiptRow {
   shard: TeamMapShard;
@@ -22,8 +24,8 @@ export interface ReceiptGroup {
 export interface ReceiptsView {
   title: string;
   sub: string;
-  /** The league rate and the backtest verdict of a pinned setup, each a short block under `sub`. */
-  notes?: { kind: 'league' | 'held' | 'miss'; lines: string[] }[];
+  /** The league rate and the backtest verdict of a pinned setup, each a short block under `sub` (`cap` overrides its heading). */
+  notes?: { kind: 'league' | 'held' | 'miss'; lines: string[]; cap?: string }[];
   colour?: string | undefined;
   groups: ReceiptGroup[];
 }
@@ -38,14 +40,26 @@ export function sortRows<T extends ReceiptRow>(rows: T[]): T[] {
   });
 }
 
-export function Receipts({ view, homeId, homeShort, onClose }: { view: ReceiptsView | undefined; homeId: string; homeShort: string; onClose: () => void }) {
+export interface ReceiptsProps {
+  view: ReceiptsView | undefined;
+  /** The other team of the matchup: rows of the scouted team against it are marked ("vs C9 GC"). */
+  vsId: string;
+  vsShort: string;
+  /** Which row team is the scouted one ('them' normally, 'us' in "Scout yourself") and the tag colour of the mark. */
+  scouted?: 'us' | 'them';
+  vsKind?: TagKind;
+  onClose: () => void;
+}
+
+export function Receipts({ view, vsId, vsShort, scouted = 'them', vsKind = 'c9', onClose }: ReceiptsProps) {
+  const vsUs = (r: ReceiptRow) => r.team === scouted && game(r).opp === vsId;
   const columns: Column<ReceiptRow>[] = [
     { key: 'date', label: 'Date', width: '62px', render: (r) => fmtDate(game(r).date, { year: false }) },
     {
       key: 'opp', label: 'Opponent', render: (r) => (
         <>
           <span class="rc-opp">{game(r).oppName}</span>
-          {r.team === 'them' && game(r).opp === homeId && <> <Tag kind="c9">vs {homeShort}</Tag></>}
+          {vsUs(r) && <> <Tag kind={vsKind}>vs {vsShort}</Tag></>}
           {game(r).flagged && <> <Tag kind="flagged" title="GRID marked this session invalid; it passes our usable-map checks">flagged</Tag></>}
         </>
       ),
@@ -53,7 +67,10 @@ export function Receipts({ view, homeId, homeShort, onClose }: { view: ReceiptsV
     { key: 'round', label: 'Round', num: true, width: '52px', render: (r) => `R${round(r).r}` },
     { key: 'what', label: 'What happened', render: (r) => <span class="rc-what">{r.what}</span> },
     { key: 'res', label: 'Result', width: '58px', align: 'center', render: (r) => <Result good={round(r).won === (r.team === 'us')}>{round(r).won ? 'WON' : 'LOST'}</Result> },
-    { key: 't', label: 'Time', width: '64px', align: 'right', render: (r) => <VodTime t={r.t} /> },
+    {
+      key: 't', label: 'Replay', width: '68px', align: 'right',
+      render: (r) => <VodTime t={r.t} text={fmtRoundTime(r.t)} qa="replay-open" label={`Replay R${round(r).r} vs ${game(r).oppName} from ${r.t < 0 ? 'the buy phase' : 'this moment'}`} onClick={() => openReplay({ team: r.shard.team, map: r.shard.map, key: game(r).key, r: round(r).r }, r.t)} />,
+    },
   ];
   return (
     <Drawer
@@ -68,7 +85,7 @@ export function Receipts({ view, homeId, homeShort, onClose }: { view: ReceiptsV
           <p class="note rc-sub">{view.sub}</p>
           {view.notes?.map((n, i) => (
             <div key={i} class={`rc-note rc-note-${n.kind}`} data-qa={n.kind === 'league' ? 'receipts-league' : 'receipts-track'}>
-              <div class="cap">{n.kind === 'league' ? 'Against the league' : 'Track record · frozen-brief backtest'}</div>
+              <div class="cap">{n.cap ?? (n.kind === 'league' ? 'Against the league' : 'Track record · frozen-brief backtest')}</div>
               {n.lines.map((l, k) => <p key={k} class="note">{l}</p>)}
             </div>
           ))}
@@ -81,8 +98,8 @@ export function Receipts({ view, homeId, homeShort, onClose }: { view: ReceiptsV
               rowKey={(r, i) => `${r.round}-${i}`}
               initial={12}
               maxHeight={560}
-              mark={(r) => !!r.hot || (r.team === 'them' && game(r).opp === homeId)}
-              markLabel={`Against ${homeShort}`}
+              mark={(r) => !!r.hot || vsUs(r)}
+              markLabel={`Against ${vsShort}`}
             />
           ))}
         </div>

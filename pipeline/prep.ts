@@ -2,7 +2,8 @@
 //  [--debug-png <dir>]` (SPEC §4.1, DATA §13). Streams the scope's series through the worker pool (rollback replay,
 // round model, supplement join), checks every usable map against meta/, calibrates the landing model, draws map
 // outlines from recorded positions and writes the client data to the git-ignored public/data/:
-//   index.json, manifest.json, model-card.json, maps/<map>.json, baselines/<map>.json, t/<team>/<map>.json.
+//   index.json, manifest.json, model-card.json, maps/<map>.json, baselines/<map>.json, t/<team>/<map>.json,
+//   calibration.json, backtests/<key>.json, readability.json, t/<team>/history.json, t/<team>/readability.json.
 // The console and the report print counts only, never records (SPEC §8).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -15,6 +16,7 @@ import {
 } from '../src/shared/contract/index.ts';
 import { LeagueRates, backtestTeam, summarizeCalibration } from '../src/shared/backtest/calibration.ts';
 import { freezeBrief } from '../src/shared/backtest/brief.ts';
+import { readabilityFiles } from '../src/shared/backtest/readability.ts';
 import { historyFromShards } from '../src/shared/backtest/training.ts';
 import { checkShardBudget, findForbiddenContent } from '../src/shared/contract/validate.ts';
 import { ABILITIES, abilityInfo, slotKey } from '../src/shared/abilities/catalogue.ts';
@@ -359,6 +361,13 @@ async function main(): Promise<void> {
   }
   const tBacktest = lap();
 
+  // Self-scout readability (SPEC §5 M16, §7.6): every team's frozen briefs scored on its own maps, the same league
+  // rates as the calibration; one small index (all teams, the corpus stability check) and one file per team.
+  const readability = readabilityFiles(byTeam, { league });
+  out.json('readability.json', readability.index);
+  for (const r of readability.teams) out.json(`t/${r.team}/readability.json`, r);
+  const tReadability = lap();
+
   const card = modelCard(calibrations, estimator, builtAt);
   out.json('model-card.json', card);
   const index = indexForFeatured;
@@ -387,15 +396,16 @@ async function main(): Promise<void> {
       series: tasks.length, seriesErrors: errors.length, usableMaps: usable.length, mapsPassed: summary.passed,
       mapsFailed: summary.failed, gamesSharded, shards: shardCount, shardsOverBudget: overBudget, teams: index.teams.length,
       maps: Object.keys(geometry).length, castsWritten, seriesWithoutFeed, featuredBacktests,
-      calibrationForecasts: calibration.forecasts, seconds: lap(),
+      calibrationForecasts: calibration.forecasts, readabilityTeams: Object.keys(readability.index.teams).length, seconds: lap(),
     },
     hashes: out.hashes,
   };
   out.json('manifest.json', manifest);
 
   const report = {
-    scope, counts: manifest.counts, seconds: { pool: tPool, calibration: tCal - tPool, geometry: tGeo - tCal, shards: tShards - tGeo, backtest: tBacktest - tShards, total: lap() },
+    scope, counts: manifest.counts, seconds: { pool: tPool, calibration: tCal - tPool, geometry: tGeo - tCal, shards: tShards - tGeo, backtest: tBacktest - tShards, readability: tReadability - tBacktest, total: lap() },
     backtestCalibration: { forecasts: calibration.forecasts, maps: calibration.maps, targets: calibration.targets, share80: calibration.share80, withinTarget: calibration.withinTarget, logScore: calibration.logScore },
+    readability: { teams: Object.keys(readability.index.teams).length, stability: readability.index.stability, byTraining: readability.index.byTraining },
     errors: errors.slice(0, 5).map((e) => ({ seriesId: e.task.seriesId, error: e.error.split('\n')[0] })),
     check: { ...summary, failing: summary.failing.length },
     supplement: { ...supplement, castsInFeeds: casts },

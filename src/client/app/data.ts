@@ -1,7 +1,7 @@
 // Loading the static files `npm run prep` writes to public/data/ (SPEC §4.2). Each file is one cached signal of a
 // Load state; components read `.value` and re-render when it arrives. No other requests are made at runtime.
 import { computed, effect, signal, type ReadonlySignal, type Signal } from '@preact/signals';
-import type { Baselines, Index, IndexTeam, Manifest, MapGeometry, MapId, ModelCard, TeamMapShard } from '../../shared/contract/index.ts';
+import type { Baselines, Index, IndexTeam, Manifest, MapGeometry, MapId, ModelCard, ReadabilityIndex, TeamMapShard, TeamReadability } from '../../shared/contract/index.ts';
 import { scopeDefaults } from './store.ts';
 
 export type Load<T> =
@@ -21,6 +21,8 @@ export const paths = {
   geometry: (map: MapId) => `maps/${map}.json`,
   shard: (team: string, map: MapId) => `t/${team}/${map}.json`,
   baselines: (map: MapId) => `baselines/${map}.json`,
+  readability: 'readability.json',
+  teamReadability: (team: string) => `t/${team}/readability.json`,
 } as const;
 
 const cache = new Map<string, Signal<Load<unknown>>>();
@@ -80,6 +82,14 @@ export function optional<T>(path: string): Optional<T> {
 /** League baselines of a map (SPEC §5 M14; the league rate next to a habit), when the build has them. */
 export function baselines(map: MapId): Optional<Baselines> {
   return optional<Baselines>(paths.baselines(map));
+}
+
+/** Self-scout readability of every team and the corpus stability check (SPEC §7.6), when the build has it. */
+export const readabilityIndex = computed(() => optional<ReadabilityIndex>(paths.readability));
+
+/** A team's own frozen briefs scored on its own maps (SPEC §7.6): "Scout yourself" and "Break your own habit". */
+export function teamReadability(team: string): Optional<TeamReadability> {
+  return optional<TeamReadability>(paths.teamReadability(team));
 }
 
 const teamsById = computed(() => {

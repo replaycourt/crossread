@@ -1,6 +1,8 @@
 # P2 proposal: round replay from receipts, and a self-scout predictability score
 
-Status: proposal only, nothing built. Written 17 Dec 2026 after the rival review (`../COMPETITION-2026-12-17.md` §4,
+Status (18 Dec): **built** — A level 1 (events only, no data change; SPEC §2.8, `src/client/replay/`) and B option 1
+(`src/shared/backtest/readability.ts`, contract 0.3.2 files; SPEC §5 M16, §7.6). Level 2 and options 2–3 are not built.
+Original status: proposal only, nothing built. Written 17 Dec 2026 after the rival review (`../COMPETITION-2026-12-17.md` §4,
 gaps 3 and 4: Cirrus, duongnq/sightline and Scrubless replay every evidence round; Scout Brief, Sightline and SHIFT give
 a single "how readable are we" number). Estimates are focused hours for one agent, tests and screenshots included.
 

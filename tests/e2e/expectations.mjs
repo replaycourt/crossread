@@ -30,6 +30,7 @@ export const REGIONS = {
     ['calls', 1, 'C', 'Three calls for the rematch'],
     ['league', 3, 'B', 'league rate of the other teams next to the Read tiles (or why there is none)'],
     ['track-record', 0, 'B', 'featured backtest line "k of K forecasts held" (featured matchups with a backtest only)'],
+    ['self-switch', 1, 'B', '"Scout yourself" switch: the home team\'s own setups, readability and records (SPEC §2.2, §7.6)'],
   ],
   counters: [
     ['counter-card', 3, 'C', '3–5 counter cards'],
@@ -37,6 +38,8 @@ export const REGIONS = {
     ['receipts', 1, 'C', 'receipts table per card'],
     ['your-call', 1, 'C', '"Your call · Cloud9 GC" box'],
     ['league', 1, 'C', 'league line under each counter\'s evidence (or why there is none)'],
+    ['own-habit', 1, 'C', '"Break your own habit" card: the home team\'s most forecastable habit with its receipts (or why there is none)'],
+    ['replay-open', 1, 'C', '▶ on the receipts: opens the round replay (SPEC §2.8)'],
   ],
   backtest: [
     ['forecast-table', 1, 'C', 'forecast table'],
@@ -45,6 +48,7 @@ export const REGIONS = {
     ['rounds-strip', 1, 'C', 'rounds strip'],
     ['model-check', 1, 'C', 'model-check (calibration) line'],
     ['frozen-hash', 1, 'C', 'frozen-brief hash and cut-off'],
+    ['replay-open', 1, 'C', '▶ on each round of the strip: opens the round replay (SPEC §2.8)'],
   ],
   brief: [
     ['brief-page', 2, 'D', 'two print pages in the preview'],
@@ -64,7 +68,7 @@ export const SCREEN_OWNER = { board: 'B', counters: 'C', backtest: 'C', brief: '
 /** Owner of a source path (SPEC §12 table), for build failures and stack traces. */
 export function ownerOf(path) {
   const p = String(path).replaceAll('\\', '/');
-  if (/src\/client\/map\/|src\/client\/screens\/board\/|src\/client\/styles\/map\.css/.test(p)) return 'B';
+  if (/src\/client\/map\/|src\/client\/screens\/board\/|src\/client\/styles\/map\.css|src\/client\/replay\//.test(p)) return 'B';
   if (/src\/shared\/(backtest|calls)\/|src\/client\/screens\/(counters|backtest)\//.test(p)) return 'C';
   if (/src\/client\/(app|ui|styles)\/|src\/client\/main\.tsx|src\/client\/screens\/(brief|method)\/|index\.html|tools\/pdf\.mjs/.test(p)) return 'D';
   if (/pipeline\/|src\/shared\/(metrics|stats|abilities)\/|tests\/fixtures\//.test(p)) return 'A';

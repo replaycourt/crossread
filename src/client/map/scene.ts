@@ -72,14 +72,68 @@ export interface Scene {
   plants: ScenePoint[];
   /** Plants belong to the attacking side: our blue or their orange. */
   plantColour?: string;
+  /** First contacts: Cloud9's blue (default), the opponent's orange in "Scout yourself". */
+  contactColour?: string;
   opKills: SceneLine[];
   collision?: SceneCollision;
   layers: { utility: boolean; contacts: boolean; plants: boolean; operator: boolean };
   /** Round-clock window [from, to] (s); ends at or beyond −30 / 100 are open. Contacts and kills outside are dimmed. */
   window: [number, number];
+  /** One round replayed over time (src/client/replay/): drawn instead of the scouting layers. */
+  round?: SceneRound;
 }
 
-export type HitKind = 'setup' | 'contact' | 'plant' | 'op' | 'collision';
+/** A cast of the replayed round: cast spot, and its estimated landing, placed point or wall end when it has one. */
+export interface SceneRoundCast {
+  id: string;
+  t: number;
+  cx: number;
+  cy: number;
+  lx?: number;
+  ly?: number;
+  method: LandingMethod;
+  /** P80 halo (cm) of an estimated landing; dashed for borrowed calibrations and 1 Hz casts. */
+  r80?: number;
+  dashed: boolean;
+  colour: string;
+}
+
+export interface SceneRoundKill {
+  id: string;
+  t: number;
+  /** Killer and victim positions (either may be absent: then the line, or the whole kill, stays off the map). */
+  kx?: number;
+  ky?: number;
+  vx?: number;
+  vy?: number;
+  /** The killer's team colour. */
+  colour: string;
+  first: boolean;
+}
+
+export interface SceneRoundPoint {
+  id: string;
+  t: number;
+  x: number;
+  y: number;
+  colour: string;
+}
+
+/**
+ * The replayed round at time `t`: only events at or before t are drawn, the newest ones emphasised (they fade into the
+ * picture over a few seconds). Players are never drawn between events: GRID has no movement track.
+ */
+export interface SceneRound {
+  t: number;
+  casts: SceneRoundCast[];
+  kills: SceneRoundKill[];
+  contacts: SceneRoundPoint[];
+  plant?: SceneRoundPoint;
+  /** Hovered event (map or feed): ringed. */
+  focus?: string | undefined;
+}
+
+export type HitKind = 'setup' | 'contact' | 'plant' | 'op' | 'collision' | 'event';
 
 export interface Hit {
   kind: HitKind;

@@ -10,7 +10,7 @@ import {
   IDENTITY_VIEW, clampView, cmToPx, fitBox, ringsUvBox, scaleBar, worldToScreen, zoomAt, type Projection, type View,
 } from './transform.ts';
 import { MAP, alpha } from './palette.ts';
-import { JITTER, hitKey, inSceneWindow, jitterIndex, type Hit, type Scene } from './scene.ts';
+import { JITTER, hitKey, inSceneWindow, jitterIndex, type Hit, type Scene, type SceneRound } from './scene.ts';
 import { keepFree, placeChips, type Box } from './place.ts';
 import '../styles/map.css';
 
@@ -154,6 +154,18 @@ export function MapView({ geo, scene, pinned, onPick, tip, label, width, height,
         best.hit = hit;
       }
     };
+    if (scene.round) {
+      // the replayed round: crosses, the plant and contacts win over the casts under them
+      const q = projOf(proj);
+      const rd = scene.round;
+      const at = (wx: number, wy: number): [number, number] => [q.X(wy), q.Y(wx)];
+      for (const k of rd.kills) if (k.t <= rd.t && k.vx !== undefined && k.vy !== undefined) consider({ kind: 'event', id: k.id }, ...at(k.vx, k.vy), 9);
+      if (rd.plant && rd.plant.t <= rd.t) consider({ kind: 'event', id: rd.plant.id }, ...at(rd.plant.x, rd.plant.y), 10);
+      for (const c of rd.contacts) if (c.t <= rd.t) consider({ kind: 'event', id: c.id }, ...at(c.x, c.y), 9);
+      if (best.hit) return best.hit;
+      for (const c of rd.casts) if (c.t <= rd.t) consider({ kind: 'event', id: c.id }, ...at(c.lx ?? c.cx, c.ly ?? c.cy), 7);
+      return best.hit;
+    }
     for (const c of overlay.chips) {
       if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) return c.kind === 'collision' ? { kind: 'collision', id: 'collision' } : { kind: 'setup', id: c.id };
     }
@@ -595,6 +607,7 @@ export function drawData(ctx: CanvasRenderingContext2D, scene: Scene, p: Project
   const dotR = Math.max(1, Math.min(2.4, q.s * 60));
   let points = 0;
   if (scene.layers.utility) points += drawUtility(ctx, scene, q, dotR, activeKey);
+  if (scene.round) points += drawRound(ctx, scene.round, q, activeKey);
 
   // their Operator: kill lines from the holder's spot to the victim, dimmed outside the window
   if (scene.layers.operator && scene.opKills.length) {
@@ -668,7 +681,7 @@ export function drawData(ctx: CanvasRenderingContext2D, scene: Scene, p: Project
         ctx.arc(x, y, r, 0, TAU);
       }
       ctx.globalAlpha = pass ? 1 : 0.3;
-      ctx.fillStyle = MAP.c9;
+      ctx.fillStyle = scene.contactColour ?? MAP.c9;
       ctx.fill();
       ctx.globalAlpha = pass ? 1 : 0.5;
       ctx.lineWidth = 2.2;
@@ -681,7 +694,7 @@ export function drawData(ctx: CanvasRenderingContext2D, scene: Scene, p: Project
       if (activeKey !== `contact:${c.id}`) continue;
       ctx.beginPath();
       ctx.arc(q.X(c.y + jy(i, 17)), q.Y(c.x + jx(i, 17)), r + 5, 0, TAU);
-      ctx.strokeStyle = MAP.c9;
+      ctx.strokeStyle = scene.contactColour ?? MAP.c9;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -832,5 +845,211 @@ function drawUtility(ctx: CanvasRenderingContext2D, scene: Scene, q: Proj, dotR:
     points += s.casts.length * 2;
   }
   ctx.globalAlpha = 1;
+  return points;
+}
+
+// =====================================================================================================================
+// The replayed round (src/client/replay/): only events at or before the replay time, the newest emphasised. Glyphs as
+// on the Board: estimated landings with their P80 halo (dashed when borrowed or 1 Hz), walls as lines, placed points,
+// map-targeted and self abilities as a ring at the cast spot only; kills as killer → victim lines with ✕ at the victim;
+// first contacts as ● and the plant as ◆, in the team colours.
+
+/** Seconds an event stays emphasised after it happens. */
+const FRESH_S = 2.2;
+/** Opacity of an event `age` seconds old: 1 when new, easing to `settle` over `span` seconds. */
+const fade = (age: number, settle: number, span: number) => (age < 0 ? 0 : 1 - (1 - settle) * Math.min(1, age / span));
+
+function cross(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.moveTo(x - r, y - r);
+  ctx.lineTo(x + r, y + r);
+  ctx.moveTo(x + r, y - r);
+  ctx.lineTo(x - r, y + r);
+}
+
+function drawRound(ctx: CanvasRenderingContext2D, rd: SceneRound, q: Proj, activeKey: string): number {
+  const t = rd.t;
+  const focus = (id: string) => rd.focus === id || activeKey === `event:${id}`;
+  let points = 0;
+  ctx.lineCap = 'round';
+  // halos of estimated landings first, under everything else
+  for (const c of rd.casts) {
+    const age = t - c.t;
+    if (age < 0 || c.r80 === undefined || c.lx === undefined || c.ly === undefined) continue;
+    const a = fade(age, 0.55, 6);
+    const x = q.X(c.ly);
+    const y = q.Y(c.lx);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = alpha(c.colour, 0.09);
+    ctx.beginPath();
+    ctx.arc(x, y, q.s * c.r80, 0, TAU);
+    ctx.fill();
+    ctx.setLineDash(c.dashed ? [3, 5] : []);
+    ctx.strokeStyle = c.colour;
+    ctx.globalAlpha = a * 0.55;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const c of rd.casts) {
+    const age = t - c.t;
+    if (age < 0) continue;
+    const a = fade(age, 0.55, 6);
+    const ax = q.X(c.cy);
+    const ay = q.Y(c.cx);
+    let px = ax;
+    let py = ay;
+    ctx.strokeStyle = c.colour;
+    ctx.fillStyle = c.colour;
+    if (c.lx !== undefined && c.ly !== undefined) {
+      const bx = q.X(c.ly);
+      const by = q.Y(c.lx);
+      px = bx;
+      py = by;
+      if (c.method === 'wall') {
+        const g = ctx.createLinearGradient(ax, ay, bx, by);
+        g.addColorStop(0, alpha(c.colour, 0.95));
+        g.addColorStop(1, alpha(c.colour, 0.25));
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = g;
+        ctx.lineWidth = focus(c.id) ? 4.5 : 3.2;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.strokeStyle = c.colour;
+      } else {
+        ctx.globalAlpha = a * 0.7;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash(c.method === 'placed' ? [] : [4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        if (c.method === 'placed') ctx.lineTo(bx, by);
+        else ctx.quadraticCurveTo((ax + bx) / 2 - (by - ay) * 0.12, (ay + by) / 2 + (bx - ax) * 0.12, bx, by);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(bx, by, focus(c.id) ? 5 : 3.6, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = a * 0.75;
+      ctx.beginPath();
+      ctx.arc(ax, ay, 2.4, 0, TAU);
+      ctx.fill();
+    } else {
+      // cast spot only (map-targeted, self, travelling, or thrown without a calibration): a ring, never a fake point
+      ctx.globalAlpha = a;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(ax, ay, focus(c.id) ? 6 : 4.4, 0, TAU);
+      ctx.stroke();
+    }
+    if (age < FRESH_S) {
+      const k = age / FRESH_S;
+      ctx.globalAlpha = (1 - k) * 0.8;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 5 + k * 12, 0, TAU);
+      ctx.stroke();
+    }
+    points++;
+  }
+  // kills: killer → victim lines with the killer's spot, the crosses come last (on top)
+  ctx.lineWidth = 1.6;
+  for (const k of rd.kills) {
+    const age = t - k.t;
+    if (age < 0 || k.kx === undefined || k.ky === undefined || k.vx === undefined || k.vy === undefined) continue;
+    const a = fade(age, 0.3, 8);
+    ctx.globalAlpha = a * (focus(k.id) ? 1 : 0.85);
+    ctx.strokeStyle = k.colour;
+    ctx.lineWidth = focus(k.id) ? 2.4 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(q.X(k.ky), q.Y(k.kx));
+    ctx.lineTo(q.X(k.vy), q.Y(k.vx));
+    ctx.stroke();
+    ctx.globalAlpha = a * 0.9;
+    ctx.fillStyle = k.colour;
+    ctx.beginPath();
+    ctx.arc(q.X(k.ky), q.Y(k.kx), 2.6, 0, TAU);
+    ctx.fill();
+  }
+  // first contacts (●) and the plant (◆)
+  for (const c of rd.contacts) {
+    if (t < c.t) continue;
+    const x = q.X(c.y);
+    const y = q.Y(c.x);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.colour;
+    ctx.strokeStyle = MAP.bg;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 6.2, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = c.colour;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 9.5, 0, TAU);
+    ctx.stroke();
+    points++;
+  }
+  if (rd.plant && t >= rd.plant.t) {
+    const x = q.X(rd.plant.y);
+    const y = q.Y(rd.plant.x);
+    const r = 8.5;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = MAP.bg;
+    ctx.strokeStyle = rd.plant.colour;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r, y);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    points++;
+  }
+  for (const k of rd.kills) {
+    const age = t - k.t;
+    if (age < 0 || k.vx === undefined || k.vy === undefined) continue;
+    const x = q.X(k.vy);
+    const y = q.Y(k.vx);
+    const r = k.first ? 6.5 : 5;
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    cross(ctx, x, y, r);
+    ctx.strokeStyle = MAP.bg;
+    ctx.lineWidth = 5.2;
+    ctx.stroke();
+    ctx.strokeStyle = k.colour;
+    ctx.lineWidth = k.first ? 2.8 : 2.3;
+    ctx.stroke();
+    if (age < FRESH_S || focus(k.id)) {
+      const f = focus(k.id) ? 0 : age / FRESH_S;
+      ctx.globalAlpha = (1 - f) * 0.85;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x, y, 9 + f * 12, 0, TAU);
+      ctx.stroke();
+    }
+    points++;
+  }
+  // the focused contact, plant or cast gets a ring
+  const ring = (x: number, y: number, colour: string, r: number) => {
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.stroke();
+  };
+  for (const c of rd.contacts) if (t >= c.t && focus(c.id)) ring(q.X(c.y), q.Y(c.x), c.colour, 13);
+  if (rd.plant && t >= rd.plant.t && focus(rd.plant.id)) ring(q.X(rd.plant.y), q.Y(rd.plant.x), rd.plant.colour, 14);
+  for (const c of rd.casts) if (t >= c.t && focus(c.id)) ring(q.X(c.ly ?? c.cy), q.Y(c.lx ?? c.cx), c.colour, 10);
+  ctx.globalAlpha = 1;
+  ctx.lineCap = 'butt';
   return points;
 }

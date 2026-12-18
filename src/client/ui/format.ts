@@ -28,6 +28,11 @@ export function fmtClock(t: number, buyLabel = 'buy'): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** Round time with the buy phase as negative time: "0:28", "−0:12" (12 s before the barriers drop). */
+export function fmtRoundTime(t: number): string {
+  return t < 0 ? `−${fmtClock(-t)}` : fmtClock(t);
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /** ISO date → "20 Jul 2026" (UTC, the data's time zone). `year: false` → "20 Jul". */

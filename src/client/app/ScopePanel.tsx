@@ -33,8 +33,11 @@ export function ScopeChips() {
 const ERA_LABEL: Record<EraOption, string> = { current: 'Current five (≥ 4 of 5)', exact: 'Exact five', all: 'All maps' };
 const ERA_SHORT: Record<EraOption, string> = { current: '≥ 4 of 5', exact: 'Exact', all: 'All' };
 
-function eraSentence(m: Matchup): string {
-  const o = m.opp;
+/** Which team the rail's roster and rounds describe: the opponent, or the home team in the Board's "Scout yourself". */
+export type Scouted = 'opp' | 'home';
+
+function eraSentence(m: Matchup, scouted: Scouted = 'opp'): string {
+  const o = scouted === 'home' ? m.home : m.opp;
   const since = o.era.start ? `Since ${fmtDate(o.era.start)}.` : '';
   const ex = o.era.excluded.length;
   const map = mapName(m.scope.map);
@@ -45,7 +48,7 @@ function eraSentence(m: Matchup): string {
   return `${since} ${lineup} is kept out of every number: ${plural(ex, `${map} map`)} excluded.`.trim();
 }
 
-export function RosterEraCard() {
+export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted; recolour?: ((c: string) => string) | undefined } = {}) {
   const m = useReady();
   if (!m) {
     return (
@@ -55,7 +58,7 @@ export function RosterEraCard() {
       </div>
     );
   }
-  const o = m.opp;
+  const o = scouted === 'home' ? m.home : m.opp;
   return (
     <div class="panel panel-inset era-card" data-qa="roster-era">
       <div class="era-head">
@@ -71,13 +74,13 @@ export function RosterEraCard() {
       <div>
         {o.lineup.map((p) => (
           <div class="era-player" key={p.name}>
-            <span class="dot" style={{ background: p.color }} aria-hidden="true" />
+            <span class="dot" style={{ background: recolour ? recolour(p.color) : p.color }} aria-hidden="true" />
             {p.name}
             <span class={['ag', p.agent ? '' : 'none'].filter(Boolean).join(' ')}>{p.agent ?? `no ${m.scope.map} map`}</span>
           </div>
         ))}
       </div>
-      <div class="note">{eraSentence(m)}</div>
+      <div class="note">{eraSentence(m, scouted)}</div>
     </div>
   );
 }
@@ -111,7 +114,7 @@ export function EvidenceCard() {
 
 const BUY_LABEL: Record<BuyFilter, string> = { all: 'All buys', full: 'Full buy', ecoforce: 'Eco · force', pistol: 'Pistol' };
 
-export function RoundsFilter() {
+export function RoundsFilter({ scouted = 'opp' }: { scouted?: Scouted } = {}) {
   const m = useReady();
   if (!m) {
     return (
@@ -121,12 +124,13 @@ export function RoundsFilter() {
       </div>
     );
   }
-  const c = m.opp.buyCounts;
+  const t = scouted === 'home' ? m.home : m.opp;
+  const c = t.buyCounts;
   return (
     <div class="rail-block" data-qa="round-filter">
       <Cap>Rounds</Cap>
       <ChipGroup<BuyFilter>
-        label={`Rounds by ${m.opp.team.name}'s buy`}
+        label={`Rounds by ${t.team.name}'s buy`}
         value={m.scope.buy}
         options={(['all', 'full', 'ecoforce', 'pistol'] as const).map((v) => ({
           value: v,
@@ -134,7 +138,7 @@ export function RoundsFilter() {
           count: c[v],
           thin: c[v] > 0 && c[v] < 10,
           disabled: c[v] === 0 && v !== 'all',
-          title: `${fmtInt(c[v])} ${sideWord(m.opp.side)} rounds of ${m.opp.team.name} (${BUY_LABEL[v].toLowerCase()}, by their own loadout at the barrier drop)`,
+          title: `${fmtInt(c[v])} ${sideWord(t.side)} rounds of ${t.team.name} (${BUY_LABEL[v].toLowerCase()}, by their own loadout at the barrier drop)`,
         }))}
         onChange={(v) => setScope({ buy: v })}
       />
@@ -175,12 +179,15 @@ export function LandingModelCard() {
   );
 }
 
-/** The whole rail. B passes its layer switches; the rail scrolls inside its panel at 1366×768. */
-export function ScopePanel({ layers, class: cls }: { layers?: ComponentChildren; class?: string }) {
+/**
+ * The whole rail. B passes its layer switches; the rail scrolls inside its panel at 1366×768. `scouted` = 'home' (the
+ * Board's "Scout yourself") puts the home team's roster and buy counts in the rail, `recolour` its player colours.
+ */
+export function ScopePanel({ layers, class: cls, scouted = 'opp', recolour }: { layers?: ComponentChildren; class?: string; scouted?: Scouted; recolour?: ((c: string) => string) | undefined }) {
   return (
     <aside class={['panel', 'panel-scroll', 'scope-rail', cls ?? ''].filter(Boolean).join(' ')} aria-label="Scope and evidence" data-qa="scope-rail">
       <ScopeChips />
-      <RosterEraCard />
+      <RosterEraCard scouted={scouted} recolour={recolour} />
       <EvidenceCard />
       {layers && (
         <div class="rail-block" data-qa="layers">
@@ -188,7 +195,7 @@ export function ScopePanel({ layers, class: cls }: { layers?: ComponentChildren;
           {layers}
         </div>
       )}
-      <RoundsFilter />
+      <RoundsFilter scouted={scouted} />
       <LandingModelCard />
     </aside>
   );

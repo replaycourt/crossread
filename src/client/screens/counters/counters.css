@@ -72,3 +72,85 @@
   .ct-call-c { font-size: 15.5px; }
   .ct-call-d { font-size: 12px; }
 }
+
+/* ---------------------------------------------------------------- Break your own habit (OwnHabit.tsx)
+   Wide screens: a fourth, narrower card next to the three counters. Below 1800 px: a strip under them. */
+.ct-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ct-cards.with-own { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .84fr); }
+.ct-own {
+  min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px 20px;
+  border-color: var(--c9-line); background: linear-gradient(180deg, rgba(57, 135, 229, .10), rgba(57, 135, 229, .03)), var(--panel);
+}
+.ct-own > * { flex: none; }
+.ct-own.thin { background-image: var(--hatch), linear-gradient(180deg, rgba(57, 135, 229, .10), rgba(57, 135, 229, .03)); }
+.ct-own-empty { border-style: dashed; justify-content: center; }
+.ct-own-empty .note { margin: 6px 0 0; }
+.ct-own-k { color: #8fbdf0; display: inline-flex; align-items: center; gap: 6px; }
+.ct-own-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ct-own-toggle { display: none; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--c9-ink); border: 1px solid var(--c9-line); border-radius: var(--r-pill); padding: 2px 10px; white-space: nowrap; }
+.ct-own-toggle:hover { background: var(--c9-soft); color: var(--ink); }
+.ct-own-sum { display: none; font-family: var(--text); font-size: var(--fs-small); font-weight: 400; color: var(--ink-3); }
+.ct-own-sum .fig { color: var(--ink); }
+.ct-own-sum .trk { margin-left: 4px; transform: translateY(-1px); }
+.ct-own .t { font-family: var(--display); font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-tight); margin: 6px 0 6px; }
+.ct-own .p { font-size: var(--fs-ui); color: var(--ink-3); line-height: 1.42; margin: 0; }
+.ct-own .p .fig { color: var(--ink); }
+.ct-own .p .trk { transform: translateY(-1px); }
+.ct-own-bar { margin-top: 10px; }
+.ct-own-bar .bar-row { grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 54px; }
+.ct-own-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; }
+.ct-own-marks span { display: inline-flex; align-items: center; gap: 4px; }
+.ct-own-marks .ok .glyph { color: var(--good); }
+.ct-own-marks .miss .glyph { color: var(--warn); }
+.ct-own .mini {
+  display: block; width: 100%; aspect-ratio: 1.87; max-height: 230px; background: var(--map-bg, #0d141c);
+  border: 1px solid var(--line); border-radius: var(--r-tile); overflow: hidden;
+}
+.ct-own-rc { min-width: 0; }
+.ct-own-rc .table-scroll { overflow-x: auto; }
+.ct-own .opp-cell { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: middle; }
+.ct-own .opp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+@media (max-width: 1799px) {
+  .ct-cards.with-own { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; }
+  .ct-cards.with-own > .ct-own {
+    grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .62fr) minmax(0, 1.2fr);
+    gap: var(--gutter); align-items: start; padding: 12px 16px; overflow: visible;
+  }
+  .ct-cards.with-own > .ct-own-empty { display: block; }
+  .ct-own-toggle { display: inline-flex; }
+  /* folded: one line (caption, habit, its count and record, the toggle); the counters keep their height */
+  .ct-cards.with-own > .ct-own.folded { display: flex; align-items: center; padding: 8px 16px; }
+  .ct-cards.with-own > .ct-own.folded > .ct-own-text { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; width: 100%; }
+  .ct-own.folded .ct-own-head { display: contents; }
+  .ct-own.folded .ct-own-k { order: 0; flex: none; }
+  .ct-own.folded .ct-own-toggle { order: 2; margin-left: auto; flex: none; }
+  .ct-own.folded .t { order: 1; margin: 0; font-size: var(--fs-lead); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ct-own.folded .ct-own-sum { display: inline; }
+  .ct-own.folded .p, .ct-own.folded .ct-own-bar, .ct-own.folded .ct-own-marks, .ct-own.folded .ct-own-map, .ct-own.folded .ct-own-rc { display: none; }
+  .ct-own .t { font-size: var(--fs-title); margin: 4px 0; }
+  .ct-own .mini { max-height: 150px; }
+  .ct-own-bar { margin-top: 6px; }
+  .ct-own-marks { margin-top: 4px; }
+}
+@media (max-width: 1400px) {
+  .ct-cards.with-own > .ct-own { padding: 9px 12px; gap: 12px; }
+  .ct-own .t { font-size: 15.5px; }
+  .ct-own .p { font-size: 12px; line-height: 1.33; }
+  .ct-own .mini { max-height: 128px; }
+  .ct-own-bar .bar-row { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 46px; font-size: 11.5px; gap: 6px; }
+  .ct-own .rc { font-size: 11.5px; }
+  .ct-own .rc td, .ct-own .rc th { padding-left: 3px; padding-right: 3px; }
+  .ct-own .opp-name { max-width: 120px; }
+  .ct-own-marks { font-size: 11.5px; }
+}
+/* four cards side by side (≥ 1800 px): the counter cards are as narrow as at 1366, so their receipts go compact too */
+@media (min-width: 1800px) {
+  .ct-cards.with-own .ct-card .rc { font-size: 12px; table-layout: auto; }
+  .ct-cards.with-own .ct-card .rc td, .ct-cards.with-own .ct-card .rc th { padding-left: 4px; padding-right: 4px; }
+  .ct-cards.with-own .ct-card .opp-cell { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .ct-cards.with-own .ct-card .opp-name { display: block; max-width: 124px; }
+  .ct-cards.with-own .ct-card .what { display: block; white-space: normal; min-width: 96px; line-height: 1.25; }
+  .ct-cards.with-own .ct-card .res { font-size: 10.5px; padding: 1px 4px; }
+  .ct-cards.with-own .ct-card .ev .bar-row { grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 54px; }
+}

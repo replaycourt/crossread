@@ -1,6 +1,7 @@
 // Method (SPEC §2.6): data source and build, every metric with its n and N, the display thresholds, the roster era,
-// buy types, the landing model card (§6.3), the backtest method and the corpus calibration (§7), the disclosure and
-// licences (§8.4). Judges with a data background read this page; every figure on it comes from the build's files.
+// buy types, the landing model card (§6.3), the backtest method and the corpus calibration (§7), the self-scout
+// readability and its corpus check (§7.6), the disclosure and licences (§8.4). Judges with a data background read this
+// page; every figure on it comes from the build's files.
 import { useEffect } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { ModelCardEntry } from '../../../shared/contract/index.ts';
@@ -12,7 +13,9 @@ import { MIN_TRAINING_ROUNDS } from '../../../shared/backtest/backtest.ts';
 import { ALERT } from '../../../shared/backtest/deviation.ts';
 import { DEFAULT_LEVEL } from '../../../shared/backtest/score.ts';
 import { TARGET_RANGE } from '../../../shared/backtest/calibration.ts';
-import { manifest, modelCard, index } from '../../app/data.ts';
+import { RESAMPLES, SELF_MIN_TRAINING, STABILITY_MIN_MAPS_PER_HALF, type RankCheck } from '../../../shared/backtest/readability.ts';
+import { manifest, modelCard, index, readabilityIndex, teamById } from '../../app/data.ts';
+import { scope } from '../../app/store.ts';
 import { DISCLOSURE } from '../../app/disclosure.ts';
 import { linkTo, useParam } from '../../app/store.ts';
 import { calibration } from '../backtest/model.ts';
@@ -29,6 +32,7 @@ const SECTIONS = [
   ['buy', 'Buy types'],
   ['landing', 'Landing model'],
   ['calibration', 'Backtest and calibration'],
+  ['readability', 'Self-scout readability'],
   ['disclosure', 'Disclosure and licences'],
 ] as const;
 
@@ -49,6 +53,7 @@ const METRICS: [string, string, string, string, string][] = [
   ['M13', 'Conditional round win', 'rounds won by the team given a condition (e.g. "won the A duel", "planted A")', 'rounds meeting the condition', 'Counters bars, calls'],
   ['M14', 'Distinctiveness', "lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N), p = the team's rate, p₀ = the league rate, N = the team's rounds", '—', 'not computed in this build: setups rank by level, then Wilson lower bound; the league rate is shown as M15'],
   ['M15', 'League rate', "the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (the league baselines minus the team's own rounds); setups are compared on the M8 key most of their casts share", "the other teams' rounds (M8: rounds they played that agent)", 'Read tiles, setup chips, Counters, Brief: "league x %", both n/N in the tooltip; called apart only when the two 95 % intervals do not overlap'],
+  ['M16', 'Readability (self-scout)', "forecasts of the team's own frozen briefs (section 7) whose count landed inside the 80 % band (\"called\"), over the team's maps in its current roster era that had a brief: at least 10 earlier rounds on the side from at least 2 maps", 'scored forecasts of those briefs; the target maps behind them', 'Board "Scout yourself" (readability tile, setup records, three habits a scout would call), Counters "Break your own habit", section 8'],
 ];
 
 /** Terms the metric table uses (SPEC §4.3, §5). */
@@ -178,12 +183,12 @@ function ModelCardSection() {
       </div>
       <div class="m-grid2 m-fixed">
         <div>
-          <div class="cap">Placed and walls</div>
-          <p class="note">{names(fixed)}: a fixed distance along the aim, or a line of nominal length along the heading.</p>
+          <div class="cap">Placed and walls · abilities with ≥ 30 damage pairs</div>
+          <p class="note">{names(fixed)}: a fixed distance along the aim, or a line of nominal length along the heading. Every other placed ability and wall is drawn the same way; this list names only those with at least 30 cast–victim pairs in the build.</p>
         </div>
         <div>
-          <div class="cap">Never a fake point</div>
-          <p class="note">{names(none)}: map-targeted, self or travelling (or thrown with no calibration to use); drawn at the cast spot with "aimed on the map, not estimated".</p>
+          <div class="cap">Never a fake point · abilities with ≥ 30 damage pairs</div>
+          <p class="note">{names(none)}: map-targeted, self or travelling (or thrown with no calibration to use); drawn at the cast spot with "aimed on the map, not estimated". The same holds for every other ability of these kinds; this list names only those with at least 30 cast–victim pairs.</p>
         </div>
       </div>
     </>
@@ -191,6 +196,16 @@ function ModelCardSection() {
 }
 
 const lvl = (l: number) => pct(l).replace('%', ' %');
+/** "78.7%": the calibration curve's randomised coverage at one level. */
+const coverageAt = (cov: readonly { level: number; observed: number }[], level: number) => {
+  const p = cov.find((x) => Math.abs(x.level - level) < 1e-9);
+  return p ? `${Math.round(p.observed * 1000) / 10}%` : '–';
+};
+/** "ρ = 0.07 (95 % CI −0.48 to 0.57)". */
+const rhoText = (r: RankCheck) => (r.rho === null ? 'not computable: fewer than 3 teams, or no spread' : `ρ = ${signed2(r.rho)}${r.ci ? ` (95 % CI ${signed2(r.ci[0])} to ${signed2(r.ci[1])})` : ''}`);
+const signed2 = (v: number) => v.toFixed(2).replace('-', '−');
+/** "+0.88" / "−0.04" nats with a real minus sign. */
+const nats = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
 /** "−2.003": a real minus sign for the log scores. */
 const signed = (v: number) => v.toFixed(3).replace('-', '−');
 
@@ -269,6 +284,7 @@ function CalibrationSection() {
               {c.data.withinTarget ? ` Inside the ${range} target.` : ` Outside the ${range} target: the bands are miscalibrated on this build.`}
             </p>
             <p class="note">Mean log score per forecast: model {signed(c.data.logScore.model)} vs league baseline {signed(c.data.logScore.baseline)} on {fmtInt(c.data.logScore.forecasts)} forecasts (closer to 0 is better).</p>
+            <p class="note">The figure plots randomised coverage at each band level: a count on the edge of its band counts as inside only with the probability that edge carries, so the discrete bands cannot flatter the model. Its 80 % point is {coverageAt(c.data.coverage, 0.8)}; the {pct(c.data.share80)} above counts every forecast whose count fell inside its band, and those bands carry {pct(c.data.expected80)} on average. Both are right; they answer different questions.</p>
           </div>
         </div>
       ) : (
@@ -276,6 +292,85 @@ function CalibrationSection() {
           {c.state === 'loading' ? 'Loading the calibration…' : 'The corpus calibration is written by npm run prep; it is not in this build. The Backtest screen scores single matches in the browser.'}
         </p>
       )}
+    </>
+  );
+}
+
+function ReadabilitySection() {
+  const r = readabilityIndex.value;
+  const home = scope.value.home;
+  const homeName = teamById(home)?.name ?? 'the home team';
+  return (
+    <>
+      <p class="m-p">
+        <b>Definition (M16).</b> The frozen-brief backtest of section 7, run with a team as the forecast team over its own
+        maps: for each map of the team in its current roster era that has a brief (at least {SELF_MIN_TRAINING} earlier rounds on
+        the side from at least 2 earlier maps, the brief's own sample rule), freeze the brief from the earlier maps only, then
+        score that map. "An opponent with this tool would have called k of K of your patterns on your last M maps": K = the
+        scored forecasts, k = those whose count landed inside the 80 % band, M = the target maps. The Board's "Scout yourself"
+        shows it per map and side, with the record of each numbered setup; Counters shows the most forecastable habit with
+        its rounds.
+      </p>
+      <p class="m-p">
+        <b>Interval.</b> Rounds of one map are not independent (section 7.2), so the 95 % interval comes from a cluster
+        bootstrap: {fmtInt(RESAMPLES)} resamples of the target maps with replacement, each summing its maps' k and K; the
+        interval is the 2.5 % and 97.5 % percentile of k/K. The resampling is seeded per team, map and side, so every build
+        gives the same interval. Thin (hatched, never ranked) and hidden follow section 3 on k, K and M.
+      </p>
+      <p class="m-p">
+        <b>Second number: the league gain.</b> The mean, per forecast, of the brief's log score minus the league baseline's
+        (the same static league rates as in section 7.3), with the same bootstrap. Above 0: the team's own earlier maps
+        predicted it better than the league did, which is what an opponent's scouting can exploit. The share called
+        cannot say that alone: a calibrated forecaster lands about 80 % of its forecasts inside its 80 % bands for every
+        team, readable or not, because a less predictable team simply gets wider bands.
+      </p>
+      {r.state === 'ready' ? <ReadabilityFigures data={r.data} home={home} homeName={homeName} /> : (
+        <p class="note">{r.state === 'loading' ? 'Loading the readability check…' : 'The readability files are written by npm run prep (data/readability.json); this build does not have them.'}</p>
+      )}
+    </>
+  );
+}
+
+function ReadabilityFigures({ data, home, homeName }: { data: import('../../../shared/contract/index.ts').ReadabilityIndex; home: string; homeName: string }) {
+  const st = data.stability;
+  const t = data.teams[home];
+  const holds = (x: RankCheck) => x.ci !== null && x.ci[0] > 0;
+  const verdict = st.teams < 3 || (st.share.ci === null && st.gain.ci === null)
+    ? 'Too few teams have maps in both halves on this build for the check.'
+    : holds(st.share) || holds(st.gain)
+      ? 'The ranking holds between the halves for at least one of the two numbers: there is a team trait in it.'
+      : 'Neither ranking holds between the halves (both intervals include 0): read a team\'s readability as the record of its past maps, not as a fixed trait of the team.';
+  return (
+    <>
+      <div class="m-grid2 m-read">
+        <Panel variant="inset">
+          <div class="cap">Corpus check · is it a team trait?</div>
+          <p class="m-p">
+            Each team's targets with at least {st.minTraining} training rounds on the side (section 7.3), in date order, split at
+            the middle map into an earlier and a later half of its season; {fmtInt(st.teams)} teams have at least {STABILITY_MIN_MAPS_PER_HALF} maps
+            in each half. Spearman's ρ of the team scores between the halves (teams resampled for the interval):
+          </p>
+          <KV rows={[
+            ['share called', rhoText(st.share)],
+            ['league gain', rhoText(st.gain)],
+            ['mean share · earlier, later half', `${pct(st.halves.share[0])} · ${pct(st.halves.share[1])}`],
+          ]} />
+          <p class="note">{verdict}</p>
+        </Panel>
+        <Panel variant="inset">
+          <div class="cap">Briefs from few rounds · calibration by training size</div>
+          <p class="m-p">Self-scout briefs may train on as few as {SELF_MIN_TRAINING} rounds; section 7.3 needs {MIN_TRAINING_ROUNDS}. All teams' self-scout forecasts, by the training rounds behind them:</p>
+          <KV rows={data.byTraining.map((b) => [
+            `${b.from}${b.to === null ? '+' : `–${b.to - 1}`} rounds`,
+            `${pct(b.share80)} inside · the bands carry ${pct(b.expected80)} · ${fmtInt(b.forecasts)} forecasts`,
+          ] as [string, string])} />
+          {t && (
+            <p class="note">
+              {homeName}: {fmtInt(t.called)} of {fmtInt(t.forecasts)} forecasts called on {fmtInt(t.maps)} maps ({pct(t.share)}, 95 % CI {pct(t.ci[0]).replace('%', '')}–{pct(t.ci[1])}; the bands expected {pct(t.expected)}){t.gain !== null ? `, league gain ${nats(t.gain)} nats a forecast${t.gainCi ? ` (${nats(t.gainCi[0])} to ${nats(t.gainCi[1])})` : ''}` : ''}.
+            </p>
+          )}
+        </Panel>
+      </div>
     </>
   );
 }
@@ -385,7 +480,11 @@ export function MethodScreen() {
           <CalibrationSection />
         </Section>
 
-        <Section id="disclosure" cap="8 · Sources" title="Disclosure and licences">
+        <Section id="readability" cap="8 · Self-scout" title="Self-scout readability">
+          <ReadabilitySection />
+        </Section>
+
+        <Section id="disclosure" cap="9 · Sources" title="Disclosure and licences">
           <Panel variant="inset"><p class="m-p m-disc">{DISCLOSURE}</p></Panel>
           <p class="m-p">Agent and ability names: official names via valorant-api.com (community data); ability kinds are ours. No Cloud9, JetBrains, GRID or Riot logos; team names appear as data. Player names are in-game nicknames from the starter's metadata only.</p>
           <p class="m-p">Fonts (SIL Open Font License 1.1): Barlow Semi Condensed (<a href="./fonts/OFL-BarlowSemiCondensed.txt">licence</a>), Inter (<a href="./fonts/OFL-Inter.txt">licence</a>), JetBrains Mono (<a href="./fonts/OFL-JetBrainsMono.txt">licence</a>). Code: MIT. No analytics and no requests to other sites at runtime.</p>

@@ -74,8 +74,12 @@ some, a missing one fails.
 - **Board:** D: `scope`, `roster-era`, `evidence`; B: `layers`, `round-filter` (chips are `button`s inside), `landing-model`,
   `map` (the element holding canvas + SVG), `scale-bar`, `setup-marker` (each numbered marker), `round-clock`,
   `round-clock-play` (with `aria-pressed`), `the-read`, `kpi-tile` (×3), `collision-clock`; C: `calls`, `call` (each).
-- **Counters (C):** `counter-card`, `outcome-bar`, `receipts`, `your-call`.
-- **Backtest (C):** `forecast-table`, `forecast-row`, `what-changed`, `rounds-strip`, `model-check`, `frozen-hash`.
+  "Scout yourself" (18 Dec): `self-switch` (the root then carries `data-self="1"`), `readability` (the tile in The Read).
+- **Counters (C):** `counter-card`, `outcome-bar`, `receipts`, `your-call`, `own-habit` ("Break your own habit"), `replay-open`
+  (every receipt's ▶).
+- **Backtest (C):** `forecast-table`, `forecast-row`, `what-changed`, `rounds-strip`, `model-check`, `frozen-hash`, `replay-open`.
+- **Round replay (B, any screen):** `replay` (the drawer), `replay-map`, `replay-play` (with `aria-pressed`), `replay-feed`,
+  `replay-score`, `replay-speed`, `replay-honest` (the "events only" note).
 - **Brief (D):** `brief-page` (×2), `download-pdf`. **Method (D):** `method`.
 - Tooltips: `role="tooltip"` (or `data-qa="tooltip"`).
 - Optional perf hook (B): `window.__crMap = { points }` (points drawn) so the pan/zoom fps number names its load.
@@ -88,5 +92,6 @@ requests**, no `NaN`/`undefined`/`null`/`[object Object]` in visible text, no si
 the four tabs with the current one marked, the SPEC regions above; KPI tiles carry n/N and an interval; calls carry two
 n/N; map canvases painted. Once (first size): keys 1–4, tab clicks, hash keeps home/opp/map, picker opens and Esc
 closes it, ←/→ moves the round-clock window (`t` in the hash), Space plays without layout shift, tooltip on a setup
-marker, Tab stops have a visible focus style, a team outside the data shows an explanation instead of a crash, unnamed
+marker, Tab stops have a visible focus style, "Scout yourself" switches the Board and back, a receipt's ▶ opens the round replay
+(in the hash; Space plays, Esc closes), a team outside the data shows an explanation instead of a crash, unnamed
 controls / images without alt / unlabeled inputs / `lang`.

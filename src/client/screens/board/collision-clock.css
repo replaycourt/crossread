@@ -18,3 +18,11 @@
 .cc-row.hot:hover .cc-hot { fill: rgba(57, 135, 229, .12); }
 .cclock.compact .cc-site { font-size: 14px; }
 .cclock.compact .cc-us, .cclock.compact .cc-them { font-size: 11px; }
+/* "Scout yourself": blue stays Cloud9's, so the opponent's first contacts (dots) turn orange and Cloud9's opening
+   kills (crosses) blue */
+.cclock.swap .cc-dot { fill: var(--opp); }
+.cclock.swap .cc-x { stroke: var(--c9-ink); }
+.cclock.swap .cc-us { fill: #e3a181; }
+.cclock.swap .cc-them { fill: #8fbdf0; }
+.cclock.swap .cc-med.us { stroke: rgba(232, 116, 63, .55); }
+.cclock.swap .cc-med.them { stroke: rgba(143, 189, 240, .55); }

@@ -57,6 +57,7 @@ opp.meetings      // their games vs the home team, newest first
 castsInScope(opp, scope.value.t)  // indices into shard.casts
 selectTeam(team, shard, { side, era, buy, patch, before, vsTeam })   // same cut for backtests (before = t0)
 resource<T>(path) / geometry(map) / shard(team, map) / index / modelCard / teamById(id)
+teamReadability(team) / readabilityIndex   // self-scout readability (SPEC §7.6), 'absent' when the build has none
 ```
 
 ## 5. Components (`ui/index.ts`)
@@ -74,7 +75,7 @@ resource<T>(path) / geometry(map) / shard(team, map) / index / modelCard / teamB
 | `LeagueTag`, `TrackTag` | "league 6%" (other teams, n/N in its tooltip); "✓ held 20 Jul" / "▲ missed 20 Jul" (featured backtest) | `note` / `mark` from `screens/board/league.ts` / `track.ts`, `tip`, `href`, `compact` |
 | `IntervalBar`, `BarRow` | proportion bar with interval line; label · bar · n/N | `n`, `N`, `tone: 'c9'/'opp'/'neutral'`, `ci`, `thin`, `maps` |
 | `BandScale` | backtest 0–N axis, band, expected, actual | `N`, `lo`, `hi`, `expected`, `actual` |
-| `DataTable`, `Result`, `VodTime` | receipts | `columns: [{key, label, render, num, width}]`, `rows`, `rowKey`, `initial` (5), `mark` (our rounds), `caption`; `Result {good}`; `VodTime {t}` |
+| `DataTable`, `Result`, `VodTime` | receipts | `columns: [{key, label, render, num, width}]`, `rows`, `rowKey`, `initial` (5), `mark` (our rounds), `caption`; `Result {good}`; `VodTime {t, onClick, label, qa, text}` (with `onClick` a button: every receipt's ▶ opens the round replay, `qa="replay-open"`; `text` overrides the time, e.g. `fmtRoundTime`) |
 | `Tip`, `TipBody`, `tooltip` | hover info | `<Tip content={…}>el</Tip>`; canvas: `tooltip.show(clientX, clientY, content)`, `tooltip.hide()` |
 | `Drawer` | receipts drawer, picker | `open`, `onClose`, `title`, `cap`, `side: 'right'/'top'`, `width`, `actions`, `qa`; Esc closes |
 | `Switch` | layer toggles | `on`, `onChange`, `label`, `icon` |
@@ -86,7 +87,7 @@ Rules the components already apply: every proportion shows n/N and a 95 % Wilson
 and thin renders hatched with "thin: k maps"; `overlaps(a, b)` → "lead, not proof". Colour is never alone: our
 contacts are `Glyph 'contact'` (●, blue), their kills `Glyph 'kill'` (✕, orange).
 
-Format helpers: `fmtClock(t)` "0:28" / "buy", `fmtDate(iso)` "20 Jul 2026", `fmtDateShort` "07/20", `pct`, `ciText`,
+Format helpers: `fmtClock(t)` "0:28" / "buy", `fmtRoundTime(t)` "0:28" / "−0:12" (buy phase as negative time), `fmtDate(iso)` "20 Jul 2026", `fmtDateShort` "07/20", `pct`, `ciText`,
 `fmtInt`, `plural`, `fmtMetres(cm)`, `mapName`, `sideWord`, `otherSide`, `patchRange`.
 
 ## 6. QA hooks (docs/qa/README.md)
@@ -111,4 +112,18 @@ The Brief reuses B's `BoardMap`, `BoardCollisionClock`, `deriveBase` and C's `co
 <ScopePanel layers={<YourLayerSwitches />} />      // Scope chips, Roster era, Evidence, (layers), Rounds, Landing model
 ```
 Parts are exported too (`ScopeChips`, `RosterEraCard`, `EvidenceCard`, `RoundsFilter`, `LandingModelCard`) if you
-need another order.
+need another order. `<ScopePanel scouted="home" recolour={fn} />` (the Board's "Scout yourself") puts the home team's
+roster and buy counts in the rail, `recolour` maps its player colours (the first player takes Cloud9 blue).
+
+## 9. Round replay (SPEC §2.8, `src/client/replay/`)
+
+```ts
+import { openReplay } from '../../replay/open.ts';
+openReplay({ team: shard.team, map: shard.map, key: game.key, r: round.r }, t);   // from any receipt; t = where it opens
+closeReplay(); switchReplay(ref, at?);                                         // Esc closes; the strip and ‹ › switch
+```
+The route carries it on any screen: `replay=<team>.<map>.<seriesId>.<gameNumber>.<round>` and `at=<s>` (`link.ts`,
+pure and tested). `App` mounts `ReplayHost`, which loads the drawer chunk the first time a replay opens. The drawer
+draws `Scene.round` (`SceneRound`: casts, kills, contacts, the plant, the time) with MapView's `drawRound`; hover gives
+`Hit { kind: 'event' }`. The pure model (`model.ts`: `buildReplay`, `stepTime`, `lastEventAt`, `aliveAt`) is
+unit-tested.

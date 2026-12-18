@@ -14,6 +14,7 @@ import { clock, day, flip, mapLabel, sideLabel } from '../../../shared/calls/tex
 import { scope, setParam, setParams, setScope, useParam } from '../../app/store.ts';
 import { BandScale, Chip, ChipGroup, EmptyState, Glyph, Panel, Skeleton, SkeletonLines, Tag } from '../../ui/index.ts';
 import { RichText } from '../counters/RichText.tsx';
+import { openReplay } from '../../replay/open.ts';
 import { CalibrationFigure } from './CalibrationFigure.tsx';
 import { calibration, featuredFile, loadBacktest, type BacktestView } from './model.ts';
 import './backtest.css';
@@ -208,7 +209,7 @@ function ChangedPanel({ view, homeName }: { view: BacktestView; homeName: string
             {cal.state === 'ready'
               ? <>
                   <p><RichText value={modelCheck(cal.data)} /></p>
-                  <p class="note">Every eligible past map of every team, backtested like this one. Dashed diagonal = calibrated; green box = the 75–85 % target.</p>
+                  <p class="note">Every eligible past map of every team, backtested like this one. Dashed diagonal = calibrated; green box = the 75–85 % target. The curve is randomised coverage ({coverage80(cal.data)} at the 80% level): a count on a band's edge counts only by the probability the edge carries.</p>
                 </>
               : <p class="note">{cal.state === 'loading' ? 'Loading the corpus calibration…' : 'The corpus calibration is written by npm run prep (data/calibration.json); this build does not have it.'}</p>}
           </div>
@@ -217,6 +218,12 @@ function ChangedPanel({ view, homeName }: { view: BacktestView; homeName: string
       </div>
     </Panel>
   );
+}
+
+/** The calibration curve's 80 % point ("78.7%"), the randomised coverage the figure draws. */
+function coverage80(c: { coverage: { level: number; observed: number }[] }): string {
+  const p = c.coverage.find((x) => Math.abs(x.level - 0.8) < 1e-9);
+  return p ? `${Math.round(p.observed * 1000) / 10}%` : '–';
 }
 
 function AlertCard({ view }: { view: BacktestView }) {
@@ -300,7 +307,15 @@ function RoundsStrip({ view, homeName }: { view: BacktestView; homeName: string 
           const alertHere = bt.replay.first && bt.replay.first.after === i + 1;
           return (
             <div class={['rd', homeWon ? 'won' : 'lost', i >= pos ? 'future' : '', alertHere ? 'alert-here' : ''].filter(Boolean).join(' ')} key={ri}>
-              <div class="top"><span class="no num">R{r.r}</span><span class={`res ${homeWon ? 'w' : 'l'}`}>{homeWon ? 'WON' : 'LOST'}</span></div>
+              <div class="top">
+                <span class="no num">R{r.r}</span>
+                <button
+                  type="button" class="rd-play" data-qa="replay-open"
+                  aria-label={`Replay R${r.r}${fk ? ` from the first kill at ${clock(fk.t)}` : ''}`} title={`Replay R${r.r} on the map`}
+                  onClick={() => openReplay({ team: shard.team, map: shard.map, key: shard.games[r.g]!.key, r: r.r }, fk?.t)}
+                ><Glyph kind="play" size={9} /></button>
+                <span class={`res ${homeWon ? 'w' : 'l'}`}>{homeWon ? 'WON' : 'LOST'}</span>
+              </div>
               <div class="who">{fk ? fk.killer : 'no kill'}</div>
               <div class="where">{fk ? `${fk.zone ?? '?'} · ${clock(fk.t)}` : ''}</div>
               <div class="dim">{r.plant ? `planted ${r.plant.site} ${clock(r.plant.t)}` : 'no plant'}</div>

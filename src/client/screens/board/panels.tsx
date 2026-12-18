@@ -8,6 +8,8 @@ import type { LeagueNote } from './league.ts';
 import type { Track, TrackMark } from './track.ts';
 import { CollisionClock } from './CollisionClock.tsx';
 import type { ClockRow } from './model.ts';
+import { THEM_VIEW, type Voice } from './self.ts';
+import type { ComponentChildren } from 'preact';
 
 function RichText({ parts }: { parts: Rich }) {
   return <>{parts.map((x, i) => (typeof x === 'string' ? x : <em key={i}>{x.em}</em>))}</>;
@@ -55,7 +57,7 @@ export function MeetingLine({ text, track, meetingDate, href, class: cls }: { te
   );
 }
 
-export function ReadPanel({ view, cap, maps, opponents, extras = {} }: { view: ReadView; cap: string; maps: number; opponents: number; extras?: ReadExtras }) {
+export function ReadPanel({ view, cap, maps, opponents, extras = {}, readability }: { view: ReadView; cap: string; maps: number; opponents: number; extras?: ReadExtras; readability?: ComponentChildren }) {
   return (
     <Panel variant="hero" cap={cap} class="b-read" aria-label="The read" data-qa="the-read">
       <p class="b-headline"><RichText parts={view.headline} /></p>
@@ -76,16 +78,20 @@ export function ReadPanel({ view, cap, maps, opponents, extras = {} }: { view: R
           );
         })}
       </div>
+      {readability}
       <MeetingLine text={view.meeting} track={extras.track} meetingDate={extras.meetingDate} href={linkTo('backtest')} class="b-meeting" />
     </Panel>
   );
 }
 
-export function CollisionPanel({ rows, hot, onRow }: { rows: ClockRow[]; hot: string | undefined; onRow: () => void }) {
+export function CollisionPanel({ rows, hot, onRow, voice = THEM_VIEW }: { rows: ClockRow[]; hot: string | undefined; onRow: () => void; voice?: Voice }) {
+  // blue stays Cloud9's: in the self view the dots are the opponent's first contacts, the crosses your opening kills
+  const dot = voice.self ? COLOR.opp : COLOR.c9;
+  const cross = voice.self ? COLOR.c9Ink : '#e8743f';
   return (
     <Panel class="b-clock" aria-label="Collision clock" data-qa="collision-clock">
-      <SectionHead cap="Collision clock" note={<>your first contact (<Glyph kind="contact" color={COLOR.c9} size={11} />) against their opening kills (<Glyph kind="kill" color="#e8743f" size={10} />), per site</>} />
-      <CollisionClock rows={rows} hot={hot} ourLabel="you" theirLabel="they" onRow={onRow} />
+      <SectionHead cap="Collision clock" note={<>{voice.o.poss} first contact (<Glyph kind="contact" color={dot} size={11} />) against {voice.s.poss} opening kills (<Glyph kind="kill" color={cross} size={10} />), per site</>} />
+      <CollisionClock rows={rows} hot={hot} ourLabel={voice.o.subj} theirLabel={voice.s.subj} onRow={onRow} swap={voice.self} />
     </Panel>
   );
 }

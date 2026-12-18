@@ -108,11 +108,15 @@ export function Result({ good, children }: { good: boolean; children: ComponentC
   return <span class={`res ${good ? 'w' : 'l'}`}>{children}</span>;
 }
 
-/** "▶ 0:28": the round time to jump to in the VOD (no video links in the data, DATA §12). */
-export function VodTime({ t, onClick }: { t: number; onClick?: () => void }) {
-  const text = fmtClock(t, 'buy');
+/**
+ * "▶ 0:28": the round time to jump to in the VOD (no video links in the data, DATA §12). With `onClick` it is a button
+ * (the round replay opens there); `label` is its accessible description, the visible time stays part of the name.
+ */
+export function VodTime({ t, onClick, label, qa, text: shown }: { t: number; onClick?: () => void; label?: string; qa?: string; /** Overrides the time text ("−0:31" for a buy-phase moment). */ text?: string }) {
+  const text = shown ?? fmtClock(t, 'buy');
   const body = <><Glyph kind="play" size={8} color="var(--c9)" /> {text}</>;
+  const title = label ?? `Round time ${text} after the barriers drop`;
   return onClick
-    ? <button type="button" class="vod" onClick={onClick} title={`Round time ${text} after the barriers drop`}>{body}</button>
-    : <span class="vod" title={`Round time ${text} after the barriers drop`}>{body}</span>;
+    ? <button type="button" class="vod" onClick={onClick} title={title} aria-label={label ? `${label} (${text})` : undefined} data-qa={qa}>{body}</button>
+    : <span class="vod" title={title}>{body}</span>;
 }

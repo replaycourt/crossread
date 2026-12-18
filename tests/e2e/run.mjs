@@ -209,6 +209,35 @@ try {
   } else if (await q(`qaCount('setup-none')`)) {
     add({ id: 'board.map-tooltip', screen: 'board', size, owner: 'B', status: 'n/a', detail: 'no setup ranks on this data (the map states why); covered by the real-data run' });
   } else add({ id: 'board.map-tooltip', screen: 'board', size, owner: 'B', status: 'pending', detail: 'no [data-qa=setup-marker] yet' });
+  // "Scout yourself": the switch swaps the roles (the Board's data-self) and back
+  if (await q(`qaCount('self-switch')`)) {
+    b.clearLogs();
+    await b.clickSelector('[data-qa="self-switch"]');
+    const on = await b.waitFor(`document.querySelector('[data-screen="board"]')?.dataset.self === '1' && /^(ready|thin)$/.test(document.querySelector('[data-screen="board"]').dataset.state)`, 5000);
+    const read = on ? await q(`qaCount('the-read')`) : 0;
+    const tile = on ? await q(`qaCount('readability')`) : 0;
+    await b.clickSelector('[data-qa="self-switch"]');
+    const off = await b.waitFor(`!document.querySelector('[data-screen="board"]')?.dataset.self`, 5000);
+    add({ id: 'board.self-switch', screen: 'board', size, owner: 'B', status: on && off && read && tile && !b.errors().length ? 'pass' : 'fail', detail: `on ${on}, The Read ${read}, readability tile ${tile}, back off ${off}, ${b.errors().length} errors` });
+  } else add({ id: 'board.self-switch', screen: 'board', size, owner: 'B', status: 'pending', detail: 'no [data-qa=self-switch] yet' });
+  // round replay: ▶ on a receipt opens it (the route carries it), Space plays, Esc closes it
+  await open(hashFor('counters', m));
+  await waitReady('counters');
+  if (await q(`qaCount('replay-open')`)) {
+    await b.clickSelector('[data-qa="replay-open"]');
+    const opened = await b.waitFor(`!!document.querySelector('[data-qa="replay"] [data-qa="replay-map"] canvas')`, 15000);
+    const inHash = await b.js(`/[?&]replay=/.test(location.hash)`);
+    await sleep(400);
+    await b.key(' ');
+    const played = await b.waitFor(`document.querySelector('[data-qa="replay-play"]')?.getAttribute('aria-pressed') === 'true'`, 3000);
+    await sleep(600);
+    await b.key(' ');
+    await b.key('Escape');
+    const closed = await b.waitFor(`!document.querySelector('[data-qa="replay"]') && !/[?&]replay=/.test(location.hash)`, 3000);
+    add({ id: 'replay.open-play-close', screen: 'counters', size, owner: 'B', status: opened && inHash && played && closed && !b.errors().length ? 'pass' : 'fail', detail: `opened ${opened}, in the hash ${inHash}, Space plays ${played}, Esc closes ${closed}, ${b.errors().length} errors` });
+  } else add({ id: 'replay.open-play-close', screen: 'counters', size, owner: 'B', status: 'n/a', detail: 'no receipt with a ▶ on this data' });
+  await open(hashFor('board', m));
+  await waitReady('board');
   // keyboard path: Tab reaches the tabs with a visible focus ring
   await b.js('document.activeElement && document.activeElement.blur && document.activeElement.blur(); true');
   const focus = [];

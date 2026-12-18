@@ -159,3 +159,34 @@
 .b-call-e .nn-pair { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 
 .b-tile-sites { display: block; }
+
+/* ---------------------------------------------------------------- Scout yourself (self.ts, SelfPanels.tsx) */
+.b-self { height: 28px; padding: 0 11px; gap: 6px; flex: none; font-size: var(--fs-small); color: var(--ink-2); }
+.b-self .glyph { color: var(--c9-ink); }
+.b-self.on { border-color: var(--c9-line); background: var(--c9-soft); color: var(--ink); }
+.b-self.on .glyph { color: var(--ink); }
+.board.self .b-maptitle { color: var(--ink); }
+
+/* the readability tile: a full-width tile under the three KPI tiles */
+.b-rd { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; margin-top: 10px; padding: 10px 14px; }
+.b-rd-v { font-size: var(--fs-h1); font-weight: 600; line-height: 1.05; color: var(--c9-ink); min-width: 76px; }
+.b-rd-v small { font-size: .57em; color: var(--ink-3); font-weight: 500; margin-left: 1px; }
+.b-rd .tile-l { color: var(--ink-2); margin-top: 0; }
+.b-rd .tile-s { margin-top: 2px; }
+.b-rd-gain { color: var(--ink-3); }
+.b-rd-all { color: var(--ink-4); }
+.b-rd.tile-hidden .b-rd-v { color: var(--ink-4); }
+
+/* habits a scout would call (self view, in place of the three calls) */
+.b-habits .b-call-e .nn-pair { display: inline-flex; gap: 4px; align-items: baseline; }
+.b-habits .b-call-d .trk { margin-left: 2px; transform: translateY(-1px); }
+.b-habits-link { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: var(--fs-small); color: var(--c9-ink); }
+.b-habits-link .glyph { color: var(--c9-ink); }
+
+@media (max-width: 1440px) {
+  .b-self { height: 24px; padding: 0 8px; font-size: 12px; }
+  .b-rd { margin-top: 8px; padding: 6px 10px; column-gap: 10px; }
+  .b-rd-v { font-size: 22px; min-width: 58px; }
+  .b-rd .tile-l, .b-rd .tile-s { line-height: 1.25; }
+  .b-habits-link { margin: 2px 0 8px; font-size: 12px; }
+}

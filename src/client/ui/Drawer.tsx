@@ -53,7 +53,9 @@ export function Drawer({ open, onClose, title, cap, side = 'right', width, actio
     stack.push(close);
     const before = document.activeElement as HTMLElement | null;
     queueMicrotask(() => {
-      const first = panel.current?.querySelector<HTMLElement>('[data-autofocus], input, button:not(.drawer-close), [href], [tabindex="0"]');
+      // an explicit [data-autofocus] wins over document order; disabled buttons cannot take focus
+      const first = panel.current?.querySelector<HTMLElement>('[data-autofocus]')
+        ?? panel.current?.querySelector<HTMLElement>('input, button:not(.drawer-close):not(:disabled), [href], [tabindex="0"]');
       (first ?? panel.current)?.focus();
     });
     return () => {

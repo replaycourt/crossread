@@ -1,6 +1,6 @@
 // Global frame (SPEC §2): top bar, the active screen, the one-line disclosure footer (§8.4), picker, tooltip layer.
 // Keyboard: 1–4 tabs, ←/→ move the round-clock window, Space plays it (Board), ? opens the help, Esc closes the top-most
-// drawer, else the help sheet.
+// drawer (the round replay too: it handles its own Space and ←/→ while open), else the help sheet.
 import { effect } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { HatchDefs, TooltipLayer, closeTopDrawer, drawerOpen, tooltip } from '../ui/index.ts';
@@ -12,6 +12,7 @@ import { TABS, type ScreenId } from './route.ts';
 import { clockPlaying, go, linkTo, normalizeUrl, nudgeWindow, printMode, route, screen } from './store.ts';
 import { TopBar } from './TopBar.tsx';
 import { ScreenView, preloadScreen } from './screens.tsx';
+import { ReplayHost } from '../replay/host.tsx';
 
 /** Screens that read as a document and scroll as a page (the others fill the viewport and scroll per panel). */
 const PAGE_SCREENS: ReadonlySet<ScreenId> = new Set(['brief', 'method', 'kit']);
@@ -109,6 +110,7 @@ export function App() {
       </footer>
       <Help />
       <MatchupPicker />
+      <ReplayHost />
       <TooltipLayer />
     </div>
   );

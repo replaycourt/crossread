@@ -1,6 +1,8 @@
 // Counters screen (SPEC §2.3; mockup concept-1-counters.png): how the opponent's side has lost on this map, each
 // counter with outcome bars (n/N, 95 % Wilson), a mini-map of the events, the receipts (every round, Cloud9's own
-// rounds against them marked) and a "Your call" box that joins the counter with Cloud9's own numbers.
+// rounds against them marked) and a "Your call" box that joins the counter with Cloud9's own numbers. Under the cards,
+// "Break your own habit" (OwnHabit.tsx): the home team's most forecastable habit with its receipts. Every receipt's ▶
+// opens the round replay (src/client/replay/).
 import { useMemo } from 'preact/hooks';
 import { absentCounters, counterCards, type AbsentCounter, type CounterCard, type CounterSort, type Receipt } from '../../../shared/calls/counters.ts';
 import { mapLabel, sideLabel } from '../../../shared/calls/text.ts';
@@ -8,7 +10,9 @@ import { matchup, type MatchupLoad } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
 import { linkTo, setParam, useParam } from '../../app/store.ts';
 import { BarRow, Chip, ChipGroup, DataTable, LeagueTag, Panel, Result, Tag, VodTime, fmtDateShort, type Column } from '../../ui/index.ts';
-import { baselines } from '../../app/data.ts';
+import { baselines, teamReadability } from '../../app/data.ts';
+import { openReplay } from '../../replay/open.ts';
+import { OwnHabitCard } from './OwnHabit.tsx';
 import { counterNotes, labelled, leagueView, type LeagueNote, type LeagueView } from '../board/league.ts';
 import { RichText } from './RichText.tsx';
 import { MiniMap } from './MiniMap.tsx';
@@ -34,7 +38,7 @@ const COLUMNS: readonly Column<Receipt>[] = [
   { key: 'r', label: 'Rd', num: true, width: '30px', render: (r) => r.r },
   { key: 'what', label: 'What happened', render: (r) => <span class="what">{r.what}</span> },
   { key: 'res', label: 'Result', width: '70px', render: (r) => <Result good={r.homeSideWon}>{r.result}</Result> },
-  { key: 'vod', label: 'VOD', width: '58px', render: (r) => <VodTime t={r.t} /> },
+  { key: 'vod', label: 'Replay', width: '62px', render: (r) => <VodTime t={r.t} qa="replay-open" label={`Replay R${r.r} vs ${r.oppName}`} onClick={() => openReplay({ team: r.team, map: r.map, key: r.key, r: r.r }, r.t)} /> },
 ];
 
 /** QA hook value of the screen root (docs/qa/README.md). */
@@ -72,6 +76,10 @@ export function CountersScreen() {
   const base = baselines(scope.map);
   const lv = base.state === 'ready' ? leagueView(base.data, opp, opp.team.circuit) : undefined;
   const eraWord = scope.era === 'current' ? 'current roster' : scope.era === 'exact' ? 'exact five' : 'all rosters';
+  const own = teamReadability(home.team.id);
+  const ownSide = own.state === 'ready' ? own.data.sides[`${scope.map}|${home.side}`] : undefined;
+  const ownState = own.state === 'loading' ? 'loading' : own.state === 'ready' ? 'ready' : 'absent';
+  const ownOpen = useParam('own') === '1';
   const state = cards.length === 0 ? 'empty' : cards.every((c) => c.thin) ? 'thin' : 'ready';
   return (
     <section class="ct" data-screen="counters" data-state={state} aria-labelledby="ct-title">
@@ -86,7 +94,7 @@ export function CountersScreen() {
           <Chip href={linkTo('brief')} value="Export to brief" title="The top three counters with five receipts each go on page 2 of the brief" />
         </div>
       </div>
-      <div class="ct-cards" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+      <div class="ct-cards with-own">
         {cards.slice(0, 3).map((c, i) => <CounterView key={c.id} card={c} n={i + 1} geo={geometry} homeName={home.team.name} league={counterNotes(lv, c.id, opp)} lv={lv} />)}
         {absent.slice(0, Math.max(0, 3 - cards.length)).map((a) => (
           <Panel as="article" class="ct-card ct-absent" key={a.id} aria-labelledby={`ct-${a.id}`} data-qa="counter-card" data-empty="true">
@@ -95,6 +103,7 @@ export function CountersScreen() {
             <p class="note">Widen the roster era or the rounds filter on the Board, or pick another map.</p>
           </Panel>
         ))}
+        <OwnHabitCard side={ownSide} state={ownState} shard={home.shard} rounds={home.rounds} ownSide={home.side} geo={geometry} homeName={home.team.name} vsId={opp.team.id} open={ownOpen} onOpen={(v) => setParam('own', v ? '1' : null, { replace: true })} />
       </div>
     </section>
   );
