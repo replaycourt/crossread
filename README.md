@@ -7,6 +7,8 @@ Built for the Cloud9 × JetBrains hackathon "Sky's The Limit" 2026, Category 1 (
 
 **Hosted demo:** <https://replaycourt.github.io/crossread/> (GitHub Pages; opens on Cloud9 GC vs FlyQuest Red, Haven, no login).
 
+**Demo video (2:53):** <https://www.youtube.com/watch?v=jWp-siZpb3E>
+
 | Board | Counters | Backtest |
 |---|---|---|
 | ![Board](shots/latest/1920x1080/board.png) | ![Counters](shots/latest/1920x1080/counters.png) | ![Backtest](shots/latest/1920x1080/backtest.png) |
