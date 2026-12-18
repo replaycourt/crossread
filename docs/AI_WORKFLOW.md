@@ -34,16 +34,17 @@ flowchart TB
   W -- "603 → 497 findings" --> L
 ```
 
-## The ledger in numbers (17 Dec 2026)
+## The ledger in numbers (17–18 Dec 2026)
 
 | | Runs | Minutes | JetBrains AI credits | What came back |
 |---|---|---|---|---|
 | Junie through Air | 7 (smoke + J1–J6) | 16.7 | 2.22 | 10 tests, 5 leak-guard holes closed (4 by Junie, 1 found in review), 2 audits (111 and 26 items), 5 a11y fixes proposed, 1 Windows-only failure found |
 | Claude agent through Air | 3 reviews | 5.6 | 1.14 | 27 findings, each checked in the source: 4 fixed in the leak guard, 3 latent replay bugs, the rest sent to their owners |
+| Junie in Air inside WebStorm | 1 (I1) | 5.5 | separate workspace (JetBrains AI Ultimate) | 2 boundary tests; 1 fixed in review |
 | WebStorm inspector | 2 (+1 discarded) | ≈ 8 | — | 603 → 497 findings |
-| **Total** | **10 AI runs** | **22.3** | **3.36 of 10.00** | |
+| **Total** | **11 AI runs** | **27.8** | **3.36 of 10.00** on the Air CLI quota | |
 
-Of the ~22,000 lines, about 175 come from Junie and were kept: the stats reference tests and the leak-guard fix.
+Of the ~22,000 lines, about 200 come from Junie and were kept: the stats reference tests, the leak-guard fix and the two boundary tests of run I1.
 That is under 1 %. We state it here rather than inflate it.
 
 ## How we split the work between agents
@@ -127,6 +128,18 @@ test('red-team J5 review: data disguised under an image, font or PDF extension f
 
 The fix checks every media file against its file signature. Leak-guard tests now pass 12 of 12, and the real tree
 gives 0 errors with the real-name fingerprints on.
+
+### Worked example 3: I1, Junie in Air inside WebStorm (5.5 min)
+
+The user opened WebStorm, signed in to Air and sent our brief for an open review item: two boundary tests for the
+backtest (a training map at exactly t₀ must be left out; the alert needs six applicable rounds, not five). Junie wrote
+both (+29 lines, no production code) but could not run them: the IDE had no Node on its PATH, and it said so. In
+review, the first test passed and the second failed. The cause was in the test, not the product: the synthetic games
+share one `agents` array, and the test changed it in place to make one round inapplicable, which moved the player off
+Viper in every game. We replaced the array for that one game (one line), and both tests pass. Lesson: an agent that
+cannot run its own tests hands over a draft, not a result; the review has to run them.
+
+![Junie's summary in the Air tool window](jetbrains/air-ide/2026-12-18-2-junie-result.png)
 
 ### The other runs, in one line each
 

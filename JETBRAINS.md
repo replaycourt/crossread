@@ -25,11 +25,11 @@ planned work presented as done.
 | Command-line inspector at milestones | **done once** | 17 Dec: 603 → 497. A rerun on the old IDE caches analysed stale file contents; the after-run therefore used an empty system directory (details in the JSON note). |
 | Junie J1–J6, bounded tasks with logs | **done** | All six ran on 17 Dec through `air agents run junie` (JetBrains AI credits). Junie never got a login of its own. Each run worked on a data-free scratch copy, and the lead reviewed every result. See SESSIONS.md. |
 | Air CLI review runs (`air agents run claude -- -p …`, ≤ 10) | **done (3)** | Backtest scoring against SPEC §7, leak guard against SPEC §8.2, rollback replay. Each output comes with the lead's triage, point by point. |
-| Air in WebStorm: one session with Junie and Claude side by side, with screenshots | **not done yet** | Needs one GUI start and the Air sign-in inside the IDE. Both are the user's steps (the CLI login does not sign in the IDE). |
+| Air in WebStorm: one session with Junie and Claude side by side, with screenshots | **done, with Junie only** (18 Dec) | Run I1 in [`docs/jetbrains/SESSIONS.md`](docs/jetbrains/SESSIONS.md): the user started WebStorm, signed in to Air (workspace JetBrains AI Ultimate) and sent our brief; Junie (GPT-6.1 Terra) wrote two tests in 5.5 min. Screenshots in [`docs/jetbrains/air-ide/`](docs/jetbrains/air-ide/). Claude did not run side by side in the IDE. |
 | `.air/` folder | **none, on purpose** | Air in IDEs and the Air CLI create no project folder (worktrees live in `~/.air/worktrees`). We do not hand-make one. |
 | `.junie/rules/*.md`, `.junie/config.json` | **not done** | One brief, [`.junie/AGENTS.md`](.junie/AGENTS.md), was enough. Each task got its own brief in `docs/jetbrains/junie/briefs/`. |
 | Qodana in CI | **not done** | Qodana's JS/TS linter (`qodana-js`) is Ultimate-only and needs a Qodana Cloud project token, i.e. an account. No Community linter covers TypeScript. Details are in the SESSIONS.md notes. |
-| Submission form: "JetBrains IDEs with JetBrains Air?" | — | Honest answer today: **"Partially"** (IDE settings and inspector, Air CLI, Junie through Air). "Yes" only after the Air-in-WebStorm session. |
+| Submission form: "JetBrains IDEs with JetBrains Air?" | — | **"Yes"** since run I1: Air ran Junie inside WebStorm on a real task, in addition to the Air CLI runs, the IDE settings and the inspector. |
 
 ## 3. How the runs were made
 

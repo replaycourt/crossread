@@ -23,6 +23,16 @@ test('training: era, same series and the cut-off', () => {
   assert.deepEqual(targetRounds(shard, target, 'def').map((ri) => shard.rounds[ri]!.r), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 });
 
+test('training: a map starting at t₀ is excluded from the frozen brief', () => {
+  const tied = structuredClone(shard);
+  tied.games.find((g) => g.key === 's8:1')!.date = tied.games[target]!.date;
+  const t = trainingSet(tied, { target, side: 'def' });
+  assert.deepEqual(t.games.map((i) => tied.games[i]!.key), ['s1:1', 's2:1', 's3:1', 's4:1', 's5:1', 's6:1', 's7:1']);
+  const { brief } = freezeBrief(tied, { target, side: 'def' });
+  assert.equal(brief.training.maps.length, 7);
+  assert.equal(brief.training.rounds, 84);
+});
+
 test('shardBefore keeps only earlier games and re-indexes rounds and casts', () => {
   const cut = shardBefore(shard, shard.games[target]!.date);
   assert.equal(cut.games.length, shard.games.length - 1);
@@ -81,6 +91,26 @@ test('deviation replay: the alert fires from round 6 on, not before', () => {
   assert.equal(bt.replay.first?.count, 0);
   const calm = deviationReplay([] as Pattern[], dropped, targetRounds(dropped, target, 'def'));
   assert.equal(calm.first, undefined);
+});
+
+test('deviation replay: the minimum is six applicable rounds', () => {
+  const dropped = synthCorpus(7, { 'ash|poison-cloud': 0 });
+  const bt = runBacktest(dropped, { target, side: 'def' });
+  const pattern = bt.brief.patterns.find((p) => p.id === 'habit:ash|viper|poison-cloud|C Window|buy')!;
+  const replayShard = structuredClone(dropped);
+  const otherGame = replayShard.games.findIndex((g) => g.key === 's1:1');
+  const player = replayShard.games[otherGame]!.lineup.indexOf(pattern.player!);
+  assert.ok(player >= 0);
+  // the synthetic games share one agents array: replace it for this game only, do not mutate it
+  replayShard.games[otherGame]!.agents = replayShard.games[otherGame]!.agents.map((a, i) => (i === player ? 'astra' : a));
+  const inapplicable = replayShard.rounds.findIndex((r) => r.g === otherGame && r.side === 'def');
+  const applicable = targetRounds(replayShard, target, 'def').slice(0, 6);
+  const replay = deviationReplay([pattern], replayShard, [inapplicable, ...applicable]);
+  assert.equal(replay.steps[5]!.alerts.length, 0);
+  const sixApplicable = replay.steps[6]!.alerts.find((a) => a.pattern.id === pattern.id);
+  assert.ok(sixApplicable);
+  assert.equal(sixApplicable.n, 6);
+  assert.equal(replay.first?.after, 7);
 });
 
 test('eligible targets need 40 training rounds on the side; flagged maps are never targets', () => {
