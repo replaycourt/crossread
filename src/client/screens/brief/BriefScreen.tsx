@@ -13,6 +13,7 @@ import { DISCLOSURE } from '../../app/disclosure.ts';
 import { matchup, qaState, type Matchup } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
 import { landingSummary } from '../../app/landing.ts';
+import { matchesReadyPdf } from '../../app/route.ts';
 import type { ClockWindow } from '../../app/route.ts';
 import { linkTo, printMode, scope, setParam, useParam } from '../../app/store.ts';
 import { Logo } from '../../app/TopBar.tsx';
@@ -425,8 +426,8 @@ export function BriefScreen() {
     );
   }
 
-  // the ready-made file has no filters; with one set, only the printed brief matches the screen
-  const plain = s.era === 'current' && s.buy === 'all' && s.patch === 'all';
+  // with a filter set or the sides swapped, only the printed brief matches the screen
+  const plain = matchesReadyPdf(s);
   const printHref = linkTo('brief', {}, { print: '1', paper });
   return (
     <section class="brief-screen" data-screen="brief" data-state={state}>

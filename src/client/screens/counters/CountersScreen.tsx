@@ -156,6 +156,7 @@ function CounterView({ card, n, geo, homeName, league, lv }: { card: CounterCard
         empty="No round in scope."
       />
       </div>
+      {!card.call && <p class="note">No call: {homeName} has no rounds in this selection to set against it.</p>}
       {card.call && (
         <div class={['ct-call', card.call.lead ? 'lead' : ''].filter(Boolean).join(' ')} data-qa="your-call">
           <div class="ct-call-k">Your call · {homeName}{card.call.lead && <span class="lead-note"> · lead, not proof</span>}</div>

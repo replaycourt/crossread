@@ -110,6 +110,11 @@ export function formatWindow(w: ClockWindow): string {
   return `${f(w.from)}-${f(w.to)}`;
 }
 
+/** Does the ready-made PDF (tools/pdf.mjs: one per featured matchup, their defense, no filters) show this scope? */
+export function matchesReadyPdf(s: Pick<Scope, 'side' | 'era' | 'buy' | 'patch'>): boolean {
+  return s.side === 'def' && s.era === 'current' && s.buy === 'all' && s.patch === 'all';
+}
+
 /** " · exact five only" for a caption; empty for the default (current roster, one substitute allowed). */
 export function eraCaption(era: EraOption): string {
   return { current: '', exact: ' · exact five only', all: ' · all rosters' }[era];

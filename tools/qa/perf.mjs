@@ -5,7 +5,7 @@
 // Checks whose UI is not built yet report "pending".
 //
 //   "$CONTROL_CAP" --heavy --limit 4G --timeout 15m -- node tools/qa/perf.mjs [--data real|fixture] [--no-build]
-//       [--gl gpu|sw] [--runs 3] [--report docs/qa/perf.md]
+//       [--gl gpu|sw] [--runs 3] [--note "a sentence for the report"] [--report docs/qa/perf.md]
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';

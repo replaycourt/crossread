@@ -66,6 +66,8 @@ test('counter cards: counts, receipts, calls on a synthetic matchup', () => {
   assert.equal(duel.bars[0]!.label.endsWith('→ they win'), true);
   assert.ok(duel.mini.lines.length > 0);
   assert.ok(topCalls(cards).length <= 3);
+  const zero = cards.map((c) => ({ ...c, call: { ...c.call!, pairs: [c.call!.pairs[0], [0, 0]] as [[number, number], [number, number]] } }));
+  assert.deepEqual(topCalls(zero), [], 'no call against an opponent number of 0 of 0');
   const alone = counterCards({ opp: team('opp1', 'Rivals', opp, 'def'), home: { ...team('home', 'Home Team', home, 'atk'), rounds: [] }, side: 'def' });
   assert.equal(alone.length, 3);
   assert.ok(alone.every((c) => c.call === undefined), 'no call without rounds of the home team');

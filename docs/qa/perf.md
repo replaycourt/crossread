@@ -20,4 +20,5 @@ Written by `tools/qa/perf.mjs` (owner E), 2026-12-24 12:48, against SPEC §11. B
 | memory after the runs | report | JS heap 23 MB, browser tree 358 MB private | info |  |
 
 Pipeline run times (§11: full corpus ≤ 20 min, Cloud9 scope ≤ 12 min on a runner) are A's measurements: docs/qa/pipeline-m1.md.
-Tab change on this machine, 24 Dec: the build of 18 Dec (6f93d03, 48 ms then) and the build of 24 Dec (0e74e88) were measured in turn, four rounds each, Event Timing of the keys: Counters median 148 against 136 ms, Board 120 against 128 ms, Backtest 56 against 56 ms. Both builds miss the 100 ms budget today, which points to the machine, not to this change.
+
+Tab change on this machine, 24 Dec: the build of 18 Dec (6f93d03, 48 ms then) and the build of 24 Dec (0e74e88) were measured in turn, four rounds each, Event Timing of the keys: Counters median 148 against 136 ms, Board 120 against 128 ms, Backtest 56 against 56 ms. Both builds miss the 100 ms budget today, which points to the machine rather than to the short view, filters and Operator profile added in between.

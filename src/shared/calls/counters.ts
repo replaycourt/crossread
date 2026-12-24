@@ -243,7 +243,10 @@ export function duelCard(input: CountersInput): CounterCard | undefined {
   const vs = opp.rounds.filter((ri) => opp.shard.games[round(opp, ri).g]!.opp === input.home.id && round(opp, ri).fk);
   const vsLost = cnt(vs, (ri) => round(opp, ri).fk!.by === 'us');
   const map = mapLabel(input.opp.shard.map);
-  const detail: Rich = rich`On ${map} ${sideLabel(homeSide)} you won ${em(of(k1[0], k1[1]))} rounds when you got the opening kill and ${em(of(k2[0], k2[1]))} when you lost it; you traded your opening death within ${TRADE_WINDOW_S} s in ${em(of(trades[0], trades[1]))}.`;
+  const detail: Rich = rich`On ${map} ${sideLabel(homeSide)} you won ${em(of(k1[0], k1[1]))} rounds when you got the opening kill`;
+  if (k2[1] > 0) detail.push(...rich` and ${em(of(k2[0], k2[1]))} when you lost it`);
+  if (trades[1] > 0) detail.push(...rich`; you traded your opening death within ${TRADE_WINDOW_S} s in ${em(of(trades[0], trades[1]))}`);
+  detail.push('.');
   if (vsLost[1] > 0) detail.push(...rich` Against them you lost the opening duel in ${em(of(vsLost[0], vsLost[1]))}.`);
   const call: Call = {
     id: `duel:${region}`, kind: 'duel',
@@ -507,7 +510,8 @@ export function absentCounters(input: CountersInput, present: readonly CounterCa
 export function topCalls(cards: readonly CounterCard[], n = 3): Call[] {
   return cards
     .map((c) => c.call)
-    .filter((c): c is Call => !!c)
+    // and the opponent's number too: no "0/0" next to a call (e.g. nobody with an Operator died)
+    .filter((c): c is Call => !!c && c.pairs[1][1] > 0)
     .sort((a, b) => (a.lead !== b.lead ? (a.lead ? 1 : -1) : b.score - a.score))
     .slice(0, n);
 }

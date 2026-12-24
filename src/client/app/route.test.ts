@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLOCK_MAX, CLOCK_MIN, DEFAULT_WINDOW, formatHash, formatWindow, paramsFromScope, parseHash, parseWindow, boardView, buyCaption, eraCaption, patchCaption, scopeFromParams } from './route.ts';
+import { CLOCK_MAX, CLOCK_MIN, DEFAULT_WINDOW, formatHash, formatWindow, paramsFromScope, parseHash, parseWindow, boardView, buyCaption, eraCaption, matchesReadyPdf, patchCaption, scopeFromParams } from './route.ts';
 
 const D = { home: '3429', opp: '52324', map: 'haven', side: 'def' } as const;
 
@@ -54,6 +54,9 @@ test('the Board opens short unless the link asks for something only the full vie
   assert.equal(boardView({ view: 'full' }), 'full');
   for (const [k, v] of [['self', '1'], ['layers', 'util,op'], ['player', 'edith']]) assert.equal(boardView({ [k!]: v! }), 'full');
   assert.deepEqual([eraCaption('current'), eraCaption('all'), buyCaption('all'), buyCaption('full')], ['', ' · all rosters', '', ' · full buys only']);
+  const plain = scopeFromParams({}, D);
+  assert.equal(matchesReadyPdf(plain), true);
+  for (const d of [{ side: 'atk' }, { era: 'all' }, { buy: 'full' }, { patch: '12.08-' }] as const) assert.equal(matchesReadyPdf({ ...plain, ...d }), false);
   assert.equal(patchCaption('all'), '');
   assert.equal(patchCaption('12.08-'), ' · since patch 12.08');
   assert.equal(patchCaption('12.02-12.05'), ' · patches 12.02–12.05');
