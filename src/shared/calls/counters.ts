@@ -502,7 +502,8 @@ export function absentCounters(input: CountersInput, present: readonly CounterCa
 export function topCalls(cards: readonly CounterCard[], n = 3): Call[] {
   return cards
     .map((c) => c.call)
-    .filter((c): c is Call => !!c)
+    // a filter can leave one team without rounds: a call needs a number on both sides
+    .filter((c): c is Call => !!c && c.pairs.every(([, N]) => N > 0))
     .sort((a, b) => (a.lead !== b.lead ? (a.lead ? 1 : -1) : b.score - a.score))
     .slice(0, n);
 }

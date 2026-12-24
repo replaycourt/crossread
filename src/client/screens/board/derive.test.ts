@@ -39,6 +39,7 @@ test('the short view names one place: the collision, else the same setup whateve
   assert.ok(first);
   const late = { from: 15, to: 60 };
   for (const w of [W, late]) assert.deepEqual(buildShortScene(apart, deriveWindow(base, w), w).chipIds, [first.id]);
+  assert.equal(buildShortScene(apart, deriveWindow(base, late), late).chipIds, buildShortScene(apart, deriveWindow(base, W), W).chipIds, 'one array, so playback keeps the layout');
   const scene = buildShortScene(apart, deriveWindow(base, W), W);
   assert.ok(scene.setups.some((s) => s.id === first.id), 'its marker is on the map in the default window');
   assert.deepEqual(scene.casts, []);

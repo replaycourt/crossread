@@ -163,14 +163,14 @@ export function Help() {
   const [active, setActive] = useState<number | null>(null);
   const sheet = useRef<HTMLElement>(null);
 
-  // the first visit to the full Board (the short view explains itself) opens it once, unless printing, automated or already seen; leaving the Board closes it
-  // (it only explains the Board), which counts as seen
+  // the first visit to the full Board (the short view explains itself) opens it once, unless printing, automated or already seen; leaving the Board or its full
+  // view closes it (it only explains that), which counts as seen
   useEffect(() => {
     if (cur === 'board' && !print && !autoChecked && view === 'full') {
       autoChecked = true;
       if (!seen() && !automated()) helpOpen.value = true;
     }
-    if (cur !== 'board' && helpOpen.peek()) closeHelp(false);
+    if ((cur !== 'board' || view !== 'full') && helpOpen.peek()) closeHelp(false);
   }, [cur, print, view]);
 
   // focus moves into the sheet once it is on screen

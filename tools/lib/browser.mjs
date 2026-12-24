@@ -3,8 +3,9 @@
 // own port, and one headless Edge on the fixed reused profile driven over CDP. Copied from Floodkeep
 // (hackathons/opengame-2026/floodkeep/tools/lib/browser.mjs), not imported across projects.
 //
-// Why the lock: every project on this machine shares ONE fixed Edge profile (a fresh profile per start signs in to
-// the Windows account, and ten such starts in 30 min lock the account), so only one headless Edge may run at a time.
+// Why the lock: all runs of this project share ONE fixed Edge profile (a fresh profile per start signs in to the
+// Windows account, and ten such starts in 30 min lock the account), and a profile serves only one Edge at a time.
+// Other projects have their own profile and lock.
 // The lock is a directory (mkdir is atomic): `<project>/.tmp/browser-opengame.lock`. Whoever creates it owns the browser
 // until it is removed, which happens only after CDP Browser.close and the browser's exit. A lock whose owner process
 // is gone (a run killed by the cap) is broken by the next waiter, and orphaned Edge processes on the profile are killed.

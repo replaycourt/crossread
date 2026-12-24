@@ -75,7 +75,7 @@ try {
     let sum = 0;
     const off = b.on('Network.loadingFinished', (p) => { sum += p.encodedDataLength ?? 0; });
     const t0 = Date.now();
-    await b.send('Page.navigate', { url: srv.base + 'index.html' + hashFor('board', m) });
+    await b.send('Page.navigate', { url: srv.base + 'index.html' + hashFor('board', m, { view: 'short' }) }); // what a visitor sees first
     hooked = await b.waitFor(`!!document.querySelector('[data-screen="board"]')`, 8000, 20);
     const ok = hooked ? await b.waitFor(readyExpr('board'), 15000, 10) : await b.waitFor('document.readyState === "complete"', 15000, 10);
     const ms = Date.now() - t0;
@@ -180,7 +180,12 @@ try {
     await b.key('Escape');
   } else add('map pan/zoom', '≥ 60 fps', '-', 'pending', 'no [data-qa=map] yet');
 
-  // round-clock playback: Space plays; fps and layout shift
+  // round-clock playback: Space plays; fps and layout shift, in both views
+  for (const view of ['full', 'short']) {
+  await b.goto('about:blank');
+  await b.goto(srv.base + 'index.html' + hashFor('board', m, { view }));
+  await b.waitFor(readyExpr('board'), 15000);
+  await sleep(500);
   if (await b.js(`!!document.querySelector('[data-qa="round-clock"], .clock-svg')`)) {
     await b.js(`window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: false }); document.activeElement?.blur?.(); true`);
     await b.js(frames);
@@ -189,8 +194,9 @@ try {
     const st = await b.js(frameStats);
     await b.key(' ');
     const cls = await b.js('Math.round(window.__cls * 1000) / 1000');
-    add('round-clock playback', `≥ 60 fps, CLS 0`, `${st.fps} fps, CLS ${cls}`, st.fps >= BUDGET.fps && cls < 0.01 ? 'pass' : 'fail', `${st.frames} frames, ${st.long} over 25 ms`);
-  } else add('round-clock playback', '≥ 60 fps, CLS 0', '-', 'pending', 'no [data-qa=round-clock] yet');
+    add(`round-clock playback, ${view} view`, `≥ 60 fps, CLS 0`, `${st.fps} fps, CLS ${cls}`, st.fps >= BUDGET.fps && cls < 0.01 ? 'pass' : 'fail', `${st.frames} frames, ${st.long} over 25 ms`);
+  } else add(`round-clock playback, ${view} view`, '≥ 60 fps, CLS 0', '-', 'pending', 'no [data-qa=round-clock] yet');
+  }
   const mem = b.treeMemoryMB();
   const heap = Math.round(((await b.send('Performance.getMetrics')).metrics.find((x) => x.name === 'JSHeapUsedSize')?.value ?? 0) / 1048576);
   add('memory after the runs', 'report', `JS heap ${heap} MB, browser tree ${mem?.privateMB ?? '?'} MB private`, 'info');

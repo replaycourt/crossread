@@ -266,12 +266,23 @@ export function buildScene(base: BoardBase, util: WindowUtil, w: ClockWindow, la
  * or their first setup when the two teams meet nowhere.
  */
 export function buildShortScene(base: BoardBase, util: WindowUtil, w: ClockWindow): Scene {
-  const lead = shortSetup(base);
-  return { ...base.stat, layers: SHORT_LAYERS, chipIds: lead ? [lead.id] : [], setups: util.sceneSetups, casts: [], window: [w.from, w.to] };
+  return { ...base.stat, layers: SHORT_LAYERS, chipIds: shortChips(base), setups: util.sceneSetups, casts: [], window: [w.from, w.to] };
 }
 /** The setup the short view names without a collision: the first of the default window, whatever the clock shows. */
 export function shortSetup(base: BoardBase): Setup | undefined {
   return base.collision ? undefined : base.callSetups[0];
+}
+
+// one array per base: the map lays its names out again only when the array changes, not on every playback frame
+const chipsOf = new WeakMap<BoardBase, readonly string[]>();
+function shortChips(base: BoardBase): readonly string[] {
+  let ids = chipsOf.get(base);
+  if (!ids) {
+    const lead = shortSetup(base);
+    ids = lead ? [lead.id] : [];
+    chipsOf.set(base, ids);
+  }
+  return ids;
 }
 const SHORT_LAYERS: Layers = { utility: true, contacts: true, plants: false, operator: false };
 

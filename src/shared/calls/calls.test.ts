@@ -66,6 +66,8 @@ test('counter cards: counts, receipts, calls on a synthetic matchup', () => {
   assert.equal(duel.bars[0]!.label.endsWith('→ they win'), true);
   assert.ok(duel.mini.lines.length > 0);
   assert.ok(topCalls(cards).length <= 3);
+  const alone = counterCards({ opp: team('opp1', 'Rivals', opp, 'def'), home: { ...team('home', 'Home Team', home, 'atk'), rounds: [] }, side: 'def' });
+  assert.deepEqual(topCalls(alone), [], 'no call without rounds of the home team');
   // The same five players under one fixed lineup: every receipt round is a real round of the shard.
   assert.ok(SYNTH_FIVE.length === 5);
 });

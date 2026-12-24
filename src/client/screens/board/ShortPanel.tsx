@@ -25,20 +25,20 @@ function placeOf(base: BoardBase): { hit: Hit; title: string; text: string } | u
   }
   const s = shortSetup(base);
   if (!s) return undefined;
-  return { hit: { kind: 'setup', id: s.id }, title: `${s.player} · ${s.name}`, text: `${habitWords(s, base.input.opp.shard)}: ${s.n} of ${s.N} rounds.` };
+  return { hit: { kind: 'setup', id: s.id }, title: `${s.player} · ${s.name}`, text: `${habitWords(s, base.input.opp.shard)}: ${s.n} of ${s.N} rounds, counted from the buy phase to 0:15.` };
 }
 
 export function ShortPanel({ base, cap, filters, home, onPick, onFull }: { base: BoardBase; cap: string; filters: string; home: string; onPick: (h: Hit) => void; onFull: () => void }) {
   const place = placeOf(base);
   const call = base.calls[0];
   const mark = call && base.callMarkOf(call);
-  const { opp } = base.input;
+  const { opp, home: own } = base.input;
   return (
     <Panel variant="hero" class="b-short" aria-label="In short" data-qa="short-panel">
       <div class="b-short-sec">
         <div class="cap">The read · {cap}</div>
         <h2 class="b-short-h" data-qa="short-read"><RichText parts={base.read.headline} /></h2>
-        <p class="note">From {opp.rounds.length} {sideWord(opp.side)} rounds{filters}.{base.track && <> <TrackPill track={base.track} href={linkTo('backtest')} /></>}</p>
+        <p class="note">From {opp.rounds.length} of their {sideWord(opp.side)} rounds and {own.rounds.length} of your {sideWord(own.side)} rounds{filters}.{base.track && <> <TrackPill track={base.track} href={linkTo('backtest')} /></>}</p>
       </div>
       {place && (
         <button type="button" class="b-short-sec b-short-link" onClick={() => onPick(place.hit)} data-qa="short-place">

@@ -8,7 +8,7 @@ import { absentCounters, counterCards, type AbsentCounter, type CounterCard, typ
 import { mapLabel, sideLabel } from '../../../shared/calls/text.ts';
 import { matchup, type MatchupLoad } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
-import { patchCaption } from '../../app/route.ts';
+import { buyCaption, patchCaption } from '../../app/route.ts';
 import { linkTo, setParam, useParam } from '../../app/store.ts';
 import { BarRow, Chip, ChipGroup, DataTable, LeagueTag, Panel, Result, Tag, VodTime, fmtDateShort, type Column } from '../../ui/index.ts';
 import { baselines, teamReadability } from '../../app/data.ts';
@@ -88,7 +88,7 @@ export function CountersScreen() {
     <section class="ct" data-screen="counters" data-state={state} aria-labelledby="ct-title">
       <div class="ct-title">
         <div>
-          <div class="cap">Counters with receipts · {opp.rounds.length} {opp.team.name} {side} rounds · {eraWord}{patchCaption(scope.patch)}</div>
+          <div class="cap">Counters with receipts · {opp.rounds.length} {opp.team.name} {side} rounds · {eraWord}{buyCaption(scope.buy)}{patchCaption(scope.patch)}</div>
           <h1 class="h1 ct-h1" id="ct-title">How their {mapLabel(geometry.map)} {side} has lost, <em>and the rounds that prove it</em></h1>
           <p class="ct-sub">Every counter cites the real rounds where it worked, with the round time to jump to in your VOD. No rule-of-thumb advice without a receipt.</p>
         </div>

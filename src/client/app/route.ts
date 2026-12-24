@@ -110,6 +110,11 @@ export function formatWindow(w: ClockWindow): string {
   return `${f(w.from)}-${f(w.to)}`;
 }
 
+/** " · exact five only" for a caption; empty for the default (current roster, one substitute allowed). */
+export function eraCaption(era: EraOption): string {
+  return { current: '', exact: ' · exact five only', all: ' · all rosters' }[era];
+}
+
 /** " · full buys only" for a caption; empty without a buy filter. */
 export function buyCaption(buy: BuyFilter): string {
   return { all: '', full: ' · full buys only', ecoforce: ' · eco and force buys only', pistol: ' · pistol rounds only' }[buy];
