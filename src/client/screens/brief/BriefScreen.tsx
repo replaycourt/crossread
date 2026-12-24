@@ -268,7 +268,7 @@ function EvidenceBlock({ m }: { m: Matchup }) {
       {sum && (
         <p class="note">
           Landing model <Tag kind="est" />: thrown utility from aim and a distance calibrated on {fmtInt(sum.pairs)} damage events,
-          held-out median error {fmtMetres(sum.p50[0]).replace(' m', '')}–{fmtMetres(sum.p50[1])}.
+          held-out median error {fmtMetres(sum.p50[0]).replace(' m', '')}–{fmtMetres(sum.p50[1])} by ability{sum.outlier && <> ({sum.outlier.agent}’s {sum.outlier.name}: {fmtMetres(sum.outlier.p50)})</>}.
         </p>
       )}
     </div>

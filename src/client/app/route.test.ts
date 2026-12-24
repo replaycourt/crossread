@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLOCK_MAX, CLOCK_MIN, DEFAULT_WINDOW, formatHash, formatWindow, paramsFromScope, parseHash, parseWindow, scopeFromParams } from './route.ts';
+import { CLOCK_MAX, CLOCK_MIN, DEFAULT_WINDOW, formatHash, formatWindow, paramsFromScope, parseHash, parseWindow, boardView, patchCaption, scopeFromParams } from './route.ts';
 
 const D = { home: '3429', opp: '52324', map: 'haven', side: 'def' } as const;
 
@@ -41,7 +41,19 @@ test('scopeFromParams validates every field and falls back to the defaults', () 
   assert.equal(s.side, 'def');
   assert.equal(s.era, 'current');
   assert.equal(s.patch, '12.02-12.11');
+  assert.equal(scopeFromParams({ patch: '12.08-' }, D).patch, '12.08-');
+  assert.equal(scopeFromParams({ patch: '12.08' }, D).patch, 'all');
   assert.equal(s.opp, '52324');
   const t = scopeFromParams({ home: '79', opp: '96', map: 'lotus', side: 'atk', era: 'exact', buy: 'ecoforce', t: '0-30' }, D);
   assert.deepEqual(paramsFromScope(t), { home: '79', opp: '96', map: 'lotus', side: 'atk', era: 'exact', buy: 'ecoforce', patch: 'all', t: '0-30' });
+});
+
+test('the Board opens short unless the link asks for something only the full view has', () => {
+  assert.equal(boardView({}), 'short');
+  assert.equal(boardView({ pin: 'collision:collision' }), 'short');
+  assert.equal(boardView({ view: 'full' }), 'full');
+  for (const [k, v] of [['self', '1'], ['layers', 'util,op'], ['player', 'edith']]) assert.equal(boardView({ [k!]: v! }), 'full');
+  assert.equal(patchCaption('all'), '');
+  assert.equal(patchCaption('12.08-'), ' · since patch 12.08');
+  assert.equal(patchCaption('12.02-12.05'), ' · patches 12.02–12.05');
 });

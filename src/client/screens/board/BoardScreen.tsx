@@ -14,8 +14,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { matchup, type Matchup } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
 import { ScopePanel } from '../../app/ScopePanel.tsx';
-import { CLOCK_MAX, CLOCK_MIN, type ClockWindow } from '../../app/route.ts';
-import { clockPlaying, scope, setParam, setParams, setScope, useParam } from '../../app/store.ts';
+import { CLOCK_MAX, CLOCK_MIN, boardView, type ClockWindow } from '../../app/route.ts';
+import { clockPlaying, route, scope, setParam, setParams, setScope, useParam } from '../../app/store.ts';
 import { teamReadability } from '../../app/data.ts';
 import type { TeamScope } from '../../app/select.ts';
 import { COLOR, Chip, Glyph, PLAYER_COLORS, Skeleton, Switch, fmtClock, mapName, plural, sideWord } from '../../ui/index.ts';
@@ -25,10 +25,11 @@ import { MAP } from '../../map/palette.ts';
 import { hitKey, type Hit } from '../../map/scene.ts';
 import { median } from './stats.ts';
 import { agentName, setupDetail } from './read.ts';
-import { buildScene, clockCaption, deriveBase, formatLayers, parseLayers, windowCache, type BoardBase, type BoardInput, type Layers, type WindowUtil } from './derive.ts';
+import { buildScene, buildShortScene, clockCaption, deriveBase, formatLayers, onlyPlayer, parseLayers, windowCache, type BoardBase, type BoardInput, type Layers, type WindowUtil } from './derive.ts';
 import { boardExtras } from './extras.ts';
 import { CallsPanel, CollisionPanel, ReadPanel } from './panels.tsx';
 import { Receipts, sortRows, type ReceiptGroup, type ReceiptsView } from './Receipts.tsx';
+import { ShortPanel } from './ShortPanel.tsx';
 import { SELF_VIEW, THEM_VIEW, parseSelf, sideOf } from './self.ts';
 import { HabitsPanel, ReadabilityTile } from './SelfPanels.tsx';
 import './board.css';
@@ -110,7 +111,11 @@ function Board({ m }: { m: Matchup }) {
   const ownSide = sideOf(ownFile, m.scope.map, m.home.side);
   const ownState = !own || own.state === 'loading' ? 'loading' : own.state === 'ready' ? 'ready' : 'absent';
   const input = useMemo<BoardInput>(() => (self ? selfInput(m) : m), [m, self]);
-  const base = useMemo(() => deriveBase(input, { ...extras, voice, self: ownSide }), [input, extras.baselines, extras.featured, ownSide, voice]);
+  const whole = useMemo(() => deriveBase(input, { ...extras, voice, self: ownSide }), [input, extras.baselines, extras.featured, ownSide, voice]);
+  const short = boardView(route.value.params) === 'short';
+  const picked = useParam('player');
+  const only = !short && input.opp.team.lineup.some((p) => p.name === picked) ? picked : '';
+  const base = useMemo(() => (only ? onlyPlayer(whole, only) : whole), [whole, only]);
   const cache = useMemo(() => windowCache(base), [base]);
 
   const setLayer = (k: keyof Layers, v: boolean) => setParam('layers', formatLayers({ ...layers, [k]: v }), { replace: true });
@@ -127,7 +132,7 @@ function Board({ m }: { m: Matchup }) {
   const state: BoardState = !painted ? 'loading' : scouted.rounds.length < 10 || scouted.maps < 2 ? 'thin' : 'ready';
   const toggleSelf = () => {
     clockPlaying.value = false;
-    setParams({ self: self ? null : '1', pin: null });
+    setParams({ self: self ? null : '1', pin: null, player: null, view: 'full' });
   };
 
   const layerSwitches = (
@@ -140,8 +145,8 @@ function Board({ m }: { m: Matchup }) {
   );
 
   return (
-    <section class={self ? 'board self' : 'board'} data-screen="board" data-state={state} data-self={self ? '1' : undefined} aria-label={self ? `Board: scout yourself, ${homeName} on ${map}` : `Board: ${oppName} on ${map}`}>
-      <ScopePanel class="b-rail" layers={layerSwitches} {...(self ? { scouted: 'home' as const, recolour } : {})} />
+    <section class={['board', self ? 'self' : '', short ? 'short' : ''].filter(Boolean).join(' ')} data-view={short ? 'short' : 'full'} data-screen="board" data-state={state} data-self={self ? '1' : undefined} aria-label={self ? `Board: scout yourself, ${homeName} on ${map}` : `Board: ${oppName} on ${map}`}>
+      {!short && <ScopePanel class="b-rail" layers={layerSwitches} {...(self ? { scouted: 'home' as const, recolour } : {})} />}
       <section class="panel b-map" aria-label="Map and round clock">
         <header class="b-maphead">
           <h1 class="b-maptitle">{voice.s.Poss} default × {voice.o.poss} first contact</h1>
@@ -151,19 +156,21 @@ function Board({ m }: { m: Matchup }) {
           >
             <Glyph kind="swap" size={13} /><span class="chip-label">Scout yourself</span>
           </Chip>
+          {!short && !self && <Chip class="b-self" onClick={() => setParams({ view: null, layers: null, player: null, pin: null })} qa="short-view" title="Back to one sentence, one place on the map and one call"><span class="chip-label">Short view</span></Chip>}
           <div class="b-legend" aria-label="Legend">
             {(self ? selfLineup(m.home) : m.opp.lineup).map((p) => <span key={p.name}><Glyph kind="dot" color={p.color} size={11} />{p.name}</span>)}
             <span class="b-legend-us"><Glyph kind="contact" color={base.stat.contactColour} size={13} />{self ? oppName : homeShort} contact</span>
           </div>
         </header>
         <div class="b-mapwrap" data-qa="map">
-          <LiveMap m={m} base={base} cache={cache} win={win} layers={layers} pinned={pinned} onPick={pin} />
+          <LiveMap m={m} base={base} cache={cache} win={win} layers={layers} short={short} pinned={pinned} onPick={pin} />
         </div>
         <div class="b-scrub" data-qa="round-clock">
           <LiveClock base={base} cache={cache} win={win} playing={playing} commit={commit} self={self} />
         </div>
       </section>
-      <div class="b-right">
+      {short && <ShortPanel base={base} cap={`${oppName}, ${map} ${sideWord(m.opp.side)}`} home={homeName} onPick={pin} onFull={() => setParams({ view: 'full' })} />}
+      {!short && <div class="b-right">
         <ReadPanel
           view={base.read}
           cap={self ? `Scout yourself · ${homeName}, ${map} ${sideWord(m.home.side)}` : `The read · ${oppName}, ${map} ${sideWord(m.opp.side)}`}
@@ -175,7 +182,7 @@ function Board({ m }: { m: Matchup }) {
         {self
           ? <HabitsPanel side={ownSide} map={m.scope.map} ownSide={m.home.side} state={ownState} />
           : <CallsPanel calls={base.calls} title={base.meeting ? 'Three calls for the rematch' : 'Three calls for the match'} markOf={base.callMarkOf} />}
-      </div>
+      </div>}
       <LiveReceipts base={base} cache={cache} win={win} pinned={pinned} otherShort={self ? oppName : homeShort} onClose={() => pin(undefined)} />
       <span class="sr-only" aria-live="polite">{playing ? 'Round clock playing' : ''}</span>
     </section>
@@ -189,10 +196,10 @@ interface LiveProps {
 }
 
 /** The map: the only Board part besides the clock that follows the window frame by frame. */
-function LiveMap({ m, base, cache, win, layers, pinned, onPick }: LiveProps & { m: Matchup; layers: Layers; pinned: Hit | undefined; onPick: (h: Hit | undefined) => void }) {
+function LiveMap({ m, base, cache, win, layers, short, pinned, onPick }: LiveProps & { m: Matchup; layers: Layers; short: boolean; pinned: Hit | undefined; onPick: (h: Hit | undefined) => void }) {
   const w = fromClock(win.value);
   const util = cache(w);
-  const scene = useMemo(() => buildScene(base, util, w, layers), [base, util, w.from, w.to, layers.utility, layers.contacts, layers.plants, layers.operator]);
+  const scene = useMemo(() => (short ? buildShortScene(base, util, w) : buildScene(base, util, w, layers)), [short, base, util, w.from, w.to, layers.utility, layers.contacts, layers.plants, layers.operator]);
   const tip = (h: Hit): TipContent | undefined => tipFor(h, base, util);
   return (
     <MapView

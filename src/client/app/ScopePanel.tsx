@@ -4,10 +4,12 @@ import type { ComponentChildren } from 'preact';
 import type { ModelCard } from '../../shared/contract/index.ts';
 import { Cap, Chip, ChipGroup, KV, Skeleton, SkeletonLines, Tag, fmtDate, fmtInt, fmtMetres, mapName, plural, sideWord, otherSide } from '../ui/index.ts';
 import { modelCard } from './data.ts';
+import { patchRange } from '../ui/format.ts';
 import { matchup, type Matchup } from './matchup.ts';
 import { openPicker } from './MatchupPicker.tsx';
-import type { BuyFilter, EraOption } from './route.ts';
-import { linkTo, setScope } from './store.ts';
+import { patchCaption, type BuyFilter, type EraOption } from './route.ts';
+import type { TeamScope } from './select.ts';
+import { linkTo, setParam, setScope, useParam } from './store.ts';
 
 function useReady(): Matchup | null {
   const m = matchup.value;
@@ -50,6 +52,7 @@ function eraSentence(m: Matchup, scouted: Scouted = 'opp'): string {
 
 export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted; recolour?: ((c: string) => string) | undefined } = {}) {
   const m = useReady();
+  const picked = useParam('player');
   if (!m) {
     return (
       <div class="panel panel-inset era-card" aria-busy="true" data-qa="roster-era">
@@ -59,6 +62,7 @@ export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted
     );
   }
   const o = scouted === 'home' ? m.home : m.opp;
+  const only = o.lineup.some((p) => p.name === picked) ? picked : '';
   return (
     <div class="panel panel-inset era-card" data-qa="roster-era">
       <div class="era-head">
@@ -73,13 +77,19 @@ export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted
       </div>
       <div>
         {o.lineup.map((p) => (
-          <div class="era-player" key={p.name}>
+          <button
+            type="button" key={p.name} data-qa="player-filter" aria-pressed={only === p.name}
+            class={['era-player', only === p.name ? 'on' : '', only && only !== p.name ? 'off' : ''].filter(Boolean).join(' ')}
+            title={only === p.name ? 'Show every player on the map again' : `Show only ${p.name}${p.agent ? ` (${p.agent})` : ''} on the map and the round clock`}
+            onClick={() => setParam('player', only === p.name ? null : p.name)}
+          >
             <span class="dot" style={{ background: recolour ? recolour(p.color) : p.color }} aria-hidden="true" />
             {p.name}
             <span class={['ag', p.agent ? '' : 'none'].filter(Boolean).join(' ')}>{p.agent ?? `no ${m.scope.map} map`}</span>
-          </div>
+          </button>
         ))}
       </div>
+      {only && <button type="button" class="era-clear" onClick={() => setParam('player', null)}>Map shows only {only}. Show all five</button>}
       <div class="note">{eraSentence(m, scouted)}</div>
     </div>
   );
@@ -103,7 +113,7 @@ export function EvidenceCard() {
         rows={[
           [`${opp.team.name} ${sideWord(opp.side)}`, plural(opp.rounds.length, 'round')],
           ['maps · opponents', `${opp.maps} · ${opp.opponents}`],
-          ['patches', opp.patches],
+          ['patches', <PatchFilter key="patch" t={opp} patch={m.scope.patch} />],
           [`${home.team.name} ${sideWord(home.side)}`, plural(home.rounds.length, 'round'), 'gap'],
           ['maps · patches', `${home.maps} · ${home.patches}`],
         ]}
@@ -146,17 +156,40 @@ export function RoundsFilter({ scouted = 'opp' }: { scouted?: Scouted } = {}) {
   );
 }
 
+/** The patches in scope as a menu ("since 12.08"); it cuts both teams' rounds. Open ranges only, so the home team's later maps stay in. */
+function PatchFilter({ t, patch }: { t: TeamScope; patch: string }) {
+  const since = t.sincePatch.slice(1).reverse(); // the oldest patch is the same as all of them
+  if (since.length === 0 && patch === 'all') return <>{t.patches}</>;
+  const listed = patch === 'all' || since.some((p) => `${p.patch}-` === patch);
+  return (
+      <select
+        class={['patch-filter', patch === 'all' ? '' : 'on'].filter(Boolean).join(' ')} data-qa="patch-filter" value={patch}
+        aria-label="Patches in scope" title="Count only rounds since a patch (both teams)"
+        onChange={(e) => setScope({ patch: e.currentTarget.value })}
+      >
+        <option value="all">{patchRange(t.sincePatch.map((p) => p.patch))}</option>
+        {!listed && <option value={patch}>{patchCaption(patch).replace(/^ · /, '')}</option>}
+        {since.map((p) => <option key={p.patch} value={`${p.patch}-`}>since {p.patch} ({fmtInt(p.rounds)})</option>)}
+      </select>
+  );
+}
+
 /** Summary of the landing calibration for the card: thrown/bolt abilities calibrated on their own damage events. */
-export function landingSummary(card: ModelCard, hz: 1 | 5 = 5): { pairs: number; abilities: number; p50: [number, number]; p80: [number, number] } | null {
+export function landingSummary(card: ModelCard, hz: 1 | 5 = 5): { pairs: number; abilities: number; p50: [number, number]; p80: [number, number]; outlier?: { name: string; agent: string; p50: number } } | null {
   const own = card.entries.filter((e) => e.hz === hz && e.method === 'calibrated' && e.pairs > 0);
   if (own.length === 0) return null;
-  const p50 = own.map((e) => e.p50);
+  // one ability far off the rest (Raze's rocket) is named instead of stretching the range of all the others
+  const sorted = [...own].sort((a, b) => a.p50 - b.p50);
+  const last = sorted.at(-1)!;
+  const outlier = sorted.length > 2 && last.p50 > 1.5 * sorted.at(-2)!.p50 ? last : undefined;
+  const p50 = (outlier ? sorted.slice(0, -1) : sorted).map((e) => e.p50);
   const p80 = own.map((e) => e.p80);
   return {
     pairs: own.reduce((a, e) => a + e.pairs, 0),
     abilities: own.length,
     p50: [Math.min(...p50), Math.max(...p50)],
     p80: [Math.min(...p80), Math.max(...p80)],
+    ...(outlier ? { outlier: { name: outlier.name, agent: outlier.agent, p50: outlier.p50 } } : {}),
   };
 }
 
@@ -170,7 +203,7 @@ export function LandingModelCard() {
       {mc.state !== 'loading' && (
         <div class="note">
           {sum5
-            ? <>Aim plus a distance calibrated on {fmtInt(sum5.pairs)} damage events; held-out median error {fmtMetres(sum5.p50[0]).replace(' m', '')}–{fmtMetres(sum5.p50[1])}, drawn as halos. Map-targeted abilities never get a fake point. </>
+            ? <>Aim plus a distance calibrated on {fmtInt(sum5.pairs)} damage events; held-out median error {fmtMetres(sum5.p50[0]).replace(' m', '')}–{fmtMetres(sum5.p50[1])} by ability{sum5.outlier && <> ({sum5.outlier.name} {fmtMetres(sum5.outlier.p50)})</>}, drawn as halos. Map-targeted abilities get none. </>
             : <>Aim plus a calibrated distance, drawn with its measured error as a halo. Map-targeted abilities never get a fake point. </>}
           <a class="more" href={linkTo('method', {}, { sec: 'landing' })}>Model card</a>
         </div>

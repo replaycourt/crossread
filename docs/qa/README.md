@@ -75,7 +75,9 @@ some, a missing one fails.
   `map` (the element holding canvas + SVG), `scale-bar`, `setup-marker` (each numbered marker), `round-clock`,
   `round-clock-play` (with `aria-pressed`), `the-read`, `kpi-tile` (×3), `collision-clock`; C: `calls`, `call` (each).
   "Scout yourself" (18 Dec): `self-switch` (the root then carries `data-self="1"`), `readability` (the tile in The Read).
-- **Counters (C):** `counter-card`, `outcome-bar`, `receipts`, `your-call`, `own-habit` ("Break your own habit"), `replay-open`
+  Short view (24 Dec, `data-view="short"` on the root): `short-panel`, `short-read`, `short-place`, `short-call`, `show-all`;
+  full view: `short-view` (back), `player-filter` (×5), `patch-filter`. `hashFor('board', m)` asks for the full view.
+- **Counters (C):** `operator-profile`, `operator-window` (×3), `operator-buys`, `counter-card`, `outcome-bar`, `receipts`, `your-call`, `own-habit` ("Break your own habit"), `replay-open`
   (every receipt's ▶).
 - **Backtest (C):** `forecast-table`, `forecast-row`, `what-changed`, `rounds-strip`, `model-check`, `frozen-hash`, `replay-open`.
 - **Round replay (B, any screen):** `replay` (the drawer), `replay-map`, `replay-play` (with `aria-pressed`), `replay-feed`,

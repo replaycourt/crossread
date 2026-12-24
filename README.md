@@ -30,10 +30,12 @@ so. There is no `.air/` folder, because Air in IDEs and the Air CLI do not creat
 
 ## What it does
 
-- **Board:** their utility with estimated landing points and honest error halos, your first contacts, plants and
+- **Board:** opens with one sentence, one place on the map and one call; "Show all the evidence" adds the rest: their utility with estimated landing points and honest error halos, your first contacts, plants and
   their Operator angles on a map drawn from recorded positions, filtered by a round clock; "The Read" and three calls
   for the rematch, every number with n/N and a 95 % interval.
-- **Counters:** how their side has lost, with the receipts (date, opponent, round, round time) behind every bar.
+- **Counters:** how their side has lost, with the receipts (date, opponent, round, round time) behind every bar. The
+  Operator card says who holds it, on which buys, how early it duels (0–20 s, 20–40 s, later) and how often from a
+  forward angle.
 - **Backtest:** would the brief have called the match? The brief is frozen and hashed from the training data only,
   then scored on the real rounds. Cloud9 GC vs FlyQuest Red, Haven, 20 Jul 2026: **9 of 12 forecasts held**; the 3
   misses are exactly what FlyQuest Red changed against Cloud9 GC. Over the whole corpus, 81.2 % of 10,030 forecasts

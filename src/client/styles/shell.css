@@ -114,6 +114,14 @@
 .era-card .cap { margin-bottom: 0; }
 .era-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
 .era-player { display: flex; align-items: center; gap: 9px; font-size: 14px; padding: 1px 0; line-height: 1.45; }
+button.era-player { width: 100%; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; border-radius: 6px; padding: 1px 6px; margin: 0 -6px; box-sizing: content-box; }
+button.era-player:hover, .era-player.on { background: var(--raised); }
+.era-player.off { color: var(--ink-3); }
+.era-clear { border: 0; background: none; padding: 0; font: inherit; font-size: var(--fs-small); color: var(--c9-ink); text-align: left; cursor: pointer; }
+.era-clear:hover { text-decoration: underline; }
+.patch-filter { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 4px; cursor: pointer; max-width: 150px; }
+.patch-filter.on { border-color: var(--c9-line); background: var(--c9-soft); }
+.patch-filter option { background: #131c26; color: #e6edf5; }
 .era-player .ag { color: var(--ink-3); margin-left: auto; font-size: 13px; }
 .era-player .ag.none { color: var(--ink-4); font-style: italic; }
 .landing-card { margin-top: auto; }

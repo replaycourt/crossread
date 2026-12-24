@@ -9,7 +9,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { DEFAULT_WINDOW } from './route.ts';
 import { index } from './data.ts';
 import { featuredItems, isCurrent, type FeaturedItem } from './featured.ts';
-import { go, linkTo, printMode, scope, screen } from './store.ts';
+import { boardView } from './route.ts';
+import { go, linkTo, printMode, route, scope, screen } from './store.ts';
 import { Glyph } from '../ui/index.ts';
 import '../styles/help.css';
 
@@ -42,7 +43,8 @@ function automated(): boolean {
 
 /** Open the help (from "?" or the ? key); on another tab, go to the Board first. */
 export function openHelp(): void {
-  if (screen.value !== 'board') go('board');
+  // the numbered points sit on the full board
+  if (screen.value !== 'board' || boardView(route.value.params) !== 'full') go('board', {}, { view: 'full' });
   helpOpen.value = true;
 }
 
@@ -61,7 +63,7 @@ export function toggleHelp(): void {
 
 /** Apply a featured matchup with the default filters (current five, all buys, all patches, buy phase–0:15). */
 export function applyFeatured(item: FeaturedItem): void {
-  go(screen.value, { home: item.home, opp: item.opp, map: item.map, side: item.side, era: 'current', buy: 'all', patch: 'all', t: { ...DEFAULT_WINDOW } }, { pin: null, target: null });
+  go(screen.value, { home: item.home, opp: item.opp, map: item.map, side: item.side, era: 'current', buy: 'all', patch: 'all', t: { ...DEFAULT_WINDOW } }, { pin: null, target: null, player: null });
 }
 
 interface Point {
@@ -163,7 +165,7 @@ export function Help() {
   // the first Board visit opens it once, unless printing, automated or already seen; leaving the Board closes it
   // (it only explains the Board), which counts as seen
   useEffect(() => {
-    if (cur === 'board' && !print && !autoChecked) {
+    if (cur === 'board' && !print && !autoChecked && boardView(route.value.params) === 'full') {
       autoChecked = true;
       if (!seen() && !automated()) helpOpen.value = true;
     }

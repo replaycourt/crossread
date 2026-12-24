@@ -77,6 +77,8 @@ export interface Scene {
   opKills: SceneLine[];
   collision?: SceneCollision;
   layers: { utility: boolean; contacts: boolean; plants: boolean; operator: boolean };
+  /** Setups that get a name chip; the others keep only their numbered marker (undefined = every setup). */
+  chipIds?: readonly string[];
   /** Round-clock window [from, to] (s); ends at or beyond −30 / 100 are open. Contacts and kills outside are dimmed. */
   window: [number, number];
   /** One round replayed over time (src/client/replay/): drawn instead of the scouting layers. */

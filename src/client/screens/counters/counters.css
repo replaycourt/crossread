@@ -154,3 +154,26 @@
   .ct-cards.with-own .ct-card .res { font-size: 10.5px; padding: 1px 4px; }
   .ct-cards.with-own .ct-card .ev .bar-row { grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 54px; }
 }
+
+/* ---------------------------------------------------------------- the Operator's profile (OperatorProfile.tsx) */
+.op-prof { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.op-prof p { margin: 0; }
+.op-lead { font-size: var(--fs-ui); color: var(--ink-2); line-height: 1.4; }
+.op-lead b { color: var(--ink); font-weight: 600; }
+.op-lead .op-fwd { color: #f3c37a; }
+.op-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: var(--fs-small); color: var(--ink-2); }
+.op-bar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--bar-track, #1b2836); }
+.op-bar i, .op-key i { display: block; height: 100%; }
+.op-prof .fwd { background: #f3c37a; }
+.op-prof .back { background: #8a6f45; }
+.op-prof .rest { background: var(--ink-4); }
+.op-foot, .op-buys { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: var(--fs-small); color: var(--ink-3); }
+.op-key { display: inline-flex; align-items: center; gap: 6px; }
+.op-key i { width: 10px; height: 10px; border-radius: 2px; }
+.op-buys-k { color: var(--ink-2); }
+@media (max-width: 1400px) {
+  .op-prof { padding: 8px 0; gap: 4px; }
+  .op-lead { font-size: 12px; }
+  .op-row { grid-template-columns: 64px minmax(0, 1fr) 46px; gap: 6px; font-size: 11.5px; }
+  .op-foot, .op-buys { font-size: 11.5px; gap: 2px 10px; }
+}

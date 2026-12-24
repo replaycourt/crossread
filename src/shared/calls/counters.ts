@@ -12,6 +12,7 @@ import { evidence, overlaps, wilson } from '../stats/wilson.ts';
 import { em, rich, type Rich } from './rich.ts';
 import { clock, count, flip, mapLabel, of, sideLabel, sideTeam } from './text.ts';
 import { weaponClass, weaponLabel } from '../metrics/weapons.ts';
+import { operatorProfile, type OperatorProfile } from '../metrics/operator.ts';
 
 export type Count = [number, number];
 
@@ -30,6 +31,8 @@ export interface CountersInput {
   side: Side;
   /** Callouts, to name the zone of a killer's spot (Operator angles). */
   callouts?: MapGeometry['callouts'];
+  /** Plant sites, for the Operator's forward / back split. */
+  sites?: MapGeometry['sites'];
 }
 
 export interface Bar {
@@ -98,6 +101,8 @@ export interface CounterCard {
   receipts: Receipt[];
   mini: MiniSpec;
   call?: Call;
+  /** Operator card: when, from where and on which buys (M17). */
+  profile?: OperatorProfile;
   /** Ranked rule on the card's main bar fails: hatched, never first (SPEC §5.1). */
   thin: boolean;
   sort: { evidence: number; effect: number; recency: string };
@@ -420,7 +425,9 @@ export function operatorCard(input: CountersInput): CounterCard | undefined {
     pairs: [trades, [rifle, died]], lead: true, score: 0,
   };
   const level = evidence(opRounds.length, N, mapsOf(opp, opp.rounds));
+  const profile = operatorProfile({ shard: opp.shard, rounds: opp.rounds, side: s, callouts: input.callouts, sites: input.sites });
   return {
+    ...(profile ? { profile } : {}),
     id: 'operator',
     title: mainN * 2 >= opRounds.length ? `Trade into ${main}’s Operator` : 'Trade into their Operator',
     evidence: rich`Operator in ${em(of(opRounds.length, N))} ${sideLabel(s)} rounds (${main} in ${mainN}), ${count(opFk, 'opening kill')} with it. ${em(of(died, holders))} Operators bought died in the round.`,

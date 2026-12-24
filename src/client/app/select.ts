@@ -46,6 +46,8 @@ export interface TeamScope {
   roundMask: Uint8Array;
   /** Rounds per buy filter on `side` in scope (chip counts). */
   buyCounts: Record<BuyFilter, number>;
+  /** Every patch of the era's maps with the rounds on `side` since then (any buy, whatever the patch filter), oldest first. */
+  sincePatch: { patch: string; rounds: number }[];
   /** Maps, opponents and patches behind `rounds`. */
   maps: number;
   opponents: number;
@@ -61,7 +63,7 @@ export interface SelectOptions {
   side: Side;
   era: EraOption;
   buy: BuyFilter;
-  /** 'all' or "12.02-12.11" (inclusive). */
+  /** 'all', "12.02-12.11" (inclusive) or "12.08-" (since). */
   patch: string;
   /** Exclusive ISO cut-off (backtests): only maps before it, era relative to it. */
   before?: string;
@@ -88,7 +90,7 @@ export function buyPasses(filter: BuyFilter, buy: TeamMapShard['rounds'][number]
 function patchPasses(patch: string, range: string): boolean {
   if (range === 'all') return true;
   const [lo = '', hi = ''] = range.split('-');
-  return comparePatch(patch, lo) >= 0 && comparePatch(patch, hi) <= 0;
+  return comparePatch(patch, lo) >= 0 && (hi === '' || comparePatch(patch, hi) <= 0);
 }
 
 const NOW = '9999-12-31T00:00:00.000Z';
@@ -117,8 +119,12 @@ export function selectTeam(team: IndexTeam, shard: TeamMapShard, opts: SelectOpt
   const roundMask = new Uint8Array(shard.rounds.length);
   const buyCounts: Record<BuyFilter, number> = { all: 0, full: 0, ecoforce: 0, pistol: 0 };
   const gamesWithRounds = new Set<number>();
+  const perPatch = new Map<string, number>();
   shard.rounds.forEach((r, i) => {
-    if (r.side !== opts.side || !inScope[r.g]) return;
+    if (r.side !== opts.side) return;
+    const patch = games[r.g]!.patch;
+    if (inEra.has(r.g)) perPatch.set(patch, (perPatch.get(patch) ?? 0) + 1);
+    if (!inScope[r.g]) return;
     roundsAnyBuy.push(i);
     buyCounts.all++;
     if (r.buy === 'full') buyCounts.full++;
@@ -130,6 +136,9 @@ export function selectTeam(team: IndexTeam, shard: TeamMapShard, opts: SelectOpt
       gamesWithRounds.add(r.g);
     }
   });
+
+  const eraPatches = [...perPatch.keys()].sort(comparePatch);
+  const sincePatch = eraPatches.map((patch, i) => ({ patch, rounds: eraPatches.slice(i).reduce((a, p) => a + perPatch.get(p)!, 0) }));
 
   const used = [...gamesWithRounds].map((i) => games[i]!);
   const lastExcluded = excluded.at(-1);
@@ -166,6 +175,7 @@ export function selectTeam(team: IndexTeam, shard: TeamMapShard, opts: SelectOpt
     rounds,
     roundMask,
     buyCounts,
+    sincePatch,
     maps: used.length,
     opponents: new Set(used.map((g) => g.opp)).size,
     patches: patchRange(used.map((g) => g.patch)),

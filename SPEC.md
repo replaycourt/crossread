@@ -52,6 +52,12 @@ Keyboard: 1–4 switch tabs, ←/→ move the round-clock window, Space plays it
 
 ### 2.2 Board (mockup `concept-1-board.png`)
 
+**Short view (default since 24 Dec, `ShortPanel.tsx`):** the Board opens with one sentence (The Read's headline), one named
+place on the map (the collision, else their first setup) and one call; the other setups keep their numbers, hover and
+click work as below. "Show all the evidence" (`view=full`) opens everything described in this section; links with own
+layers, one player or "Scout yourself" open it directly. **Filters in the full view:** a player of the Roster era card
+(`player=`, map and round clock only) and "since patch" in the Evidence card (`patch=12.08-`, both teams, every number).
+
 - **Left column, Scope:** opponent, map, sides; **Roster era** card (current five with agent on this map, era start
   date, the sentence "The 2025 lineup (3 of 5 different) is kept out of every number: 5 Haven maps excluded", with a
   switch current / ≥ 4 of 5 / all); **Evidence** card (their rounds on this side, maps · opponents, patch range; our
@@ -277,6 +283,7 @@ side s" = usable rounds of the team on side s under the active filters (era, buy
 | M10 | Operator presence | rounds where any (or a given) player of the team had `operator` at barrier drop | rounds on side | Read, Counters, Backtest |
 | M11 | Operator opening kills | first kills with weapon `operator` | rounds with an Operator holder | Counters |
 | M12 | Answer to the Operator | Operator holders (at barrier drop) killed by weapon class c | Operator holders killed | Counters ("a rifle did it: 18 of 20") |
+| M17 | Operator profile (`src/shared/metrics/operator.ts`) | rounds in which the main holder's first duel (first Operator kill or own death) falls in 0–20 s, 20–40 s or later; on defence split into forward (≥ 5 m nearer to the attackers' spawn than the nearest site, straight line) and site or behind; not split on Fracture | the main holder's Operator rounds; per buy type: the team's rounds with that buy | Counters, Operator card |
 | M13 | Conditional round win | rounds won by the team given a condition (e.g. "won the A duel", "planted A") | rounds meeting the condition | Counters bars, calls |
 | M14 | Distinctiveness | lift of a habit over the league rate on the same map, side, circuit and patch window: z = (p − p₀)/√(p₀(1−p₀)/N), p = the team's rate, p₀ = the league rate, N = the team's rounds | — | not computed in this build (no code computes z): setups rank by level, then Wilson lower bound, then n (`src/client/screens/board/model.ts`); the league rate is shown as M15 |
 | M15 | League rate | the same count as M1, M5–M8 or M10 for the OTHER teams on the same map and side, in the circuit and patch major of the scouted maps (league baselines minus the team's own rounds); setups compared on the M8 key most of their casts share; added in contract 0.3.1 (optional `ShardGame.circuit`, `BaselineSide.planted/plantWins/agents/teams`) | the other teams' rounds (M8: rounds they played that agent) | Read tiles, setup chips, Counters, Brief ("league x %", both n/N in the tooltip; "clearly different" only when the two 95 % intervals do not overlap; "no league rate" under 2 other teams or 30 rounds) |

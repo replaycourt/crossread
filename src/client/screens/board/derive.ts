@@ -136,6 +136,7 @@ export function deriveBase(input: BoardInput, extras: BoardExtras = NO_EXTRAS): 
       home: { id: home.team.id, name: home.team.name, shard: home.shard, rounds: home.rounds },
       side: opp.side,
       callouts: geo.callouts,
+      sites: geo.sites,
     })),
     bins: histogram(castTimes(opp)),
     callSetups,
@@ -173,11 +174,22 @@ function staticScene(c: Collision | undefined, ct: { title: string; sub: string 
   return {
     contacts: ours.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
     plants: plantPts.map((k) => ({ id: String(k.round), x: k.x, y: k.y, t: k.t })),
-    opKills: ops.map((k, i) => ({ id: String(i), x0: k.kx!, y0: k.ky!, x1: k.vx!, y1: k.vy!, t: k.t })),
+    opKills: opLines(ops),
     plantColour: plantsOurs !== v.self ? COLOR.c9Ink : COLOR.oppInk,
     contactColour: v.self ? COLOR.opp : COLOR.c9,
     ...(c && ct ? { collision: { x: c.cx, y: c.cy, rx: c.rx, ry: c.ry, ...ct } } : {}),
   };
+}
+
+/** The base with one player's utility and Operator kills on the map and the clock; the team-level numbers stay. */
+export function onlyPlayer(base: BoardBase, player: string): BoardBase {
+  const sorted = base.sorted.filter((c) => c.player === player);
+  const ops = base.ops.filter((k) => k.killer === player);
+  return { ...base, sorted, bins: histogram(sorted.map((c) => c.t)), ops, stat: { ...base.stat, opKills: opLines(ops) } };
+}
+
+function opLines(ops: readonly KillPoint[]): SceneLine[] {
+  return ops.map((k, i) => ({ id: String(i), x0: k.kx!, y0: k.ky!, x1: k.vx!, y1: k.vy!, t: k.t }));
 }
 
 export interface WindowUtil {
@@ -248,6 +260,16 @@ export function collisionText(c: Collision | undefined, s: Setup | undefined, v:
 export function buildScene(base: BoardBase, util: WindowUtil, w: ClockWindow, layers: Layers): Scene {
   return { ...base.stat, layers, setups: util.sceneSetups, casts: util.sceneCasts, window: [w.from, w.to] };
 }
+
+/**
+ * The short view's scene: the numbered markers and our first contacts, and one name on the map. That is the collision,
+ * or their first setup when the two teams meet nowhere.
+ */
+export function buildShortScene(base: BoardBase, util: WindowUtil, w: ClockWindow): Scene {
+  const lead = base.collision ? [] : util.setups.slice(0, 1).map((s) => s.id);
+  return { ...base.stat, layers: SHORT_LAYERS, chipIds: lead, setups: util.sceneSetups, casts: [], window: [w.from, w.to] };
+}
+const SHORT_LAYERS: Layers = { utility: true, contacts: true, plants: false, operator: false };
 
 /** The clock window in words: "buy-phase and 0:00–0:15", "0:15–0:30", "1:20–1:40+". */
 export function windowWords(w: ClockWindow): string {

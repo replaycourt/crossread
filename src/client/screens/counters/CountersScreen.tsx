@@ -8,6 +8,7 @@ import { absentCounters, counterCards, type AbsentCounter, type CounterCard, typ
 import { mapLabel, sideLabel } from '../../../shared/calls/text.ts';
 import { matchup, type MatchupLoad } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
+import { patchCaption } from '../../app/route.ts';
 import { linkTo, setParam, useParam } from '../../app/store.ts';
 import { BarRow, Chip, ChipGroup, DataTable, LeagueTag, Panel, Result, Tag, VodTime, fmtDateShort, type Column } from '../../ui/index.ts';
 import { baselines, teamReadability } from '../../app/data.ts';
@@ -16,6 +17,7 @@ import { OwnHabitCard } from './OwnHabit.tsx';
 import { counterNotes, labelled, leagueView, type LeagueNote, type LeagueView } from '../board/league.ts';
 import { RichText } from './RichText.tsx';
 import { MiniMap } from './MiniMap.tsx';
+import { OperatorProfileView } from './OperatorProfile.tsx';
 import './counters.css';
 
 const SORTS = [
@@ -64,6 +66,7 @@ export function CountersScreen() {
       home: { id: home.team.id, name: home.team.name, shard: home.shard, rounds: home.rounds },
       side: scope.side,
       callouts: geometry.callouts,
+      sites: geometry.sites,
     };
     const list = counterCards(input, sort);
     return { cards: list, absent: absentCounters(input, list) };
@@ -85,7 +88,7 @@ export function CountersScreen() {
     <section class="ct" data-screen="counters" data-state={state} aria-labelledby="ct-title">
       <div class="ct-title">
         <div>
-          <div class="cap">Counters with receipts · {opp.rounds.length} {opp.team.name} {side} rounds · {eraWord}</div>
+          <div class="cap">Counters with receipts · {opp.rounds.length} {opp.team.name} {side} rounds · {eraWord}{patchCaption(scope.patch)}</div>
           <h1 class="h1 ct-h1" id="ct-title">How their {mapLabel(geometry.map)} {side} has lost, <em>and the rounds that prove it</em></h1>
           <p class="ct-sub">Every counter cites the real rounds where it worked, with the round time to jump to in your VOD. No rule-of-thumb advice without a receipt.</p>
         </div>
@@ -135,6 +138,7 @@ function CounterView({ card, n, geo, homeName, league, lv }: { card: CounterCard
         </div>
       </div>
       <MiniMap geo={geo} spec={card.mini} label={`${card.title}: ${card.mini.lines.length || card.mini.points.length} events on the map`} />
+      {card.profile && <OperatorProfileView p={card.profile} />}
       <div class="ev">
         {card.bars.map((b) => <div data-qa="outcome-bar" key={b.label}><BarRow label={b.label} n={b.n} N={b.N} tone={b.tone} maps={b.maps} /></div>)}
       </div>

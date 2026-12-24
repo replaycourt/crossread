@@ -190,3 +190,35 @@
   .b-rd .tile-l, .b-rd .tile-s { line-height: 1.25; }
   .b-habits-link { margin: 2px 0 8px; font-size: 12px; }
 }
+
+/* ---------------------------------------------------------------- short view (ShortPanel.tsx): the default Board */
+.board.short { grid-template-columns: minmax(0, 1fr) var(--side-w); }
+.b-short { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 26px; padding: 30px 32px; }
+.b-short-sec { display: flex; flex-direction: column; gap: 8px; }
+.b-short-sec p { margin: 0; }
+.b-short-h { font-family: var(--display); font-weight: 600; font-size: 36px; line-height: 1.12; letter-spacing: -.005em; margin: 0; text-wrap: pretty; }
+.b-short-h em { font-style: normal; color: var(--opp-ink); white-space: nowrap; }
+.b-short-t { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; color: var(--ink); margin: 0; }
+.b-short-d { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.b-short-d em { font-style: normal; color: var(--ink); font-weight: 600; }
+.b-short-more { font-size: var(--fs-small); color: var(--c9-ink); }
+.b-short-link { text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--bg-2); padding: 16px 18px; }
+.b-short-link:hover { border-color: var(--c9-line); }
+.b-short-link .cap { display: inline-flex; align-items: center; gap: 6px; }
+.b-short-call { border: 1px solid var(--c9-line); border-radius: var(--r-card); padding: 16px 18px; background: linear-gradient(180deg, rgba(57, 135, 229, .12), rgba(57, 135, 229, .04)); }
+.b-short-callhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.b-short-all { margin-top: auto; height: 42px; justify-content: center; flex: none; }
+@media (max-width: 1600px) {
+  .b-short { gap: 18px; padding: 22px 24px; }
+  .b-short-h { font-size: 28px; }
+  .b-short-t { font-size: 20px; }
+}
+@media (max-width: 1440px) {
+  .b-short { gap: 12px; padding: 16px 18px; }
+  .b-short-h { font-size: 23px; }
+  .b-short-t { font-size: 17px; }
+  .b-short-d { font-size: 13px; line-height: 1.42; }
+  .b-short-link, .b-short-call { padding: 11px 13px; }
+  .b-short-sec { gap: 5px; }
+  .b-short-all { height: 36px; }
+}

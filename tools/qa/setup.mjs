@@ -97,7 +97,8 @@ export async function prepareApp({ data = 'fixture', build = true, log = console
 
 /** `#/<screen>?home=…&opp=…&map=…&side=…` for a matchup. */
 export function hashFor(screen, m, extra = {}) {
-  const q = new URLSearchParams({ home: m.home, opp: m.opp, map: m.map, side: m.side, ...extra });
+  // the Board opens in its short view; the QA runs look at the full one unless they ask for `view: 'short'`
+  const q = new URLSearchParams({ home: m.home, opp: m.opp, map: m.map, side: m.side, ...(screen === 'board' ? { view: 'full' } : {}), ...extra });
   return `#/${screen}?${q}`;
 }
 

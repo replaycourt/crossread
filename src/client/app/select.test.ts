@@ -87,3 +87,10 @@ test('a cut-off (backtest) uses the lineup of the latest map before it', () => {
   assert.deepEqual(s.games, [0, 1]);
   assert.deepEqual(s.era.lineup, OLD);
 });
+
+test('since a patch: open range, and the menu counts ignore the filter itself', () => {
+  const s = selectTeam(team, shard, { side: 'def', era: 'current', buy: 'full', patch: '12.06-' });
+  assert.deepEqual(s.games, [3, 4]);
+  assert.equal(s.patches, '12.06–12.08');
+  assert.deepEqual(s.sincePatch, [{ patch: '12.04', rounds: 15 }, { patch: '12.06', rounds: 10 }, { patch: '12.08', rounds: 5 }]);
+});

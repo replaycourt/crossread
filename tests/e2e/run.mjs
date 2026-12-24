@@ -252,6 +252,40 @@ try {
   const explained = /outside the hosted scope|run locally|no (earlier )?maps|not in (the|this) data|no data/i.test(missingText) || (await q(`state('board')`)) === 'missing';
   add({ id: 'board.missing-team', screen: 'board', size, owner: 'D', status: explained && !missingErrs.length ? 'pass' : 'fail', detail: `explained ${explained}, other errors ${missingErrs.length}${missingErrs.length ? `: ${missingErrs[0]}` : ''}` });
   await b.screenshot(join(shotsDir, size, 'board-missing-team.png'));
+  // short view: the default Board has three blocks and one name on the map; its button opens every panel, the filters work
+  for (const [sw, sh] of sizes) {
+    const sz = `${sw}x${sh}`;
+    await b.setSize(sw, sh);
+    await open(hashFor('board', m, { view: 'short' }));
+    const st = await waitReady('board');
+    const n = {};
+    for (const k of ['short-panel', 'short-read', 'short-place', 'short-call', 'show-all', 'scope-rail', 'the-read']) n[k] = await q(`qaCount(${JSON.stringify(k)})`);
+    const chips = await q(`count('.map-chips > g')`);
+    const fit = await b.js(`(() => { const p = document.querySelector('[data-qa="short-panel"]'); return p ? p.scrollHeight - p.clientHeight : -1; })()`);
+    const over = await q('overlapText()');
+    const con = await q('contrast()');
+    const good = n['short-panel'] && n['short-read'] && n['short-call'] && n['show-all'] && !n['scope-rail'] && !n['the-read'] && chips <= 1 && fit <= 1 && fit >= 0 && !over.count && !con.failed && !b.errors().length;
+    add({ id: 'board.short-view', screen: 'board', size: sz, owner: 'B', status: good ? 'pass' : 'fail', detail: `state ${st}, ${JSON.stringify(n)}, ${chips} chip(s), panel overflow ${fit}px, ${over.count} overlaps, ${con.failed} contrast, ${b.errors().length} errors` });
+    await b.screenshot(join(shotsDir, sz, 'board-short.png'));
+  }
+  await b.setSize(w0, h0);
+  await b.clickSelector('[data-qa="show-all"]');
+  const full = await b.waitFor(`document.querySelector('[data-screen="board"]')?.dataset.view === 'full' && window.__crqa.qaCount('the-read') > 0`, 4000);
+  add({ id: 'board.show-all', screen: 'board', size, owner: 'B', status: full && !b.errors().length ? 'pass' : 'fail', detail: `full view ${full}` });
+  const casts = () => b.js(`document.querySelector('[data-qa="round-clock"]').innerText.match(/([\\d,]+) casts/)?.[1] ?? ''`);
+  const before = await casts();
+  await b.clickSelector('[data-qa="player-filter"]');
+  const picked = await b.waitFor(`document.querySelector('[data-qa="player-filter"]')?.getAttribute('aria-pressed') === 'true'`, 3000);
+  const after = await casts();
+  add({ id: 'board.player-filter', screen: 'board', size, owner: 'B', status: picked && before && after !== before && !b.errors().length ? 'pass' : 'fail', detail: `casts ${before} → ${after}` });
+  if (await b.js(`document.querySelectorAll('[data-qa="patch-filter"] option').length > 1`)) {
+    const r0 = await q(`qaText('evidence')`);
+    await b.js(`(() => { const s = document.querySelector('[data-qa="patch-filter"]'); s.value = s.options[1].value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(500);
+    const r1 = await q(`qaText('evidence')`);
+    const inHash = await b.js(`/[?&]patch=\\d+\\.\\d+-(&|$)/.test(location.hash)`);
+    add({ id: 'board.patch-filter', screen: 'board', size, owner: 'B', status: inHash && String(r0) !== String(r1) && !b.errors().length ? 'pass' : 'fail', detail: `in the hash ${inHash}, evidence changed ${String(r0) !== String(r1)}, ${b.errors().length} errors` });
+  } else add({ id: 'board.patch-filter', screen: 'board', size, owner: 'B', status: 'n/a', detail: 'one patch in this data' });
   // default route (no params) in real mode opens the featured matchup
   if (dataMode === 'real') {
     await open('#/board');

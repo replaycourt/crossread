@@ -107,7 +107,7 @@ export function MapView({ geo, scene, pinned, onPick, tip, label, width, height,
   }, [facesReady]);
 
   // the overlay (markers, chips, names) changes with the setups, not with every playback frame
-  const overlay = useMemo(() => (proj ? layoutOverlay(geo, scene, proj, size.w, size.h) : undefined), [geo, scene.setups, scene.collision, scene.layers, proj, size.w, size.h, facesReady]);
+  const overlay = useMemo(() => (proj ? layoutOverlay(geo, scene, proj, size.w, size.h) : undefined), [geo, scene.setups, scene.collision, scene.layers, scene.chipIds, proj, size.w, size.h, facesReady]);
   const activeKey = hitKey(pinned) || hitKey(hover);
 
   // ---------------------------------------------------------------- canvas
@@ -369,13 +369,20 @@ interface ChipReq {
 
 /** Badge type size relative to the chip's second line. */
 const BADGE_FS = 0.86;
+/** The pill's inner layout in em of its type: side inset, glyph, gap to the text, and the tracking set in map.css. */
+const BADGE = { pad: 0.55, glyph: 0.62, gap: 0.4, tracking: 0.02 };
+
+/** Pill width with the same inset on both sides of its content. */
+function badgeWidth(text: string, font: string, fs: number): number {
+  return textWidth(text, font) + fs * (2 * BADGE.pad + BADGE.glyph + BADGE.gap + BADGE.tracking * text.length);
+}
 
 /** The track-record pill on a setup chip: glyph (✓ held, ▲▼ missed) and "held 20 Jul". */
 function ChipBadge({ badge, x, y, ui }: { badge: NonNullable<ChipReq['badge']>; x: number; y: number; ui: Overlay['ui'] }) {
   const fs = ui.fsSub * BADGE_FS;
   const h = fs * 1.45;
-  const g = fs * 0.62;
-  const gx = fs * 0.55;
+  const g = fs * BADGE.glyph;
+  const gx = fs * BADGE.pad;
   const cy = h / 2;
   const path = badge.status === 'held'
     ? `M${gx} ${cy} l${g * 0.36} ${g * 0.36} l${g * 0.64} ${-g * 0.72}`
@@ -386,7 +393,7 @@ function ChipBadge({ badge, x, y, ui }: { badge: NonNullable<ChipReq['badge']>; 
     <g class={`chip-badge ${badge.status === 'held' ? 'held' : 'miss'}`} transform={`translate(${x} ${y - h * 0.78})`}>
       <rect width={badge.w} height={h} rx={4 * ui.scale} />
       <path d={path} class={badge.status === 'held' ? 'tick' : 'tri'} />
-      <text x={gx + g + fs * 0.4} y={h * 0.72} style={{ fontSize: `${fs}px` }}>{badge.text}</text>
+      <text x={gx + g + fs * BADGE.gap} y={h * 0.72} style={{ fontSize: `${fs}px` }}>{badge.text}</text>
     </g>
   );
 }
@@ -430,12 +437,13 @@ function layoutOverlay(geo: MapGeometry, scene: Scene, p: Projection, w: number,
     reqs.push({ id: 'collision', kind: 'collision', ax, ay, w: cw, h: chipH, title: c.title, sub: c.sub, colour: MAP.c9 });
   }
   for (const s of scene.layers.utility ? scene.setups : []) {
+    if (scene.chipIds && !scene.chipIds.includes(s.id)) continue;
     const m = markers.find((k) => k.id === s.id)!;
     const sub = compact ? s.subShort : s.sub;
     const subText = s.league ? `${sub} · ${s.league}` : sub;
     // small maps (the Brief's print map) carry the date only; the glyph (✓ held, ▲▼ missed) and the tooltip say the rest
     const badgeText = s.badge ? (w < 540 ? s.badge.short : s.badge.text) : '';
-    const badge = s.badge ? { status: s.badge.status, text: badgeText, w: textWidth(badgeText, fontBadge) + fsSub * BADGE_FS * 1.75 } : undefined;
+    const badge = s.badge ? { status: s.badge.status, text: badgeText, w: badgeWidth(badgeText, fontBadge, fsSub * BADGE_FS) } : undefined;
     const titleW = textWidth(s.title, fontTitle) + (badge ? badge.w + 10 * ui : 0);
     const cw = Math.max(titleW, textWidth(subText, fontSub)) + 2 * padX + 2;
     reqs.push({

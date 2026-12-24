@@ -74,7 +74,7 @@ export interface Scope {
   side: Side;
   era: EraOption;
   buy: BuyFilter;
-  /** 'all' or an inclusive patch range "12.02-12.11". */
+  /** 'all', an inclusive patch range "12.02-12.11" or an open one "12.08-" (since 12.08). */
   patch: string;
   t: ClockWindow;
 }
@@ -110,13 +110,28 @@ export function formatWindow(w: ClockWindow): string {
   return `${f(w.from)}-${f(w.to)}`;
 }
 
+/** " · since patch 12.08" or " · patches 12.02–12.05" for a caption; empty without a patch filter. */
+export function patchCaption(patch: string): string {
+  if (patch === 'all') return '';
+  const [lo, hi] = patch.split('-');
+  return hi ? ` · patches ${lo}–${hi}` : ` · since patch ${lo}`;
+}
+
+/**
+ * The Board opens short: one sentence, one place on the map, one call. `view=full` shows every panel; so does a link
+ * that asks for something only the full board has (own layers, one player, "Scout yourself").
+ */
+export function boardView(p: Record<string, string>): 'short' | 'full' {
+  return p['view'] === 'full' || (p['view'] !== 'short' && (p['self'] === '1' || !!p['layers'] || !!p['player'])) ? 'full' : 'short';
+}
+
 /** Typed scope from route params, falling back to the defaults (featured matchup) for anything missing or bad. */
 export function scopeFromParams(p: Record<string, string>, d: ScopeDefaults): Scope {
   const map = p['map'] && isMapId(p['map']) ? p['map'] : d.map;
   const side: Side = p['side'] === 'atk' || p['side'] === 'def' ? p['side'] : (d.side ?? 'def');
   const era = (ERA_OPTIONS as readonly string[]).includes(p['era'] ?? '') ? (p['era'] as EraOption) : 'current';
   const buy = (BUY_FILTERS as readonly string[]).includes(p['buy'] ?? '') ? (p['buy'] as BuyFilter) : 'all';
-  const patch = p['patch'] && /^(all|\d+\.\d+-\d+\.\d+)$/.test(p['patch']) ? p['patch'] : 'all';
+  const patch = p['patch'] && /^(all|\d+\.\d+-(\d+\.\d+)?)$/.test(p['patch']) ? p['patch'] : 'all';
   return {
     home: p['home'] && /^\d+$/.test(p['home']) ? p['home'] : d.home,
     opp: p['opp'] && /^\d+$/.test(p['opp']) ? p['opp'] : d.opp,
