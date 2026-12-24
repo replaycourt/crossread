@@ -108,6 +108,11 @@ export interface CounterCard {
   sort: { evidence: number; effect: number; recency: string };
 }
 
+/** A filter can leave the home team without rounds: no call when its own number would read "0 of 0". */
+function withCall(call: Call): { call?: Call } {
+  return call.pairs[0][1] > 0 ? { call } : {};
+}
+
 export const TRADE_WINDOW_S = 5;
 /** SPEC §5.1: a counter is shown (hatched when thin) from 3 rounds behind it; under 3 it is hidden. */
 export const MIN_SHOWN = 3;
@@ -258,7 +263,7 @@ export function duelCard(input: CountersInput): CounterCard | undefined {
     receiptsCaption: `Receipts · ${sideTeam(homeSide)} won the ${region} duel and the round`,
     receipts,
     mini: { focus: region, lines, points },
-    call,
+    ...withCall(call),
     thin: level !== 'ranked',
     sort: { evidence: rs.length, effect: Math.max(0, effectLower(a, lostWhenLost)), recency: latest(receipts) },
   };
@@ -350,7 +355,7 @@ export function plantCard(input: CountersInput): CounterCard | undefined {
     receiptsCaption: homeSide === 'atk' ? `Receipts · ${S} planted, attackers won` : `Receipts · ${S} planted, defenders won`,
     receipts,
     mini: { lines: [], points },
-    call,
+    ...withCall(call),
     thin: level !== 'ranked',
     sort: { evidence: planted.length, effect: Math.max(0, effectLower(noPlantOppWon, plantOppWon)), recency: latest(receipts) },
   };
@@ -437,7 +442,7 @@ export function operatorCard(input: CountersInput): CounterCard | undefined {
     receiptsCaption: `Receipts · Operator down before 0:${EARLY_OP_DEATH_S} (${of(earlyHome, early.length)} won by ${sideTeam(homeSide)})`,
     receipts: early,
     mini: { lines, points },
-    call,
+    ...withCall(call),
     thin: level !== 'ranked',
     sort: { evidence: opRounds.length, effect: Math.max(0, effectLower(noOpWon, opWon), effectLower(opWon, noOpWon)), recency: latest(early) },
   };
@@ -502,8 +507,7 @@ export function absentCounters(input: CountersInput, present: readonly CounterCa
 export function topCalls(cards: readonly CounterCard[], n = 3): Call[] {
   return cards
     .map((c) => c.call)
-    // a filter can leave one team without rounds: a call needs a number on both sides
-    .filter((c): c is Call => !!c && c.pairs.every(([, N]) => N > 0))
+    .filter((c): c is Call => !!c)
     .sort((a, b) => (a.lead !== b.lead ? (a.lead ? 1 : -1) : b.score - a.score))
     .slice(0, n);
 }

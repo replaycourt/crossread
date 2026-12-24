@@ -425,6 +425,8 @@ export function BriefScreen() {
     );
   }
 
+  // the ready-made file has no filters; with one set, only the printed brief matches the screen
+  const plain = s.era === 'current' && s.buy === 'all' && s.patch === 'all';
   const printHref = linkTo('brief', {}, { print: '1', paper });
   return (
     <section class="brief-screen" data-screen="brief" data-state={state}>
@@ -436,7 +438,7 @@ export function BriefScreen() {
         </div>
         <div class="brief-actions">
           <ChipGroup<Paper> label="Paper" value={paper} options={[{ value: 'a4', label: 'A4' }, { value: 'letter', label: 'US Letter' }]} onChange={(v) => setParam('paper', v === 'a4' ? null : v)} />
-          {prebuilt && <a class="btn" href={`./${briefFileName(s.home, s.opp, s.map, paper)}`} download><Glyph kind="download" size={14} /> Pre-rendered PDF</a>}
+          {prebuilt && plain && <a class="btn" href={`./${briefFileName(s.home, s.opp, s.map, paper)}`} download><Glyph kind="download" size={14} /> Pre-rendered PDF</a>}
           <a class="btn primary" href={printHref} target="_blank" rel="noopener" data-qa="download-pdf"><Glyph kind="print" size={15} /> Download PDF</a>
         </div>
       </div>

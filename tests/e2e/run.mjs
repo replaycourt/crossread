@@ -269,7 +269,7 @@ try {
     const fit = await b.js(`(() => { const p = document.querySelector('[data-qa="short-panel"]'); return p ? p.scrollHeight - p.clientHeight : -1; })()`);
     const over = await q('overlapText()');
     const con = await q('contrast()');
-    const good = n['short-panel'] && n['short-read'] && n['short-call'] && n['show-all'] && !n['scope-rail'] && !n['the-read'] && chips <= 1 && fit <= 1 && fit >= 0 && !over.count && !con.failed && !b.errors().length;
+    const good = n['short-panel'] && n['short-read'] && (n['short-place'] || dataMode !== 'real') && n['short-call'] && n['show-all'] && !n['scope-rail'] && !n['the-read'] && chips <= 1 && fit <= 1 && fit >= 0 && !over.count && !con.failed && !b.errors().length;
     add({ id: 'board.short-view', screen: 'board', size: sz, owner: 'B', status: good ? 'pass' : 'fail', detail: `state ${st}, ${JSON.stringify(n)}, ${chips} chip(s), panel overflow ${fit}px, ${over.count} overlaps, ${con.failed} contrast, ${b.errors().length} errors` });
     await b.screenshot(join(shotsDir, sz, 'board-short.png'));
   }

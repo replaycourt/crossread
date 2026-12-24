@@ -25,7 +25,7 @@ import { MAP } from '../../map/palette.ts';
 import { hitKey, type Hit } from '../../map/scene.ts';
 import { median } from './stats.ts';
 import { agentName, setupDetail } from './read.ts';
-import { buildScene, buildShortScene, clockCaption, deriveBase, formatLayers, onlyPlayer, parseLayers, windowCache, type BoardBase, type BoardInput, type Layers, type WindowUtil } from './derive.ts';
+import { CALL_WINDOW, buildScene, buildShortScene, clockCaption, deriveBase, formatLayers, onlyPlayer, parseLayers, shortSetup, windowCache, type BoardBase, type BoardInput, type Layers, type WindowUtil } from './derive.ts';
 import { boardExtras } from './extras.ts';
 import { CallsPanel, CollisionPanel, ReadPanel } from './panels.tsx';
 import { Receipts, sortRows, type ReceiptGroup, type ReceiptsView } from './Receipts.tsx';
@@ -191,7 +191,7 @@ function Board({ m }: { m: Matchup }) {
           ? <HabitsPanel side={ownSide} map={m.scope.map} ownSide={m.home.side} state={ownState} />
           : <CallsPanel calls={base.calls} title={base.meeting ? 'Three calls for the rematch' : 'Three calls for the match'} markOf={base.callMarkOf} />}
       </div>}
-      <LiveReceipts base={base} cache={cache} win={win} pinned={pinned} otherShort={self ? oppName : homeShort} onClose={() => pin(undefined)} />
+      <LiveReceipts short={short} base={base} cache={cache} win={win} pinned={pinned} otherShort={self ? oppName : homeShort} onClose={() => pin(undefined)} />
       <span class="sr-only" aria-live="polite">{playing ? 'Round clock playing' : ''}</span>
     </section>
   );
@@ -243,9 +243,11 @@ function LiveClock({ base, cache, win, playing, commit, self }: LiveProps & { pl
   );
 }
 
-function LiveReceipts({ base, cache, win, pinned, otherShort, onClose }: LiveProps & { pinned: Hit | undefined; otherShort: string; onClose: () => void }) {
+function LiveReceipts({ short, base, cache, win, pinned, otherShort, onClose }: LiveProps & { short: boolean; pinned: Hit | undefined; otherShort: string; onClose: () => void }) {
   // reads the window only while something is pinned (playback stops on pin), so it stays out of the playback path
-  const view = pinned ? receiptsFor(pinned, base, cache(fromClock(win.value))) : undefined;
+  // the setup the short view names is counted in the default window; its list must be the same rounds
+  const named = short && pinned?.kind === 'setup' && pinned.id === shortSetup(base)?.id;
+  const view = pinned ? receiptsFor(pinned, base, cache(named ? CALL_WINDOW : fromClock(win.value))) : undefined;
   const v = base.voice;
   return <Receipts view={view} vsId={base.input.home.team.id} vsShort={otherShort} scouted={v.self ? 'us' : 'them'} vsKind={v.self ? 'opp' : 'c9'} onClose={onClose} />;
 }

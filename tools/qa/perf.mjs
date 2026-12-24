@@ -16,6 +16,7 @@ const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : def; };
 const dataMode = opt('data', 'real');
 const gl = opt('gl', 'gpu');
+const note = opt('note', ''); // a sentence for the report, e.g. what a comparison run showed
 const runs = Number(opt('runs', '3'));
 const reportPath = resolve(ROOT, opt('report', dataMode === 'real' ? 'docs/qa/perf.md' : 'docs/qa/perf-fixture.md'));
 const BUDGET = { jsGzipKB: 180, shardGzipKB: 400, firstViewMs: 2000, interactionMs: 100, hoverMs: 16, fps: 55, pdfMB: 1.5, pdfPages: 2 };
@@ -220,6 +221,7 @@ const md = [
   '',
   'Pipeline run times (§11: full corpus ≤ 20 min, Cloud9 scope ≤ 12 min on a runner) are A\'s measurements: docs/qa/pipeline-m1.md.',
   '',
+  ...(note ? [note, ''] : []),
 ];
 writeFileSync(reportPath, md.join('\n'));
 const fails = rows.filter((r) => r.status === 'fail').length;
