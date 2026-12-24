@@ -12,7 +12,7 @@ import { modelCard, manifest, index } from '../../app/data.ts';
 import { DISCLOSURE } from '../../app/disclosure.ts';
 import { matchup, qaState, type Matchup } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
-import { landingSummary } from '../../app/ScopePanel.tsx';
+import { landingSummary } from '../../app/landing.ts';
 import type { ClockWindow } from '../../app/route.ts';
 import { linkTo, printMode, scope, setParam, useParam } from '../../app/store.ts';
 import { Logo } from '../../app/TopBar.tsx';

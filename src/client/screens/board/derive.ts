@@ -266,8 +266,12 @@ export function buildScene(base: BoardBase, util: WindowUtil, w: ClockWindow, la
  * or their first setup when the two teams meet nowhere.
  */
 export function buildShortScene(base: BoardBase, util: WindowUtil, w: ClockWindow): Scene {
-  const lead = base.collision ? [] : util.setups.slice(0, 1).map((s) => s.id);
-  return { ...base.stat, layers: SHORT_LAYERS, chipIds: lead, setups: util.sceneSetups, casts: [], window: [w.from, w.to] };
+  const lead = shortSetup(base);
+  return { ...base.stat, layers: SHORT_LAYERS, chipIds: lead ? [lead.id] : [], setups: util.sceneSetups, casts: [], window: [w.from, w.to] };
+}
+/** The setup the short view names without a collision: the first of the default window, whatever the clock shows. */
+export function shortSetup(base: BoardBase): Setup | undefined {
+  return base.collision ? undefined : base.callSetups[0];
 }
 const SHORT_LAYERS: Layers = { utility: true, contacts: true, plants: false, operator: false };
 

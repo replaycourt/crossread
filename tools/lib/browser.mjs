@@ -1,11 +1,11 @@
-// Shared headless-Edge plumbing for CROSSREAD's QA and screenshot tools (owner: E, SPEC §10, §12): the machine-wide
+// Shared headless-Edge plumbing for CROSSREAD's QA and screenshot tools (owner: E, SPEC §10, §12): the project-wide
 // browser lock, a static server for a built folder (with mounts and optional gzip), the Vite dev server on an agent's
 // own port, and one headless Edge on the fixed reused profile driven over CDP. Copied from Floodkeep
 // (hackathons/opengame-2026/floodkeep/tools/lib/browser.mjs), not imported across projects.
 //
 // Why the lock: every project on this machine shares ONE fixed Edge profile (a fresh profile per start signs in to
 // the Windows account, and ten such starts in 30 min lock the account), so only one headless Edge may run at a time.
-// The lock is a directory (mkdir is atomic): `<ideas>/.tmp/browser-opengame.lock`. Whoever creates it owns the browser
+// The lock is a directory (mkdir is atomic): `<project>/.tmp/browser-opengame.lock`. Whoever creates it owns the browser
 // until it is removed, which happens only after CDP Browser.close and the browser's exit. A lock whose owner process
 // is gone (a run killed by the cap) is broken by the next waiter, and orphaned Edge processes on the profile are killed.
 //
@@ -88,7 +88,7 @@ function staleReason() {
 }
 
 /**
- * Takes the machine-wide browser lock (waits while another run holds it). Returns release(), which is
+ * Takes the project's browser lock (waits while another run holds it). Returns release(), which is
  * idempotent; the lock is also released on exit, SIGINT and SIGTERM of this process.
  */
 export async function acquireBrowserLock(owner = 'unknown', { waitMs = 40 * 60_000, pollMs = 2_000, log = console.log } = {}) {

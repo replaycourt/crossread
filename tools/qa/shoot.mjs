@@ -9,7 +9,7 @@
 //       [--sizes 1920x1080,1366x768] [--screens board,counters,backtest,brief,method] [--out shots/latest]
 //
 // Writes <out>/<size>/<screen>.png, <out>/compare/<screen>-<size>.png and <out>/metrics.json; a dated copy goes to
-// <ideas>/.tmp/shots-crossread/review-<date>/. ONE headless Edge on the shared fixed profile (tools/lib/browser.mjs).
+// <project>/.tmp/shots-crossread/review-<date>/. ONE headless Edge on the shared fixed profile (tools/lib/browser.mjs).
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ROOT, openBrowser, serveDir, sleep } from '../lib/browser.mjs';

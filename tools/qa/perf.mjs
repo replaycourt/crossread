@@ -206,7 +206,7 @@ writeFileSync(join(WORK, `perf-${dataMode}.json`), JSON.stringify({ when: stamp(
 const md = [
   `# Performance budget (${dataMode} data)`,
   '',
-  `Written by \`tools/qa/perf.mjs\` (owner E), ${stamp()}, against SPEC §11. Build in \`ideas/.tmp/cr-dist-E\`, served gzip-encoded from 127.0.0.1; headless Edge (gl ${gl}) on the dev node; matchup ${m.home} vs ${m.opp} on ${m.map}. "pending" = the UI part is not built yet.`,
+  `Written by \`tools/qa/perf.mjs\` (owner E), ${stamp()}, against SPEC §11. Build in \`<project>/.tmp/cr-dist-E\`, served gzip-encoded from 127.0.0.1; headless Edge (gl ${gl}) on the dev node; matchup ${m.home} vs ${m.opp} on ${m.map}. "pending" = the UI part is not built yet.`,
   '',
   '| Check | Target | Measured | Status | Note |',
   '|---|---|---|---|---|',

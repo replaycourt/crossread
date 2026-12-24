@@ -2,7 +2,7 @@
 // local real data), opens every screen in ONE headless Edge on the shared fixed profile at each size and checks:
 // renders, no console errors / exceptions / failed requests, no NaN/undefined in text, no sideways overflow, clipped
 // text, WCAG AA contrast, basic a11y, the regions the SPEC names (QA hooks), routes, tabs (click + keys 1–4), picker,
-// round-clock keys, the missing-team state. Screenshots go to <ideas>/.tmp/shots-crossread/e2e-<data>/.
+// round-clock keys, the missing-team state. Screenshots go to <project>/.tmp/shots-crossread/e2e-<data>/.
 //
 //   "$CONTROL_CAP" --heavy --limit 4G --timeout 15m -- node tests/e2e/run.mjs [--data fixture|real] [--no-build]
 //       [--sizes 1920x1080,1366x768,2560x1440] [--dev <port>] [--report docs/qa/e2e.md] [--screens board,counters]
@@ -129,6 +129,11 @@ try {
         }
         const cv = await q(`canvases('[data-qa="map"], .map-stage')`);
         if (cv.total) add({ id: id('map-painted'), screen, size, owner: 'B', status: cv.painted === cv.total ? 'pass' : 'fail', detail: `${cv.painted}/${cv.total} map canvases painted` });
+      }
+      if (screen === 'counters') {
+        const has = await b.js(`!!document.querySelector('[data-qa="counter-card"]:not([data-empty]) #ct-operator')`);
+        const rows = await q(`qaCount('operator-window')`);
+        add({ id: id('operator-profile'), screen, size, owner: 'C', status: !has ? 'n/a' : rows === 3 ? 'pass' : 'fail', detail: has ? `${rows} of 3 clock windows on the Operator card` : 'nobody holds an Operator on this data' });
       }
       const overlap = await q(`overlapText()`);
       const oOwner = overlap.count && /topbar|footer|header/.test(overlap.first[0] ?? '') ? 'D' : owner;
@@ -316,7 +321,7 @@ function writeReport() {
   const lines = [
     `# E2E run (${dataMode} data)`,
     '',
-    `Written by \`tests/e2e/run.mjs\` (owner E), ${meta.when}. Data: ${dataMode === 'real' ? 'local real build (public/data, Cloud9 scope)' : 'synthetic fixtures through the real pipeline'}; matchup ${meta.matchup ? `${meta.matchup.home} vs ${meta.matchup.opp} on ${meta.matchup.map}` : '-'}; sizes ${meta.sizes.join(', ')}; ${meta.browser ?? 'no browser'}. Screenshots: \`ideas/.tmp/shots-crossread/e2e-${dataMode}/\`.`,
+    `Written by \`tests/e2e/run.mjs\` (owner E), ${meta.when}. Data: ${dataMode === 'real' ? 'local real build (public/data, Cloud9 scope)' : 'synthetic fixtures through the real pipeline'}; matchup ${meta.matchup ? `${meta.matchup.home} vs ${meta.matchup.opp} on ${meta.matchup.map}` : '-'}; sizes ${meta.sizes.join(', ')}; ${meta.browser ?? 'no browser'}. Screenshots: \`<project>/.tmp/shots-crossread/e2e-${dataMode}/\`.`,
     '',
     `**${count('pass')} pass · ${count('fail')} fail · ${count('pending')} pending · ${count('n/a')} n/a** (pending = the QA hook for it is not in the DOM yet; n/a = the screen shows its designed empty or thin state on this data, so the check has nothing to look at; see docs/qa/README.md).`,
     '',

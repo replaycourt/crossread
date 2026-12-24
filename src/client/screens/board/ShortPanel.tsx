@@ -4,7 +4,7 @@ import { Glyph, NNPair, Panel, TrackTag } from '../../ui/index.ts';
 import type { Hit } from '../../map/scene.ts';
 import { linkTo } from '../../app/store.ts';
 import { sideWord } from '../../ui/format.ts';
-import { habitWords, collisionText, type BoardBase } from './derive.ts';
+import { habitWords, collisionText, shortSetup, type BoardBase } from './derive.ts';
 import { TrackPill } from './panels.tsx';
 import type { Rich } from './read.ts';
 
@@ -12,7 +12,7 @@ function RichText({ parts }: { parts: Rich }) {
   return <>{parts.map((x, i) => (typeof x === 'string' ? x : <em key={i}>{x.em}</em>))}</>;
 }
 
-/** The place the map names: the collision, else their first setup (the same choice as buildShortScene). */
+/** The place the map names: the collision, else their first setup (shortSetup, as in buildShortScene). */
 function placeOf(base: BoardBase): { hit: Hit; title: string; text: string } | undefined {
   const c = base.collision;
   const v = base.voice;
@@ -23,12 +23,12 @@ function placeOf(base: BoardBase): { hit: Hit; title: string; text: string } | u
       text: `You meet them here first in ${c.ourShare[0]} of ${c.ourShare[1]} rounds; ${c.theirShare[0]} of their ${c.theirShare[1]} opening kills fall here. ${t.sub.charAt(0).toUpperCase()}${t.sub.slice(1)}.`,
     };
   }
-  const s = base.callSetups[0];
+  const s = shortSetup(base);
   if (!s) return undefined;
   return { hit: { kind: 'setup', id: s.id }, title: `${s.player} · ${s.name}`, text: `${habitWords(s, base.input.opp.shard)}: ${s.n} of ${s.N} rounds.` };
 }
 
-export function ShortPanel({ base, cap, home, onPick, onFull }: { base: BoardBase; cap: string; home: string; onPick: (h: Hit) => void; onFull: () => void }) {
+export function ShortPanel({ base, cap, filters, home, onPick, onFull }: { base: BoardBase; cap: string; filters: string; home: string; onPick: (h: Hit) => void; onFull: () => void }) {
   const place = placeOf(base);
   const call = base.calls[0];
   const mark = call && base.callMarkOf(call);
@@ -38,7 +38,7 @@ export function ShortPanel({ base, cap, home, onPick, onFull }: { base: BoardBas
       <div class="b-short-sec">
         <div class="cap">The read · {cap}</div>
         <h2 class="b-short-h" data-qa="short-read"><RichText parts={base.read.headline} /></h2>
-        <p class="note">From {opp.rounds.length} {sideWord(opp.side)} rounds.{base.track && <> <TrackPill track={base.track} href={linkTo('backtest')} /></>}</p>
+        <p class="note">From {opp.rounds.length} {sideWord(opp.side)} rounds{filters}.{base.track && <> <TrackPill track={base.track} href={linkTo('backtest')} /></>}</p>
       </div>
       {place && (
         <button type="button" class="b-short-sec b-short-link" onClick={() => onPick(place.hit)} data-qa="short-place">

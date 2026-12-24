@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { matchup, type Matchup } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
 import { ScopePanel } from '../../app/ScopePanel.tsx';
-import { CLOCK_MAX, CLOCK_MIN, boardView, type ClockWindow } from '../../app/route.ts';
+import { CLOCK_MAX, CLOCK_MIN, boardView, buyCaption, patchCaption, type ClockWindow } from '../../app/route.ts';
 import { clockPlaying, route, scope, setParam, setParams, setScope, useParam } from '../../app/store.ts';
 import { teamReadability } from '../../app/data.ts';
 import type { TeamScope } from '../../app/select.ts';
@@ -169,7 +169,7 @@ function Board({ m }: { m: Matchup }) {
           <LiveClock base={base} cache={cache} win={win} playing={playing} commit={commit} self={self} />
         </div>
       </section>
-      {short && <ShortPanel base={base} cap={`${oppName}, ${map} ${sideWord(m.opp.side)}`} home={homeName} onPick={pin} onFull={() => setParams({ view: 'full' })} />}
+      {short && <ShortPanel base={base} cap={`${oppName}, ${map} ${sideWord(m.opp.side)}`} filters={`${buyCaption(m.scope.buy)}${patchCaption(m.scope.patch)}`} home={homeName} onPick={pin} onFull={() => setParams({ view: 'full' })} />}
       {!short && <div class="b-right">
         <ReadPanel
           view={base.read}

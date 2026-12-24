@@ -1,15 +1,15 @@
 // The Board's left column (SPEC §2.2, mockup .rail): Scope, Roster era, Evidence, Layers (B's switches go in the
 // `layers` slot), Rounds filter and the Landing model card. Every part reads the live matchup itself.
 import type { ComponentChildren } from 'preact';
-import type { ModelCard } from '../../shared/contract/index.ts';
 import { Cap, Chip, ChipGroup, KV, Skeleton, SkeletonLines, Tag, fmtDate, fmtInt, fmtMetres, mapName, plural, sideWord, otherSide } from '../ui/index.ts';
 import { modelCard } from './data.ts';
+import { landingSummary } from './landing.ts';
 import { patchRange } from '../ui/format.ts';
 import { matchup, type Matchup } from './matchup.ts';
 import { openPicker } from './MatchupPicker.tsx';
 import { patchCaption, type BuyFilter, type EraOption } from './route.ts';
 import type { TeamScope } from './select.ts';
-import { linkTo, setParam, setScope, useParam } from './store.ts';
+import { linkTo, setParams, setScope, useParam } from './store.ts';
 
 function useReady(): Matchup | null {
   const m = matchup.value;
@@ -53,6 +53,8 @@ function eraSentence(m: Matchup, scouted: Scouted = 'opp'): string {
 export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted; recolour?: ((c: string) => string) | undefined } = {}) {
   const m = useReady();
   const picked = useParam('player');
+  // the full view is written out: a link that is full only because of its player stays full when the player goes
+  const pick = (player: string | null) => setParams({ player, view: 'full' });
   if (!m) {
     return (
       <div class="panel panel-inset era-card" aria-busy="true" data-qa="roster-era">
@@ -81,7 +83,7 @@ export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted
             type="button" key={p.name} data-qa="player-filter" aria-pressed={only === p.name}
             class={['era-player', only === p.name ? 'on' : '', only && only !== p.name ? 'off' : ''].filter(Boolean).join(' ')}
             title={only === p.name ? 'Show every player on the map again' : `Show only ${p.name}${p.agent ? ` (${p.agent})` : ''} on the map and the round clock`}
-            onClick={() => setParam('player', only === p.name ? null : p.name)}
+            onClick={() => pick(only === p.name ? null : p.name)}
           >
             <span class="dot" style={{ background: recolour ? recolour(p.color) : p.color }} aria-hidden="true" />
             {p.name}
@@ -89,7 +91,7 @@ export function RosterEraCard({ scouted = 'opp', recolour }: { scouted?: Scouted
           </button>
         ))}
       </div>
-      {only && <button type="button" class="era-clear" onClick={() => setParam('player', null)}>Map shows only {only}. Show all five</button>}
+      {only && <button type="button" class="era-clear" onClick={() => pick(null)}>Map shows only {only}. Show all five</button>}
       <div class="note">{eraSentence(m, scouted)}</div>
     </div>
   );
@@ -172,25 +174,6 @@ function PatchFilter({ t, patch }: { t: TeamScope; patch: string }) {
         {since.map((p) => <option key={p.patch} value={`${p.patch}-`}>since {p.patch} ({fmtInt(p.rounds)})</option>)}
       </select>
   );
-}
-
-/** Summary of the landing calibration for the card: thrown/bolt abilities calibrated on their own damage events. */
-export function landingSummary(card: ModelCard, hz: 1 | 5 = 5): { pairs: number; abilities: number; p50: [number, number]; p80: [number, number]; outlier?: { name: string; agent: string; p50: number } } | null {
-  const own = card.entries.filter((e) => e.hz === hz && e.method === 'calibrated' && e.pairs > 0);
-  if (own.length === 0) return null;
-  // one ability far off the rest (Raze's rocket) is named instead of stretching the range of all the others
-  const sorted = [...own].sort((a, b) => a.p50 - b.p50);
-  const last = sorted.at(-1)!;
-  const outlier = sorted.length > 2 && last.p50 > 1.5 * sorted.at(-2)!.p50 ? last : undefined;
-  const p50 = (outlier ? sorted.slice(0, -1) : sorted).map((e) => e.p50);
-  const p80 = own.map((e) => e.p80);
-  return {
-    pairs: own.reduce((a, e) => a + e.pairs, 0),
-    abilities: own.length,
-    p50: [Math.min(...p50), Math.max(...p50)],
-    p80: [Math.min(...p80), Math.max(...p80)],
-    ...(outlier ? { outlier: { name: outlier.name, agent: outlier.agent, p50: outlier.p50 } } : {}),
-  };
 }
 
 export function LandingModelCard() {

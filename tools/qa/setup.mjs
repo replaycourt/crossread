@@ -1,9 +1,9 @@
 // Shared setup of E's QA runs (e2e, screenshots, perf): synthetic fixture data through the real pipeline, an app build
-// in <ideas>/.tmp (never the shared dist/ unless asked), and the folder to serve. Owner: E.
+// in <project>/.tmp (never the shared dist/ unless asked), and the folder to serve. Owner: E.
 //
 //   const app = await prepareApp({ data: 'fixture' | 'real', build: true });   // { dist, data, matchup, index }
 //
-// Fixture data: tests/fixtures/ → `make-fixtures --data-dir` → `prep --scope all --out` (all in <ideas>/.tmp/cr-E/).
+// Fixture data: tests/fixtures/ → `make-fixtures --data-dir` → `prep --scope all --out` (all in <project>/.tmp/cr-E/).
 // Real data: the git-ignored public/data/ that A's prep wrote (local only; screenshots are fine, records never leave).
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ function run(label, args, { log = console.log } = {}) {
   return out;
 }
 
-/** Synthetic fixture corpus → prep → <ideas>/.tmp/cr-E/fx-data. Returns the data folder. */
+/** Synthetic fixture corpus → prep → <project>/.tmp/cr-E/fx-data. Returns the data folder. */
 export function prepareFixtureData({ log = console.log } = {}) {
   rmSync(FX_SRC, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
@@ -48,7 +48,7 @@ export function prepareFixtureData({ log = console.log } = {}) {
   return FX_DATA;
 }
 
-/** `vite build` into <ideas>/.tmp/cr-dist-E (or `outDir`). Throws with the tail of the output when it fails. */
+/** `vite build` into <project>/.tmp/cr-dist-E (or `outDir`). Throws with the tail of the output when it fails. */
 export function buildApp({ outDir = BUILD_DIR, log = console.log } = {}) {
   const out = run('vite build', ['node_modules/vite/bin/vite.js', 'build', '--outDir', outDir, '--emptyOutDir'], { log });
   return { outDir, output: out };
@@ -77,7 +77,7 @@ export function pickMatchup(index) {
 
 /**
  * Prepares what a run serves: { dist, dataDir, index, matchup, data }. data 'fixture' (default) or 'real';
- * build false reuses the last build in <ideas>/.tmp/cr-dist-E.
+ * build false reuses the last build in <project>/.tmp/cr-dist-E.
  */
 export async function prepareApp({ data = 'fixture', build = true, log = console.log } = {}) {
   if (build || !existsSync(join(BUILD_DIR, 'index.html'))) buildApp({ log });

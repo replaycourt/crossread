@@ -110,6 +110,11 @@ export function formatWindow(w: ClockWindow): string {
   return `${f(w.from)}-${f(w.to)}`;
 }
 
+/** " · full buys only" for a caption; empty without a buy filter. */
+export function buyCaption(buy: BuyFilter): string {
+  return { all: '', full: ' · full buys only', ecoforce: ' · eco and force buys only', pistol: ' · pistol rounds only' }[buy];
+}
+
 /** " · since patch 12.08" or " · patches 12.02–12.05" for a caption; empty without a patch filter. */
 export function patchCaption(patch: string): string {
   if (patch === 'all') return '';

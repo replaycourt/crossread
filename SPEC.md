@@ -3,7 +3,7 @@
 Written 2026-12-14 by the phase-0 agent for the lead. Read with `DATA.md` (verified data facts), `JETBRAINS.md`
 (tooling), `PLAN.md` (dates), and `../RULES.md`, `../COMPETITION.md`, `../CONCEPTS.md` §3 and the decision at its end.
 Mockups: `../mockup/concept-1-board.png`, `concept-1-counters.png`, `concept-1-backtest.png`, `00-comparison.png`;
-their HTML/CSS sources are in `ideas/.tmp/c9c-mock/` (`base.css`, `c1.css`, `c1-*.html`, `mapkit.js`).
+their HTML/CSS sources are in `<project>/.tmp/c9c-mock/` (`base.css`, `c1.css`, `c1-*.html`, `mapkit.js`).
 
 **Entry:** Cloud9 x JetBrains "Sky's The Limit" 2026, **Category 1 (VAL/GC)**. Deadline **Tue 12 Jan 2027, 20:00 CET**
 (we submit Mon 11 Jan). Goal: win the category. Stage 1 is pass/fail on JetBrains use; stage 2 scores Tech, Design,
@@ -567,9 +567,9 @@ Dependencies are pinned exact versions; no analytics, no external requests at ru
   calibration coverage inside 75–85 %. Results go to `docs/qa/` as counts only.
 - **Contract tests:** every shard validates against `src/shared/contract/` (size budget, no forbidden keys such as
   `grid_event_id`, `envelope`, `seriesState`).
-- **UI:** headless Edge via `tools/lib/browser.mjs` (copied from Floodkeep: shared lock, fixed profile): every screen at
+- **UI:** headless Edge via `tools/lib/browser.mjs` (copied from Floodkeep: one lock and one fixed profile per project folder): every screen at
   1920×1080, 1366×768 and 2560×1440 with fixture data and with the real local build; no console errors; screenshots to
-  `ideas/.tmp/shots-crossread/` and reviewed against the mockups; axe-core run (no serious or critical issues);
+  `<project>/.tmp/shots-crossread/` and reviewed against the mockups; axe-core run (no serious or critical issues);
   keyboard path through all tabs.
 - **Leak guard:** `tools/check-no-data.mjs` in pre-commit and CI; also scans `dist/` of fixture builds.
 - **WebStorm inspections:** zero errors before every hand-off (JETBRAINS.md §3).
@@ -603,14 +603,14 @@ this way.
 | **E** QA | `tools/qa/**`, `tools/lib/browser.mjs`, `tools/check-no-data.mjs`, `tests/e2e/**`, `docs/qa/**`, `docs/jetbrains/inspections/**`, `shots/**` |
 
 Shared outputs: `public/data/` is written only by A's `prep`; `dist/` only by E (QA) and the lead (milestones); others
-build to `ideas/.tmp/cr-dist-<agent>`. Dev servers: B 5181, C 5182, D 5183, E 5184 (`npm run dev -- --port 518x --strictPort --bypass-lock`;
+build to `<project>/.tmp/cr-dist-<agent>`. Dev servers: B 5181, C 5182, D 5183, E 5184 (`npm run dev -- --port 518x --strictPort --bypass-lock`;
 Vite 8 refuses a second server in the same project without `--bypass-lock`), stopped before hand-off. Agents that would edit the same files run one after another.
 
 **Working rules (every agent):** caps `"$CONTROL_CAP" --limit 4G --timeout <dur> -- <cmd>`, heavy runs (prep on the
-full corpus, test suites, builds) with `--heavy` after checking load; temp files only in `ideas/.tmp/`; no Python;
-headless Edge only through `tools/lib/browser.mjs` (fixed profile `ideas/.tmp/browser-profile-opengame`, lock
-`ideas/.tmp/browser-opengame.lock`), never a visible window; GRID data only from `STL_DATA_DIR`
-(`ideas/.tmp/stl-hackathon-2026-grid-starter`), never copied into `build/`; no sign-ins, no deploys, no posts; before
+full corpus, test suites, builds) with `--heavy` after checking load; temp files only in `<project>/.tmp/`; no Python;
+headless Edge only through `tools/lib/browser.mjs` (fixed profile `<project>/.tmp/browser-profile-opengame`, lock
+`<project>/.tmp/browser-opengame.lock`), never a visible window; GRID data only from `STL_DATA_DIR`
+(`<project>/.tmp/stl-hackathon-2026-grid-starter`), never copied into `build/`; no sign-ins, no deploys, no posts; before
 hand-off `npm run check`, `npm test` green, WebStorm problems 0 errors (when WebStorm is running), screenshots for
 visual work at 1920×1080 and 1366×768.
 

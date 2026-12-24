@@ -1,5 +1,5 @@
 // Tests of the leak guard (tools/check-no-data.mjs, tools/qa/leak-guard.ts). Synthetic inputs only: made-up names
-// and ids, temp folders under <ideas>/.tmp (or $CR_TEST_TMP when set).
+// and ids, temp folders under <project>/.tmp (or $CR_TEST_TMP when set).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -26,7 +26,7 @@ const TREE: CheckContext = { mode: 'tree', fingerprints: FP };
 const DIST: CheckContext = { mode: 'dist', fingerprints: FP };
 const rules = (list: { rule: string; severity: string }[]) => list.map((f) => `${f.severity}:${f.rule}`).sort();
 
-/** Parent of the temp folders: $CR_TEST_TMP (a sandbox; created when absent), else <ideas>/.tmp. */
+/** Parent of the temp folders: $CR_TEST_TMP (a sandbox; created when absent), else <project>/.tmp. */
 const TEST_TMP = process.env['CR_TEST_TMP'] ? resolve(process.env['CR_TEST_TMP']) : IDEAS_TMP;
 function tmpDir(): string {
   mkdirSync(TEST_TMP, { recursive: true });

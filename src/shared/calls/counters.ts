@@ -366,9 +366,8 @@ export function operatorCard(input: CountersInput): CounterCard | undefined {
   const homeSide = flip(s);
   const opRounds = opp.rounds.filter((ri) => round(opp, ri).opHolders.length > 0);
   if (opRounds.length < MIN_SHOWN) return undefined;
-  const byPlayer = new Map<string, number>();
-  for (const ri of opRounds) for (const p of round(opp, ri).opHolders) byPlayer.set(p, (byPlayer.get(p) ?? 0) + 1);
-  const [main, mainN] = [...byPlayer].sort((a, b) => b[1] - a[1])[0]!;
+  const profile = operatorProfile({ shard: opp.shard, rounds: opp.rounds, side: s, callouts: input.callouts, sites: input.sites })!;
+  const { player: main, rounds: mainN } = profile;
   const k = opp.shard.kills;
   let holders = 0;
   let died = 0;
@@ -425,9 +424,8 @@ export function operatorCard(input: CountersInput): CounterCard | undefined {
     pairs: [trades, [rifle, died]], lead: true, score: 0,
   };
   const level = evidence(opRounds.length, N, mapsOf(opp, opp.rounds));
-  const profile = operatorProfile({ shard: opp.shard, rounds: opp.rounds, side: s, callouts: input.callouts, sites: input.sites });
   return {
-    ...(profile ? { profile } : {}),
+    profile,
     id: 'operator',
     title: mainN * 2 >= opRounds.length ? `Trade into ${main}’s Operator` : 'Trade into their Operator',
     evidence: rich`Operator in ${em(of(opRounds.length, N))} ${sideLabel(s)} rounds (${main} in ${mainN}), ${count(opFk, 'opening kill')} with it. ${em(of(died, holders))} Operators bought died in the round.`,

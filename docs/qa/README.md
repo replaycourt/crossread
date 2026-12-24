@@ -1,13 +1,13 @@
 # QA tools and how to use them
 
 Owner: E (QA). Everything here runs headless; nothing opens a window. Run every command through the cap, heavy runs
-(builds, browser runs, test suites) with `--heavy` after checking the load (SPEC §12). Temp files go to `ideas/.tmp/`
+(builds, browser runs, test suites) with `--heavy` after checking the load (SPEC §12). Temp files go to `<project>/.tmp/`
 only. A's pipeline reports (`pipeline-m0.md`, `pipeline-m1.md`) live in this folder too.
 
 | Command | What | Output |
 |---|---|---|
 | `node tools/check-no-data.mjs` | leak guard: tree + `dist/` (SPEC §8.2) | console; exit 1 on errors |
-| `node tests/e2e/run.mjs` | e2e on synthetic fixtures (build → fixture prep → every screen at 1920×1080 and 1366×768) | `docs/qa/e2e.md`, shots in `ideas/.tmp/shots-crossread/e2e-fixture/` |
+| `node tests/e2e/run.mjs` | e2e on synthetic fixtures (build → fixture prep → every screen at 1920×1080 and 1366×768) | `docs/qa/e2e.md`, shots in `<project>/.tmp/shots-crossread/e2e-fixture/` |
 | `node tests/e2e/run.mjs --data real` | the same on the local real build (`public/data/`) | `docs/qa/e2e-real.md` |
 | `node tools/qa/shoot.mjs` | screenshot review loop vs the mockups (real data) | `shots/latest/<size>/<screen>.png`, `shots/latest/compare/*.png`, `metrics.json` |
 | `node tools/qa/perf.mjs` | SPEC §11 budgets (JS, shards, first view at 50 Mbit/s, tab/filter latency, hover, fps, PDF) | `docs/qa/perf.md` |
@@ -22,15 +22,15 @@ options after `--`). Typical calls:
 "$CONTROL_CAP" --heavy --limit 4G --timeout 15m -- node tools/qa/shoot.mjs --screens board --sizes 1920x1080
 ```
 
-Options common to the browser runs: `--no-build` (reuse the last build in `ideas/.tmp/cr-dist-E`), `--data real|fixture`,
+Options common to the browser runs: `--no-build` (reuse the last build in `<project>/.tmp/cr-dist-E`), `--data real|fixture`,
 `--sizes 1920x1080,1366x768,2560x1440`, `--screens board,counters,…`. Fixture data comes from `tests/fixtures/` through
-A's real pipeline (`make-fixtures --data-dir` → `prep --scope all --out ideas/.tmp/cr-E/fx-data`); the matchup is the
+A's real pipeline (`make-fixtures --data-dir` → `prep --scope all --out <project>/.tmp/cr-E/fx-data`); the matchup is the
 index's first featured one, else two teams that share a map (fixtures: FX Alpha vs FX Bravo on haven).
 
 ## Using `tools/lib/browser.mjs` (B, C, D)
 
-One machine-wide headless Edge on the fixed profile `ideas/.tmp/browser-profile-opengame`, guarded by the lock
-`ideas/.tmp/browser-opengame.lock` (shared with the Floodkeep tools; a fresh profile per start can lock the Windows
+One headless Edge per project folder on the fixed profile `<project>/.tmp/browser-profile-opengame`, guarded by the lock
+`<project>/.tmp/browser-opengame.lock` (one per project folder, like the profile; a fresh profile per start can lock the Windows
 account). Never start Edge yourself; always go through this module and always close it (`withBrowser` does).
 
 ```js

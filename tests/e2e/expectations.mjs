@@ -38,7 +38,6 @@ export const REGIONS = {
     ['receipts', 1, 'C', 'receipts table per card'],
     ['your-call', 1, 'C', '"Your call · Cloud9 GC" box'],
     ['league', 1, 'C', 'league line under each counter\'s evidence (or why there is none)'],
-    ['operator-window', 0, 'C', 'Operator card: first duels in 0–20 s, 20–40 s, later (when someone holds an Operator)'],
     ['own-habit', 1, 'C', '"Break your own habit" card: the home team\'s most forecastable habit with its receipts (or why there is none)'],
     ['replay-open', 1, 'C', '▶ on the receipts: opens the round replay (SPEC §2.8)'],
   ],
