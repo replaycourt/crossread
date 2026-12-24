@@ -4,7 +4,7 @@ import { runBacktest } from '../backtest/backtest.ts';
 import type { CalibrationSummary } from '../backtest/calibration.ts';
 import { synthCorpus, synthShard, SYNTH_AGENTS, SYNTH_FIVE } from '../backtest/synthetic.ts';
 import { alertTitle, bandFooter, headline, modelCheck, patternLabel, sourceLine, voidReason } from './backtest.ts';
-import { absentCounters, callScore, counterCards, effectLower, topCalls, type TeamRounds } from './counters.ts';
+import { absentCounters, callScore, counterCards, effectLower, noCallReason, topCalls, type TeamRounds } from './counters.ts';
 import { em, plain, rich } from './rich.ts';
 import { abilityLabel, agentLabel, clock, day, dayLong, phaseLabel, zonePreposition } from './text.ts';
 import { weaponClass } from '../metrics/weapons.ts';
@@ -72,6 +72,14 @@ test('counter cards: counts, receipts, calls on a synthetic matchup', () => {
   assert.equal(alone.length, 3);
   assert.ok(alone.every((c) => c.call === undefined), 'no call without rounds of the home team');
   assert.deepEqual(topCalls(alone), []);
+  // own opening kills but no own opening death: the duel sentence leaves out the counts it does not have
+  const kept = team('home', 'Home Team', home, 'atk');
+  const won = counterCards({ opp: team('opp1', 'Rivals', opp, 'def'), home: { ...kept, rounds: kept.rounds.filter((ri) => home.rounds[ri]!.fk?.by === 'us') }, side: 'def' });
+  const said = plain(won.find((c) => c.id === 'duel')!.call!.detail);
+  assert.match(said, /^On Haven attack you won \d+ of \d+ rounds when you got the opening kill\./);
+  assert.ok(!said.includes('0 of 0'));
+  assert.equal(won.find((c) => c.id === 'operator')!.call, undefined);
+  assert.equal(noCallReason('operator', 'Home Team'), 'No call: Home Team has no opening death in this selection.');
   // The same five players under one fixed lineup: every receipt round is a real round of the shard.
   assert.ok(SYNTH_FIVE.length === 5);
 });

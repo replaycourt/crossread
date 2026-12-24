@@ -113,6 +113,12 @@ function withCall(call: Call): { call?: Call } {
   return call.pairs[0][1] > 0 ? { call } : {};
 }
 
+/** Why a card has no call: the home team's number it would stand on has no rounds behind it (SPEC §2.7). */
+export function noCallReason(id: CounterId, home: string): string {
+  const missing = { duel: 'no round with the opening kill', plant: 'no round with a plant on that site', operator: 'no opening death' }[id];
+  return `No call: ${home} has ${missing} in this selection.`;
+}
+
 export const TRADE_WINDOW_S = 5;
 /** SPEC §5.1: a counter is shown (hatched when thin) from 3 rounds behind it; under 3 it is hidden. */
 export const MIN_SHOWN = 3;

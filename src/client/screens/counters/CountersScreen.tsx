@@ -4,7 +4,7 @@
 // "Break your own habit" (OwnHabit.tsx): the home team's most forecastable habit with its receipts. Every receipt's ▶
 // opens the round replay (src/client/replay/).
 import { useMemo } from 'preact/hooks';
-import { absentCounters, counterCards, type AbsentCounter, type CounterCard, type CounterSort, type Receipt } from '../../../shared/calls/counters.ts';
+import { absentCounters, counterCards, noCallReason, type AbsentCounter, type CounterCard, type CounterSort, type Receipt } from '../../../shared/calls/counters.ts';
 import { mapLabel, sideLabel } from '../../../shared/calls/text.ts';
 import { matchup, type MatchupLoad } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
@@ -156,7 +156,7 @@ function CounterView({ card, n, geo, homeName, league, lv }: { card: CounterCard
         empty="No round in scope."
       />
       </div>
-      {!card.call && <p class="note">No call: {homeName} has no rounds in this selection to set against it.</p>}
+      {!card.call && <p class="note">{noCallReason(card.id, homeName)}</p>}
       {card.call && (
         <div class={['ct-call', card.call.lead ? 'lead' : ''].filter(Boolean).join(' ')} data-qa="your-call">
           <div class="ct-call-k">Your call · {homeName}{card.call.lead && <span class="lead-note"> · lead, not proof</span>}</div>

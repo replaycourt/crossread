@@ -247,7 +247,8 @@ function LiveReceipts({ short, base, cache, win, pinned, otherShort, onClose }: 
   // reads the window only while something is pinned (playback stops on pin), so it stays out of the playback path
   // the setup the short view names is counted in the default window; its list must be the same rounds
   const named = short && pinned?.kind === 'setup' && pinned.id === shortSetup(base)?.id;
-  const view = pinned ? receiptsFor(pinned, base, cache(named ? CALL_WINDOW : fromClock(win.value))) : undefined;
+  const list = pinned ? receiptsFor(pinned, base, cache(named ? CALL_WINDOW : fromClock(win.value))) : undefined;
+  const view = list && named ? { ...list, sub: `Buy phase to 0:15, whatever the clock shows. ${list.sub}` } : list;
   const v = base.voice;
   return <Receipts view={view} vsId={base.input.home.team.id} vsShort={otherShort} scouted={v.self ? 'us' : 'them'} vsKind={v.self ? 'opp' : 'c9'} onClose={onClose} />;
 }

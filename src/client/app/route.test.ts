@@ -55,8 +55,12 @@ test('the Board opens short unless the link asks for something only the full vie
   for (const [k, v] of [['self', '1'], ['layers', 'util,op'], ['player', 'edith']]) assert.equal(boardView({ [k!]: v! }), 'full');
   assert.deepEqual([eraCaption('current'), eraCaption('all'), buyCaption('all'), buyCaption('full')], ['', ' · all rosters', '', ' · full buys only']);
   const plain = scopeFromParams({}, D);
-  assert.equal(matchesReadyPdf(plain), true);
-  for (const d of [{ side: 'atk' }, { era: 'all' }, { buy: 'full' }, { patch: '12.08-' }] as const) assert.equal(matchesReadyPdf({ ...plain, ...d }), false);
+  const featured = [{ home: D.home, opp: D.opp, map: 'haven' }, { home: D.home, opp: '9', map: 'split', side: 'atk' as const }];
+  assert.equal(matchesReadyPdf(plain, featured), true, 'no side in the list = their defense');
+  for (const d of [{ side: 'atk' }, { era: 'all' }, { buy: 'full' }, { patch: '12.08-' }, { opp: '7' }] as const) assert.equal(matchesReadyPdf({ ...plain, ...d }, featured), false);
+  const attack = { ...plain, opp: '9', map: 'split' as const };
+  assert.equal(matchesReadyPdf({ ...attack, side: 'atk' }, featured), true, 'a matchup featured on their attack');
+  assert.equal(matchesReadyPdf({ ...attack, side: 'def' }, featured), false);
   assert.equal(patchCaption('all'), '');
   assert.equal(patchCaption('12.08-'), ' · since patch 12.08');
   assert.equal(patchCaption('12.02-12.05'), ' · patches 12.02–12.05');

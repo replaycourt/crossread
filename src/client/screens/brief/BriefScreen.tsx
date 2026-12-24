@@ -12,6 +12,7 @@ import { modelCard, manifest, index } from '../../app/data.ts';
 import { DISCLOSURE } from '../../app/disclosure.ts';
 import { matchup, qaState, type Matchup } from '../../app/matchup.ts';
 import { MatchupState } from '../../app/MatchupState.tsx';
+import { noCallReason } from '../../../shared/calls/counters.ts';
 import { landingSummary } from '../../app/landing.ts';
 import { matchesReadyPdf } from '../../app/route.ts';
 import type { ClockWindow } from '../../app/route.ts';
@@ -203,6 +204,7 @@ function CounterBlock({ card, n, homeName, league, lv }: { card: CounterCard; n:
         {card.bars.map((b) => <BarRow key={b.label} label={b.label} n={b.n} N={b.N} tone={b.tone} maps={b.maps} height={8} />)}
       </div>
       <DataTable caption={card.receiptsCaption} columns={RECEIPT_COLUMNS} rows={card.receipts} rowKey={(r) => r.id} initial={0} mark={(r) => r.ours} markLabel={`${homeName} round`} dense empty="No round in scope." />
+      {!card.call && <p class="note">{noCallReason(card.id, homeName)}</p>}
       {card.call && (
         <div class="bc-call">
           <div class="cap">Your call · {homeName}{card.call.lead ? ' · lead, not proof' : ''}</div>
@@ -427,7 +429,7 @@ export function BriefScreen() {
   }
 
   // with a filter set or the sides swapped, only the printed brief matches the screen
-  const plain = matchesReadyPdf(s);
+  const plain = index.value.state === 'ready' && matchesReadyPdf(s, index.value.data.featured);
   const printHref = linkTo('brief', {}, { print: '1', paper });
   return (
     <section class="brief-screen" data-screen="brief" data-state={state}>

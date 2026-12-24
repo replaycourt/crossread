@@ -110,9 +110,10 @@ export function formatWindow(w: ClockWindow): string {
   return `${f(w.from)}-${f(w.to)}`;
 }
 
-/** Does the ready-made PDF (tools/pdf.mjs: one per featured matchup, their defense, no filters) show this scope? */
-export function matchesReadyPdf(s: Pick<Scope, 'side' | 'era' | 'buy' | 'patch'>): boolean {
-  return s.side === 'def' && s.era === 'current' && s.buy === 'all' && s.patch === 'all';
+/** Does the ready-made PDF (tools/pdf.mjs: one per featured matchup, on its featured side, no filters) show this scope? */
+export function matchesReadyPdf(s: Scope, featured: readonly { home: string; opp: string; map: string; side?: Side }[]): boolean {
+  const f = featured.find((x) => x.home === s.home && x.opp === s.opp && x.map === s.map);
+  return !!f && s.side === (f.side ?? 'def') && s.era === 'current' && s.buy === 'all' && s.patch === 'all';
 }
 
 /** " · exact five only" for a caption; empty for the default (current roster, one substitute allowed). */

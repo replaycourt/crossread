@@ -1,6 +1,6 @@
 # E2E run (real data)
 
-Written by `tests/e2e/run.mjs` (owner E), 2026-12-24 12:53. Data: local real build (public/data, Cloud9 scope); matchup 3429 vs 52324 on haven; sizes 1920x1080, 1366x768; Edg/159.0.4402.78. Screenshots: `<project>/.tmp/shots-crossread/e2e-real/`.
+Written by `tests/e2e/run.mjs` (owner E), 2026-12-24 13:03. Data: local real build (public/data, Cloud9 scope); matchup 3429 vs 52324 on haven; sizes 1920x1080, 1366x768; Edg/159.0.4402.78. Screenshots: `<project>/.tmp/shots-crossread/e2e-real/`.
 
 **254 pass · 0 fail · 0 pending · 0 n/a** (pending = the QA hook for it is not in the DOM yet; n/a = the screen shows its designed empty or thin state on this data, so the check has nothing to look at; see docs/qa/README.md).
 
