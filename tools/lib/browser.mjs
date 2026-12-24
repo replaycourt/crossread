@@ -31,7 +31,7 @@ import { gzipSync } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(here, '..', '..');                       // the build folder
-export const IDEAS_TMP = resolve(ROOT, '..', '..', '..', '.tmp');     // <ideas>/.tmp (the only temp folder)
+export const IDEAS_TMP = resolve(ROOT, '..', '.tmp');     // <project>/.tmp (the only temp folder)
 export const PROFILE = process.env.CR_BROWSER_PROFILE || process.env.FK_PROFILE || join(IDEAS_TMP, 'browser-profile-opengame');
 export const LOCK_DIR = process.env.CR_BROWSER_LOCK || process.env.FK_BROWSER_LOCK || join(IDEAS_TMP, 'browser-opengame.lock');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

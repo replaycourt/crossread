@@ -27,7 +27,7 @@ import { parseCsvRows } from '../../pipeline/lib/csv.ts';
 import { isIgnored, parseGitignore, type IgnoreRule } from './gitignore.ts';
 
 export const BUILD_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const IDEAS_TMP = resolve(BUILD_ROOT, '..', '..', '..', '.tmp');
+export const IDEAS_TMP = resolve(BUILD_ROOT, '..', '.tmp');
 
 export type Severity = 'error' | 'warning';
 
